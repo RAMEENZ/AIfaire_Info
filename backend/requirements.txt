@@ -14,7 +14,7 @@ trafilatura==2.4.0
 # L'extra [asyncio] n'existe plus depuis redis 8 : le client async est
 # intégré au cœur (redis.asyncio). Le conserver ne ferait qu'émettre un
 # avertissement pip à chaque build.
-redis>=8.1.0
+redis>=8.2.0
 # Notifications Web Push (VAPID). Optionnel à l'exécution : sans clés
 # configurées, les endpoints renvoient 503 et l'interface masque l'option.
 pywebpush==2.5.0
