@@ -748,8 +748,8 @@ export default function EventFeed({
                 setCompactMode(next);
                 ecrireStockage("faire-info-compact", next ? "1" : "0");
               }}
-              aria-label={compactMode ? "Vue détaillée" : "Vue compacte"}
-              title={compactMode ? "Vue détaillée" : "Vue compacte"}
+              aria-label={compactMode ? "☰ Détaillé" : "☷ Compact"}
+              title={compactMode ? "Passer en vue détaillée" : "Passer en vue compacte"}
               className="text-[10px] px-1 py-0.5 rounded-sm border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60 cursor-pointer"
             >
               {compactMode ? "☰ Détaillé" : "☷ Compact"}
