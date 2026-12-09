@@ -491,7 +491,15 @@ async def audit_commercial_live() -> dict:
     _s.MAX_PRESSE_ARTICLES = 100_000
     try:
         print("Collecte des flux en cours (une à deux minutes)…")
-        items = await PresseRSSConnector().run()
+        connecteur = PresseRSSConnector()
+
+        # L'audit porte sur la matière brute : les articles déjà ingérés en
+        # font partie. Sans cela, le filtre des URLs connues les retirerait.
+        async def _aucune_connue(urls: list[str]) -> set[str]:
+            return set()
+
+        connecteur._known_urls = _aucune_connue  # type: ignore[method-assign]
+        items = await connecteur.run()
     finally:
         _s.FILTER_COMMERCIAL_CONTENT = filtre_initial
         _s.MAX_PRESSE_ARTICLES = plafond_initial

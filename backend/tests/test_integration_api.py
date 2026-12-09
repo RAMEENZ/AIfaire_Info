@@ -631,3 +631,28 @@ async def test_webhook_de_panne_envoye_une_fois_par_panne(client, monkeypatch):
         await task
 
     assert envoyes == [("panne", 3), ("retabli", 6)]
+
+
+async def test_presse_ecarte_les_urls_deja_en_base(client, monkeypatch):
+    """La requête réelle de _known_urls, sur PostGIS : seules les URLs
+    présentes en base reviennent, y compris au-delà d'une tranche de 5000."""
+    import app.database
+    from app.connectors.presse_rss import PresseRSSConnector
+
+    await _insert_events(client.session_factory, 3)
+    async with client.session_factory() as session:
+        from sqlalchemy import select
+        from app.models import Event
+        en_base = [r[0] for r in await session.execute(select(Event.source_url))]
+
+    monkeypatch.setattr(app.database, "AsyncSessionLocal", client.session_factory)
+    inconnues = [f"https://example.com/neuf-{i}" for i in range(6000)]
+    connues = await PresseRSSConnector()._known_urls(inconnues + en_base)
+    assert connues == set(en_base)
+
+
+async def test_metrics_expose_le_bilan_de_selection_presse(client):
+    r = await client.get("/api/metrics")
+    assert r.status_code == 200
+    # Clé présente même avant toute ingestion (None) : un moniteur peut s'y fier.
+    assert "presse_last_selection" in r.json()

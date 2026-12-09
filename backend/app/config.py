@@ -87,23 +87,23 @@ class Settings(BaseSettings):
     # leurs quatre tentatives en 429, et ces 5 articles sont EXACTEMENT ceux
     # ressortis sans tags et avec un résumé recopié du titre. Coût : une
     # ingestion de MAX_PRESSE_ARTICLES articles dure au moins
-    # MAX_PRESSE_ARTICLES × cette valeur (40 s pour 40 articles à 1 s), à
+    # MAX_PRESSE_ARTICLES × cette valeur (120 s pour 120 articles à 1 s), à
     # comparer aux minutes que prend déjà l'enrichissement. Mettre 0 pour
     # désactiver ; augmenter si des 429 subsistent dans les journaux.
     MISTRAL_MIN_INTERVAL_SECONDS: float = 1.0
 
     # Disjoncteur : après ce nombre d'échecs DÉFINITIFS consécutifs (tentatives
     # épuisées), on cesse d'appeler Mistral pendant le repos ci-dessous, puis on
-    # retente. La reprise sur 429 suppose une fenêtre qui se rouvre ; un quota
-    # épuisé, lui, refuse indéfiniment. Panne du 03/09/2026 : quota de
-    # complétions épuisé sept jours durant, pendant lesquels chaque ingestion a
+    # retente. La reprise sur 429 suppose une fenêtre qui se rouvre ; un refus
+    # permanent (modèle hors palier, quota épuisé), non. Panne du 03/09/2026 :
+    # modèle sorti du palier gratuit, sept jours durant lesquels chaque ingestion a
     # continué d'émettre ~105 articles × 4 tentatives d'appels voués à l'échec,
     # trois fois par jour, en ajoutant plusieurs minutes d'attente par run pour
     # exactement le même résultat (le repli par règles). Mettre 0 pour désactiver.
     MISTRAL_CIRCUIT_THRESHOLD: int = 5
     # Repos avant nouvelle tentative. 15 min : assez court pour qu'un rétablissement
     # (quota mensuel réarmé, incident amont résolu) soit repris au run suivant,
-    # assez long pour qu'un run de 40 articles n'en paie que le seuil ci-dessus.
+    # assez long pour qu'un run de 120 articles n'en paie que le seuil ci-dessus.
     MISTRAL_CIRCUIT_COOLDOWN_SECONDS: int = 900
 
     # Ollama : fallback local si MISTRAL_API_KEY est vide
@@ -130,19 +130,24 @@ class Settings(BaseSettings):
     # est diversifiée (round-robin par flux, cf. presse_rss._select_diverse) :
     # baisser ce plafond réduit le VOLUME, pas la variété géographique.
     #
-    # Chaque article coûte un appel LLM (classement + résumé + lieu). C'est donc
-    # ce plafond qui fixe la consommation : 3 ingestions/jour × ce nombre, plus
-    # trois briefs. À 120, cela faisait ~360 appels/jour — au-delà de ce que le
-    # palier gratuit de Mistral encaisse : le quota s'est épuisé le 03/09/2026,
-    # et l'enrichissement est retombé sur les règles pendant une semaine (résumés
-    # recopiés du titre, aucun tag) sans que rien ne le signale.
+    # Chaque article coûte un appel LLM (classement + résumé + lieu) : ce
+    # plafond fixe la consommation, 3 ingestions/jour × ce nombre, plus trois
+    # briefs. C'est aussi lui qui fixe la COUVERTURE : un cycle collecte de
+    # l'ordre de 7 900 titres (audit-commercial), tout ce qui dépasse est perdu.
     #
-    # 40 → ~120 appels/jour, à tenir dans le palier gratuit. Le fil de presse
-    # perd en volume ce qu'il regagne en qualité d'enrichissement : mieux vaut
-    # 40 articles classés et résumés que 105 traités par regex. À ajuster en
-    # regardant `tagged_pct_24h` dans /api/metrics — s'il reste à 100 %, le
-    # quota tient et ce plafond peut remonter.
-    MAX_PRESSE_ARTICLES: int = 40
+    # Historique. 120 jusqu'au 10/09/2026, abaissé à 40 sur l'hypothèse d'un
+    # quota Mistral épuisé le 03/09. Le diagnostic complet du 20/09 (PR #92)
+    # l'a réfutée : mistral-small-latest était sorti du palier gratuit
+    # (`x-ratelimit-limit-req-minute: 0`, limite nulle et non atteinte), et
+    # open-mistral-nemo, défaut depuis le 17/10, y accepte 188 requêtes/min.
+    # Le volume n'était pas en cause ; 40 ne protégeait de rien. Retour à 120
+    # le 09/12/2026, avec deux garde-fous qui n'existaient pas en septembre :
+    # le disjoncteur (dont la détection de limite nulle, mistral_client) et
+    # `tagged_pct_24h` dans /api/metrics, qui chute si le modèle décroche.
+    #
+    # Pour régler : `presse_last_selection.dropped_new` (/api/metrics) dit
+    # combien d'articles neufs le plafond laisse de côté à chaque run.
+    MAX_PRESSE_ARTICLES: int = 120
 
     # Délai maximal accordé à la phase de collecte (fetch) d'un connecteur. Au-delà,
     # on abandonne CE connecteur (0 événement, erreur enregistrée) sans bloquer les

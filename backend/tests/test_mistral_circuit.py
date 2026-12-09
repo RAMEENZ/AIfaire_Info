@@ -159,3 +159,54 @@ async def test_le_brief_et_l_extraction_partagent_le_disjoncteur(monkeypatch):
         [], max_tokens=1000, temperature=0.25, etiquette="brief"
     ) is None
     assert len(appels) == appels_avant, "le brief ne doit pas retenter à son tour"
+
+
+# ── Limite nulle : le modèle n'est pas ouvert à ce palier ────────────────────
+# Panne du 03/09/2026 (PR #92) : `x-ratelimit-limit-req-minute: 0` sur
+# mistral-small-latest, sorti du palier gratuit. Ce n'est pas une limite de
+# débit atteinte, c'est une limite NULLE : réessayer ne sert à rien.
+
+async def test_limite_nulle_ni_reprise_ni_attente_du_seuil(monkeypatch):
+    appels: list = []
+    _poser_client(monkeypatch,
+                  [_reponse(429, entetes={"x-ratelimit-limit-req-minute": "0"})], appels)
+
+    assert await mistral_client.chat([], max_tokens=10, temperature=0.1) is None
+
+    assert len(appels) == 1, "une limite nulle ne se lève pas en réessayant"
+    etat = mistral_client.etat_disjoncteur()
+    assert etat["ouvert"] is True, "le circuit doit s'ouvrir dès le premier refus"
+    assert "inaccessible à ce palier" in etat["raison"]
+
+    # Et plus rien ne part tant que le circuit est ouvert.
+    assert await mistral_client.chat([], max_tokens=10, temperature=0.1) is None
+    assert len(appels) == 1
+
+
+async def test_une_limite_atteinte_reste_une_limitation_de_debit(monkeypatch):
+    """Témoin : un 429 ordinaire (limite non nulle) est toujours réessayé."""
+    appels: list = []
+    _poser_client(monkeypatch, [
+        _reponse(429, entetes={"x-ratelimit-limit-req-minute": "60",
+                               "x-ratelimit-remaining-req-minute": "0"}),
+        _reponse(200, "ok"),
+    ], appels)
+
+    assert await mistral_client.chat([], max_tokens=10, temperature=0.1) == "ok"
+    assert len(appels) == 2
+    assert mistral_client.etat_disjoncteur()["raison"] is None
+
+
+async def test_le_succes_efface_la_raison(monkeypatch):
+    _poser_client(monkeypatch,
+                  [_reponse(429, entetes={"x-ratelimit-limit-req-minute": "0"})], [])
+    await mistral_client.chat([], max_tokens=10, temperature=0.1)
+    assert mistral_client.etat_disjoncteur()["raison"]
+
+    # Fin du repos simulée, la raison étant conservée : c'est le SUCCÈS qui
+    # doit l'effacer (MISTRAL_MODEL corrigé entre-temps, par exemple).
+    monkeypatch.setattr(mistral_client, "_circuit_ouvert_jusqua", 0.0)
+    assert mistral_client.etat_disjoncteur()["raison"]
+    _poser_client(monkeypatch, [_reponse(200, "ok")], [])
+    assert await mistral_client.chat([], max_tokens=10, temperature=0.1) == "ok"
+    assert mistral_client.etat_disjoncteur()["raison"] is None

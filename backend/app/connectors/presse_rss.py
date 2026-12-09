@@ -1743,6 +1743,42 @@ class PresseRSSConnector(BaseConnector):
         # Dernière erreur par URL de flux (pour le rapport GET /api/health/feeds) :
         # transforme le nettoyage des flux morts en routine de lecture rapide.
         self._feed_errors: dict[str, str] = {}
+        # Bilan de la dernière sélection (exposé par /api/metrics) : combien
+        # d'articles neufs le plafond a laissés de côté. C'est le chiffre qui
+        # manquait pour décider de remonter MAX_PRESSE_ARTICLES ou non.
+        self.last_selection: dict[str, Any] | None = None
+
+    async def _known_urls(self, urls: list[str]) -> set[str]:
+        """URLs déjà présentes en base, parmi ``urls``.
+
+        Un article déjà ingéré qui reprend une place du plafond est un double
+        gaspillage : il repasse par le téléchargement et par le modèle, puis
+        l'insertion l'écarte (ON CONFLICT DO NOTHING) — et il a pris la place
+        d'un article neuf. Échec de la base → ensemble vide : on retombe sur
+        le comportement d'avant, sans bloquer la collecte.
+        """
+        if not urls:
+            return set()
+        try:
+            from sqlalchemy import select
+
+            from app.database import AsyncSessionLocal
+            from app.models import Event
+
+            known: set[str] = set()
+            async with AsyncSessionLocal() as session:
+                # Par tranches : un IN de plusieurs milliers de paramètres
+                # approcherait la limite de 32 767 du protocole PostgreSQL.
+                for start in range(0, len(urls), 5000):
+                    chunk = urls[start : start + 5000]
+                    rows = await session.execute(
+                        select(Event.source_url).where(Event.source_url.in_(chunk))
+                    )
+                    known.update(r[0] for r in rows)
+            return known
+        except Exception as exc:
+            self._logger.warning("presse_rss: URLs connues illisibles (%s) — aucun filtrage", exc)
+            return set()
 
     def feed_health(self) -> dict[str, Any]:
         """Rapport des flux en échec : nom, URL, échecs consécutifs, dernière
@@ -1848,19 +1884,37 @@ class PresseRSSConnector(BaseConnector):
         # exploite la diversité régionale des ~870 sources au lieu de laisser les
         # gros publicateurs monopoliser le plafond.
         items = list(seen.values())
-        capped = _select_diverse(items, settings.MAX_PRESSE_ARTICLES)
+        # Les articles déjà en base sont écartés AVANT le plafond : chaque
+        # place doit revenir à un article neuf (cf. _known_urls).
+        known = await self._known_urls(
+            [it["source_url"] for it in items if it.get("source_url")]
+        )
+        nouveaux = [it for it in items if it.get("source_url") not in known]
+        capped = _select_diverse(nouveaux, settings.MAX_PRESSE_ARTICLES)
         for it in capped:
             it.pop("_feed", None)
+        self.last_selection = {
+            "at": datetime.now(timezone.utc).isoformat(),
+            "after_dedup": len(items),
+            "already_known": len(items) - len(nouveaux),
+            "new": len(nouveaux),
+            "selected": len(capped),
+            # Articles neufs que le plafond n'a pas pu traiter — perdus : au
+            # run suivant, des articles plus frais passent devant eux.
+            "dropped_new": len(nouveaux) - len(capped),
+            "cap": settings.MAX_PRESSE_ARTICLES,
+        }
         self._logger.info(
             "presse_rss: %d flux récupérés, %d inchangés (304), %d sautés (circuit ouvert) | "
-            "marchands : %s | %d raw → %d after title dedup → %d after cap "
-            "(max=%d, round-robin par flux)",
+            "marchands : %s | %d raw → %d after title dedup → %d déjà en base → "
+            "%d neufs → %d after cap (max=%d, round-robin par flux, %d neufs laissés)",
             n_fetched, n_not_modified, n_skipped,
             # « 0 écartés » et « filtre désactivé » donnaient la même trace :
             # impossible de savoir si le filtre n'avait rien trouvé ou n'avait
             # pas tourné. Le log doit distinguer les deux.
             (f"{n_marchands} écartés" if settings.FILTER_COMMERCIAL_CONTENT
              else "filtre désactivé"),
-            len(raw), len(seen), len(capped), settings.MAX_PRESSE_ARTICLES,
+            len(raw), len(items), len(items) - len(nouveaux), len(nouveaux),
+            len(capped), settings.MAX_PRESSE_ARTICLES, len(nouveaux) - len(capped),
         )
         return capped

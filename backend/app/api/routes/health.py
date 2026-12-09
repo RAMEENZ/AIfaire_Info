@@ -236,6 +236,13 @@ async def healthz(db: AsyncSession = Depends(get_db)) -> JSONResponse:
     )
 
 
+def _presse_last_selection() -> dict | None:
+    for connector in CONNECTORS:
+        if connector.name == "presse_rss":
+            return getattr(connector, "last_selection", None)
+    return None
+
+
 @router.get("/metrics")
 async def metrics(db: AsyncSession = Depends(get_db)) -> dict:
     """Métriques d'exploitation compactes (JSON), pour supervision/alerting.
@@ -328,6 +335,12 @@ async def metrics(db: AsyncSession = Depends(get_db)) -> dict:
             if dernier_brief else None
         ),
         "llm_circuit": etat_disjoncteur(),
+        # Bilan de la dernière sélection presse : articles neufs collectés,
+        # retenus par le plafond, et laissés de côté (`dropped_new`). Avec
+        # `tagged_pct_24h`, c'est ce qui dit s'il faut remonter
+        # MAX_PRESSE_ARTICLES : beaucoup de neufs perdus ET un enrichissement
+        # à 100 % = de la marge inexploitée. None avant la première ingestion.
+        "presse_last_selection": _presse_last_selection(),
         "connectors": {"total": len(KNOWN_CONNECTORS), **status_counts},
         "ingestion_in_progress": ingestion_in_progress(),
         "next_ingest_at": next_ingest_at_iso(),
