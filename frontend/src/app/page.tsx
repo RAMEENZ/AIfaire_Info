@@ -36,6 +36,7 @@ import {
 } from "@/lib/evenements";
 import { useEventStream } from "@/lib/useEventStream";
 import { useTheme } from "@/lib/useTheme";
+import { useContrasteEleve } from "@/lib/useContrasteEleve";
 import {
   AlertSettings as AlertSettingsType,
   loadAlertSettings,
@@ -230,6 +231,7 @@ export default function HomePage() {
   const ingestTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const { darkMode, toggleDark } = useTheme();
+  const { contrastHigh, toggleContrast } = useContrasteEleve();
 
   useEffect(() => {
     return () => { ingestTimersRef.current.forEach(clearTimeout); };
@@ -611,6 +613,21 @@ export default function HomePage() {
           )}
         </div>
         <ShortcutsHelp />
+        <button
+          onClick={toggleContrast}
+          aria-label={contrastHigh ? "Désactiver le contraste élevé" : "Activer le contraste élevé"}
+          aria-pressed={contrastHigh}
+          className={`flex items-center justify-center w-7 h-7 rounded-sm border transition-colors ${
+            contrastHigh
+              ? "border-black dark:border-white bg-black dark:bg-white text-white dark:text-black"
+              : "border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+          }`}
+          title={contrastHigh ? "Désactiver le contraste élevé" : "Activer le contraste élevé"}
+        >
+          <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M10 2a8 8 0 100 16 8 8 0 000-16zM10 14a4 4 0 110-8 4 4 0 010 8z" />
+          </svg>
+        </button>
         <button
           onClick={toggleDark}
           aria-label={darkMode ? "Passer en mode clair" : "Passer en mode sombre"}

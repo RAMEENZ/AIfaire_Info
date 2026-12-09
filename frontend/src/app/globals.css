@@ -194,3 +194,42 @@ main {
     animation: none;
   }
 }
+
+/* ── Contraste élevé ─────────────────────────────────────────────────────── */
+
+.contrast-high {
+  --tw-text-opacity: 1;
+}
+
+.contrast-high body {
+  background: #fff !important;
+  color: #000 !important;
+}
+
+.dark.contrast-high body {
+  background: #000 !important;
+  color: #fff !important;
+}
+
+.contrast-high a {
+  text-decoration: underline !important;
+}
+
+.contrast-high button:focus-visible,
+.contrast-high a:focus-visible {
+  outline: 3px solid #000 !important;
+  outline-offset: 2px;
+}
+
+.dark.contrast-high button:focus-visible,
+.dark.contrast-high a:focus-visible {
+  outline-color: #fff !important;
+}
+
+.contrast-high .faire-marker {
+  border: 2px solid #000 !important;
+}
+
+.dark.contrast-high .faire-marker {
+  border-color: #fff !important;
+}

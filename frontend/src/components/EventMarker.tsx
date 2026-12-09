@@ -33,11 +33,19 @@ function createMarkerIcon(event: Event, isSelected?: boolean): DivIcon | null {
 
   return L.divIcon({
     className: "",
-    html: `<div class="faire-marker${extraClass}" style="width:${size}px;height:${size}px;background:${color};font-size:${size <= 22 ? 9 : 11}px;--m:${color};">${letter}</div>`,
+    html: `<div class="faire-marker${extraClass}" style="width:${size}px;height:${size}px;background:${color};font-size:${size <= 22 ? 9 : 11}px;--m:${color};" role="button" tabindex="0" aria-label="${escapeAttr(event.titre)} — ${catLabel(event.categorie)}, gravité ${event.gravite}">${letter}</div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     popupAnchor: [0, -(size / 2 + 4)],
   });
+}
+
+function catLabel(cat: string): string {
+  return CATEGORY_CONFIG[cat as keyof typeof CATEGORY_CONFIG]?.label ?? cat;
+}
+
+function escapeAttr(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 function formatDate(iso: string): string {
