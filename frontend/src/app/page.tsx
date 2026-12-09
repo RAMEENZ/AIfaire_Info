@@ -329,11 +329,18 @@ export default function HomePage() {
         setSelectedDept(null);
         setPinnedDept(null);
         effacerStockage("pinnedDept");
+      } else if (e.key === "e") {
+        e.preventDefault();
+        const embedUrl = `${window.location.origin}/embed${selectedDept ? `?dept=${selectedDept}` : ""}`;
+        navigator.clipboard
+          .writeText(embedUrl)
+          .then(() => toast("Lien d'intégration (embed) copié ✓", "success"))
+          .catch(() => toast("Impossible de copier le lien", "error"));
       }
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [router]);
+  }, [router, selectedDept]);
 
   useEffect(() => {
     if (!alertSettings) return;
@@ -484,6 +491,23 @@ export default function HomePage() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
           <span className="hidden lg:inline">Partager</span>
+        </button>
+        <button
+          onClick={() => {
+            const embedUrl = `${window.location.origin}/embed${selectedDept ? `?dept=${selectedDept}` : ""}`;
+            navigator.clipboard
+              .writeText(embedUrl)
+              .then(() => toast("Lien d'intégration (embed) copié ✓", "success"))
+              .catch(() => toast("Impossible de copier le lien", "error"));
+          }}
+          aria-label="Copier le lien d'intégration iframe de la carte"
+          className="hidden lg:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          title="Copier le lien /embed pour intégrer la carte en iframe"
+        >
+          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          Embed
         </button>
         {allEvents.length > 0 && (
           <button

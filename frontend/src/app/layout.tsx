@@ -33,9 +33,20 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "(ai)Faire Info",
-    description: "Actualités et alertes géolocalisées en France en temps réel",
+    description: "Actualités et alertes géolocalisées en France en temps réel — météo, crues, séismes, transports, presse.",
     type: "website",
     locale: "fr_FR",
+    siteName: "(ai)Faire Info",
+    url: SITE_URL,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "(ai)Faire Info — Carte d'actualité géolocalisée",
+    description: "L'actualité publique française en temps réel sur une carte.",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
