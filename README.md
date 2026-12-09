@@ -507,7 +507,8 @@ app/
 │   ├── meteo_france.py
 │   ├── vigicrues.py
 │   ├── renass.py    # USGS FDSNWS
-│   └── presse_rss.py  # 848 flux RSS avec dédup, ETag et limite par hôte
+│   ├── presse_rss.py  # Collecte RSS : dédup, ETag, limite par hôte, plafond sur les neufs
+│   └── presse_feeds.py  # Les 848 flux (données), avec l'historique de chaque ajout/retrait
 ├── pipeline/
 │   ├── extractor.py # Mistral AI + fallback Ollama + fallback règles (cache SHA256)
 │   ├── geocoder.py  # BAN (communes) + centroïdes départementaux statiques + tables régions/DOM-TOM (cache 1024)
