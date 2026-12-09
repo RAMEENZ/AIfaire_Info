@@ -498,7 +498,7 @@ export default function HomePage() {
         </button>
         <Link
           href="/favoris"
-          aria-label="Voir mes favoris"
+          aria-label="Favoris — voir mes événements sauvegardés"
           className="hidden md:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors relative"
           title="Mes favoris (f)"
         >
@@ -509,7 +509,7 @@ export default function HomePage() {
         </Link>
         <Link
           href="/a-propos"
-          aria-label="À propos du projet"
+          aria-label="i — À propos du projet"
           className="hidden md:flex items-center justify-center w-7 h-7 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors text-xs"
           title="À propos"
         >
@@ -523,7 +523,7 @@ export default function HomePage() {
               .then(() => toast("Lien d'intégration (embed) copié ✓", "success"))
               .catch(() => toast("Impossible de copier le lien", "error"));
           }}
-          aria-label="Copier le lien d'intégration iframe de la carte"
+          aria-label="Embed — copier le lien d'intégration iframe de la carte"
           className="hidden lg:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           title="Copier le lien /embed pour intégrer la carte en iframe"
         >
