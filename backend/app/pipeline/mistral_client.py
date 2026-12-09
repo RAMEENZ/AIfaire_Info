@@ -59,11 +59,13 @@ _CODES_REESSAYABLES = frozenset({429, 500, 502, 503, 504})
 
 # ── Disjoncteur ──────────────────────────────────────────────────────────────
 # La reprise sur 429 suppose que la fenêtre se rouvre « bientôt ». C'est vrai
-# d'une limite de débit, faux d'un QUOTA ÉPUISÉ : le refus est alors permanent,
-# et chaque article paie quand même ses MISTRAL_MAX_RETRIES tentatives.
+# d'une limite de débit, faux d'un refus permanent : chaque article paie alors
+# quand même ses MISTRAL_MAX_RETRIES tentatives.
 #
-# Mesuré en production : quota de complétions épuisé le 03/09/2026 (HTTP 429
-# « rate_limited », y compris sur une requête isolée, sept jours durant). Chaque
+# Mesuré en production le 03/09/2026 : HTTP 429 « rate_limited », y compris sur
+# une requête isolée, sept jours durant. D'abord attribué à un quota épuisé, le
+# refus venait en fait du MODÈLE sorti du palier gratuit (diagnostic du 20/09,
+# PR #92) — voir _limite_nulle, qui le reconnaît désormais du premier coup. Chaque
 # ingestion a continué d'émettre ~105 articles × 4 tentatives = 420 appels voués
 # à l'échec, trois fois par jour — de l'ordre de 10 000 appels perdus, et
 # plusieurs minutes d'attente ajoutées à chaque run pour un résultat identique
@@ -76,6 +78,35 @@ _CODES_REESSAYABLES = frozenset({429, 500, 502, 503, 504})
 # suite au lieu de mettre une minute à le faire.
 _echecs_consecutifs = 0
 _circuit_ouvert_jusqua = 0.0
+# Cause connue de l'ouverture, quand elle est plus précise qu'un compte
+# d'échecs (modèle hors palier). Exposée par /api/metrics → llm_circuit.
+_raison_ouverture: Optional[str] = None
+
+
+def _limite_nulle(resp: httpx.Response) -> Optional[str]:
+    """En-tête ``x-ratelimit-limit-*`` qui vaut 0, s'il y en a un.
+
+    Un 429 n'a pas toujours le même sens. « Limite atteinte » se résout en
+    patientant ; « limite NULLE » veut dire que ce modèle n'est pas ouvert à ce
+    palier, et aucune attente n'y changera rien. Le 03/09/2026, Mistral a
+    répondu `x-ratelimit-limit-req-minute: 0` sur mistral-small-latest, sorti
+    du palier gratuit — et 200 sur open-mistral-nemo, à la même seconde, avec
+    la même clé. Traité comme une limitation de débit, ce refus a coûté
+    dix-sept jours de brief figé avant d'être compris.
+    """
+    for nom, valeur in resp.headers.items():
+        if nom.lower().startswith("x-ratelimit-limit") and valeur.strip() == "0":
+            return nom
+    return None
+
+
+def _ouvrir_le_circuit(raison: str) -> None:
+    """Ouvre le circuit sans attendre le seuil : la cause est connue et durable."""
+    global _circuit_ouvert_jusqua, _raison_ouverture
+    if settings.MISTRAL_CIRCUIT_THRESHOLD <= 0:
+        return  # disjoncteur désactivé par configuration
+    _circuit_ouvert_jusqua = time.monotonic() + settings.MISTRAL_CIRCUIT_COOLDOWN_SECONDS
+    _raison_ouverture = raison
 
 
 def _circuit_est_ouvert() -> bool:
@@ -100,11 +131,12 @@ def _noter_echec(etiquette: str) -> None:
 
 def _noter_succes() -> None:
     """Referme le circuit ; signale un rétablissement après panne."""
-    global _echecs_consecutifs, _circuit_ouvert_jusqua
+    global _echecs_consecutifs, _circuit_ouvert_jusqua, _raison_ouverture
     if _echecs_consecutifs >= settings.MISTRAL_CIRCUIT_THRESHOLD > 0:
         logger.warning("Mistral : rétabli après %d échecs consécutifs", _echecs_consecutifs)
     _echecs_consecutifs = 0
     _circuit_ouvert_jusqua = 0.0
+    _raison_ouverture = None
 
 
 def etat_disjoncteur() -> dict[str, Any]:
@@ -114,14 +146,16 @@ def etat_disjoncteur() -> dict[str, Any]:
         "ouvert": _circuit_est_ouvert(),
         "echecs_consecutifs": _echecs_consecutifs,
         "reprise_dans_secondes": round(restant),
+        "raison": _raison_ouverture,
     }
 
 
 def reinitialiser_disjoncteur() -> None:
     """Remet le disjoncteur à zéro (tests, et redémarrage à chaud)."""
-    global _echecs_consecutifs, _circuit_ouvert_jusqua
+    global _echecs_consecutifs, _circuit_ouvert_jusqua, _raison_ouverture
     _echecs_consecutifs = 0
     _circuit_ouvert_jusqua = 0.0
+    _raison_ouverture = None
 
 # Client partagé : `chat()` est appelé une fois par article, soit jusqu'à
 # MAX_PRESSE_ARTICLES fois par ingestion, plus le brief. Un client par appel
@@ -224,6 +258,15 @@ async def chat(
 
         except httpx.HTTPStatusError as exc:
             code = exc.response.status_code
+            entete_nulle = _limite_nulle(exc.response) if code == 429 else None
+            if entete_nulle:
+                raison = (f"modèle « {settings.MISTRAL_MODEL} » inaccessible à ce palier "
+                          f"({entete_nulle}: 0) — changer MISTRAL_MODEL")
+                logger.error("Mistral %s : %s. Ce n'est pas une limitation de débit : "
+                             "aucune reprise ne la lèvera.", etiquette, raison)
+                _noter_echec(f"{etiquette} HTTP 429, limite nulle")
+                _ouvrir_le_circuit(raison)
+                return None
             if code not in _CODES_REESSAYABLES or tentative == tentatives - 1:
                 logger.warning("Mistral %s : HTTP %d%s", etiquette, code,
                                " (dernière tentative)" if code in _CODES_REESSAYABLES else "")

@@ -2,7 +2,7 @@
 // élevée apparaît dans les départements qu'il surveille. 100 % côté client
 // (Notification API + localStorage), aucun changement backend requis.
 import { Categorie, Event } from "./types";
-import { deptCodeFromInsee } from "./departments";
+import { concerneLeDepartement } from "./departments";
 
 const STORAGE_KEY = "faire-info-alerts";
 
@@ -68,10 +68,11 @@ export function shouldAlert(event: Event, settings: AlertSettings): boolean {
     return false;
   }
   if (settings.departments.length > 0) {
-    const dept = deptCodeFromInsee(event.lieu_code_insee);
     // Événement sans localisation départementale : on n'alerte pas si un
-    // filtre géographique précis est actif (évite le bruit national).
-    if (!dept || !settings.departments.includes(dept)) return false;
+    // filtre géographique précis est actif (évite le bruit national). Un
+    // événement régional alerte les départements de SA région — le code
+    // région « 76 » (Occitanie) n'est pas la Seine-Maritime.
+    if (!settings.departments.some((d) => concerneLeDepartement(event, d))) return false;
   }
   return true;
 }

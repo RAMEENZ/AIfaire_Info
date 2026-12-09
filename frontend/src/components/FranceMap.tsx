@@ -8,6 +8,7 @@ import type { GeoJsonObject, Feature, Geometry } from "geojson";
 
 import EventMarker from "./EventMarker";
 import { CATEGORY_CONFIG, GRAVITE_CONFIG, FRANCE_CENTER, FRANCE_DEFAULT_ZOOM } from "@/lib/constants";
+import { deptDeLEvenement } from "@/lib/departments";
 import { Event } from "@/lib/types";
 
 interface FranceMapProps {
@@ -74,13 +75,6 @@ function createClusterCustomIcon(cluster: any) {
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
   });
-}
-
-function deptCodeFromInsee(inseeCode: string): string {
-  if (inseeCode.startsWith("97") || inseeCode.startsWith("98")) {
-    return inseeCode.slice(0, 3);
-  }
-  return inseeCode.slice(0, 2);
 }
 
 function graviteColor(gravite: number): { color: string; opacity: number } | null {
@@ -341,8 +335,10 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
 
   const deptMaxGravite = new Map<string, number>();
   for (const event of events) {
-    if (!event.lieu_code_insee) continue;
-    const code = deptCodeFromInsee(event.lieu_code_insee);
+    // Un régional métropolitain n'a pas de département : son code (« 76 » =
+    // Occitanie) aurait coloré la Seine-Maritime.
+    const code = deptDeLEvenement(event);
+    if (!code) continue;
     const current = deptMaxGravite.get(code) ?? 0;
     if (event.gravite > current) deptMaxGravite.set(code, event.gravite);
   }

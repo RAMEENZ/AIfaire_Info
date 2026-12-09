@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { deptCodeFromInsee } from "./departments";
+import {
+  concerneLeDepartement,
+  DEPT_CODE_TO_NAME,
+  deptCodeFromInsee,
+  deptDeLEvenement,
+  REGION_DU_DEPARTEMENT,
+} from "./departments";
 
 describe("deptCodeFromInsee", () => {
   it("extrait un département métropolitain", () => {
@@ -26,5 +32,31 @@ describe("deptCodeFromInsee", () => {
     expect(deptCodeFromInsee(null)).toBeNull();
     expect(deptCodeFromInsee("")).toBeNull();
     expect(deptCodeFromInsee("X")).toBeNull();
+  });
+});
+
+
+describe("rattachement à un département", () => {
+  const occitanie = { lieu_code_insee: "76", lieu_niveau: "region" };
+  const rouen = { lieu_code_insee: "76540", lieu_niveau: "commune" };
+
+  it("chaque département connaît sa région", () => {
+    expect(Object.keys(DEPT_CODE_TO_NAME).filter((d) => !REGION_DU_DEPARTEMENT[d])).toEqual([]);
+  });
+
+  it("un régional suit sa région, pas le département de même numéro", () => {
+    // Occitanie porte le code région « 76 » : la Haute-Garonne, pas la Seine-Maritime.
+    expect(concerneLeDepartement(occitanie, "31")).toBe(true);
+    expect(concerneLeDepartement(occitanie, "76")).toBe(false);
+    expect(concerneLeDepartement(rouen, "76")).toBe(true);
+    expect(concerneLeDepartement({ lieu_code_insee: "94", lieu_niveau: "region" }, "2a")).toBe(true);
+    expect(concerneLeDepartement({ lieu_code_insee: "971", lieu_niveau: "region" }, "971")).toBe(true);
+    expect(concerneLeDepartement({ lieu_code_insee: null, lieu_niveau: "national" }, "31")).toBe(false);
+  });
+
+  it("un régional métropolitain ne colore aucun département", () => {
+    expect(deptDeLEvenement(occitanie)).toBeNull();
+    expect(deptDeLEvenement(rouen)).toBe("76");
+    expect(deptDeLEvenement({ lieu_code_insee: "974", lieu_niveau: "region" })).toBe("974");
   });
 });

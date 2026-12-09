@@ -1,12 +1,13 @@
 import asyncio
+import hashlib
 import re
 import feedparser
 import httpx
 from datetime import datetime, timezone
-from email.utils import parsedate_to_datetime
 from typing import Any
 
-from app.connectors.base import BaseConnector
+from app.connectors.base import BaseConnector, SourceUnavailable
+from app.connectors.rss_dates import entry_datetime
 
 # Plusieurs candidats de flux RSS Bison Futé : le premier qui répond avec des
 # items gagne, sinon on bascule sur le parsing HTML de la page d'accueil.
@@ -19,6 +20,17 @@ _RSS_URLS = [
 ]
 
 _HOMEPAGE = "https://www.bison-fute.gouv.fr/"
+
+
+def _url_de_repli(texte: str) -> str:
+    """URL stable et propre à un item sans lien : la page d'accueil + empreinte.
+
+    Avec la page d'accueil seule, tous les items du repli HTML (et les entrées
+    RSS sans lien) partageaient la même source_url, clé d'unicité des
+    événements : un seul survivait au dédoublonnage.
+    """
+    empreinte = hashlib.sha1(texte.encode("utf-8")).hexdigest()[:12]
+    return f"{_HOMEPAGE}#{empreinte}"
 
 # User-Agent navigateur réaliste (Firefox) : l'UA "robot" précédent était
 # souvent bloqué (403) par le WAF du site. follow_redirects géré côté client.
@@ -41,26 +53,6 @@ def _gravite_from_text(text: str) -> int:
     return 0
 
 
-def _parse_rss_date(entry: Any) -> str:
-    for attr in ("published_parsed", "updated_parsed"):
-        t = getattr(entry, attr, None)
-        if t:
-            try:
-                return datetime(*t[:6], tzinfo=timezone.utc).isoformat()
-            except Exception:
-                pass
-    for attr in ("published", "updated"):
-        raw = getattr(entry, attr, None)
-        if raw:
-            try:
-                dt = parsedate_to_datetime(raw)
-                if dt.tzinfo is None:
-                    dt = dt.replace(tzinfo=timezone.utc)
-                return dt.isoformat()
-            except Exception:
-                pass
-    return datetime.now(timezone.utc).isoformat()
-
 
 def _items_from_parsed(parsed: Any) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
@@ -68,7 +60,7 @@ def _items_from_parsed(parsed: Any) -> list[dict[str, Any]]:
         title: str = getattr(entry, "title", "").strip()
         if not title:
             continue
-        link: str = getattr(entry, "link", "") or ""
+        link: str = getattr(entry, "link", "") or _url_de_repli(title)
         summary = ""
         for attr in ("summary", "description"):
             val = getattr(entry, attr, None)
@@ -87,7 +79,7 @@ def _items_from_parsed(parsed: Any) -> list[dict[str, Any]]:
             "source_url": link,
             "titre": title,
             "auteur": "Bison Futé",
-            "date_publication": _parse_rss_date(entry),
+            "date_publication": entry_datetime(entry).isoformat(),
             "date_evenement": None,
             "categorie": "transport",
             "gravite": gravite,
@@ -114,7 +106,7 @@ def _items_from_html(html: str) -> list[dict[str, Any]]:
         gravite = _gravite_from_text(raw)
         results.append({
             "source": "bison_fute",
-            "source_url": _HOMEPAGE,
+            "source_url": _url_de_repli(raw),
             "titre": raw[:200],
             "auteur": "Bison Futé",
             "date_publication": now_iso,
@@ -169,6 +161,10 @@ class BisonFuteConnector(BaseConnector):
             except Exception as exc:
                 self._logger.debug("Bison Futé homepage fetch failed: %s", exc)
 
-            # Bison Futé n'expose plus de flux RSS/HTML exploitable : échec attendu.
-            self._logger.info("Bison Futé: aucune source disponible, 0 événement")
-            return []
+            # Aucune source n'a répondu de façon exploitable. Ce n'est PAS un
+            # « retour au calme » : renvoyer [] effaçait les événements en
+            # cours (replace_on_ingest) et affichait le connecteur au vert.
+            # L'échec est désormais visible dans le statut du connecteur ; s'il
+            # devient chronique, la source est morte et doit être retirée,
+            # comme Enedis en 07/2026.
+            raise SourceUnavailable("Bison Futé : ni flux RSS ni page d'accueil exploitables")

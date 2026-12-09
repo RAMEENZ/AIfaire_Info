@@ -20,6 +20,6 @@ export function libelleRythme(
   const ville = fuseau ? ` (${fuseau.split("/").pop()?.replace(/_/g, " ")})` : "";
   const base = `Collecte complète à ${enumere}${ville}`;
   return alertesHoraires
-    ? `${base}. Météo, crues et séismes sont relevés toutes les heures, nuit comprise.`
+    ? `${base}. Alertes météo, crues, séismes et trafic (SNCF, routes, urgences aériennes) relevés toutes les heures, nuit comprise.`
     : `${base}.`;
 }

@@ -1,12 +1,12 @@
 import asyncio
+import hashlib
 import re
 import feedparser
 import httpx
-from datetime import datetime, timezone
-from email.utils import parsedate_to_datetime
 from typing import Any
 
 from app.connectors.base import BaseConnector
+from app.connectors.rss_dates import entry_datetime
 
 # France Bleu a été rebaptisé « ici » (ici.fr) ; l'ancien flux
 # francebleu.fr/emissions/nuits/rss est mort (404). On garde plusieurs
@@ -34,26 +34,6 @@ _FIRE_KEYWORDS = re.compile(
 _HIGH_GRAVITY_RE = re.compile(r"hectares?|maison|[eé]vacuation", re.IGNORECASE)
 
 
-def _parse_rss_date(entry: Any) -> str:
-    for attr in ("published_parsed", "updated_parsed"):
-        t = getattr(entry, attr, None)
-        if t:
-            try:
-                return datetime(*t[:6], tzinfo=timezone.utc).isoformat()
-            except Exception:
-                pass
-    for attr in ("published", "updated"):
-        raw = getattr(entry, attr, None)
-        if raw:
-            try:
-                dt = parsedate_to_datetime(raw)
-                if dt.tzinfo is None:
-                    dt = dt.replace(tzinfo=timezone.utc)
-                return dt.isoformat()
-            except Exception:
-                pass
-    return datetime.now(timezone.utc).isoformat()
-
 
 async def _fetch_feed(
     client: httpx.AsyncClient,
@@ -75,7 +55,11 @@ async def _fetch_feed(
     for entry in getattr(parsed, "entries", []):
         try:
             title: str = getattr(entry, "title", "").strip()
-            link: str = getattr(entry, "link", "") or ""
+            # Sans lien, l'URL vide (clé d'unicité des événements) ferait
+            # écarter l'item par l'ingesteur. Repli stable : flux + empreinte du titre.
+            link: str = getattr(entry, "link", "") or (
+                f"{url}#{hashlib.sha1(title.encode('utf-8')).hexdigest()[:12]}"
+            )
             summary = ""
             for attr in ("summary", "description"):
                 val = getattr(entry, attr, None)
@@ -94,7 +78,7 @@ async def _fetch_feed(
                 "source_url": link,
                 "titre": title,
                 "auteur": name,
-                "date_publication": _parse_rss_date(entry),
+                "date_publication": entry_datetime(entry).isoformat(),
                 "date_evenement": None,
                 "categorie": "incendie",
                 "gravite": gravite,

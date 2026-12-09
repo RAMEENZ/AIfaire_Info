@@ -72,7 +72,7 @@ async def _insert_events(session_factory, count: int, **overrides):
                     lieu_code_insee=overrides.get("insee", "69123"),
                     lieu_lat=45.75,
                     lieu_lon=4.85,
-                    lieu_niveau="commune",
+                    lieu_niveau=overrides.get("niveau", "commune"),
                     lieu_confiance_geo=0.9,
                     geom="SRID=4326;POINT(4.85 45.75)",
                     resume_ia=overrides.get("resume", "Résumé " * 80),
@@ -597,3 +597,127 @@ async def test_metrics_expose_l_age_du_brief(client):
     metrics = (await client.get("/api/metrics")).json()
     assert 167 <= metrics["brief_age_hours"] <= 169
     assert metrics["llm_circuit"]["ouvert"] is False
+
+
+async def test_webhook_de_panne_envoye_une_fois_par_panne(client, monkeypatch):
+    """L'alerte part au franchissement du seuil, pas à chaque run au-delà.
+
+    Avec `>=`, une source morte renvoyait l'alerte à chaque passage — 24 fois
+    par jour depuis que le passage horaire couvre six connecteurs. Le retour à
+    la normale envoie, lui, son propre message, une fois."""
+    from app.config import settings
+    from app.pipeline import ingestor
+
+    envoyes: list[tuple[str, int]] = []
+
+    async def _alerte(name, failures, error):
+        envoyes.append(("panne", failures))
+
+    async def _retablissement(name, previous):
+        envoyes.append(("retabli", previous))
+
+    monkeypatch.setattr(ingestor, "AsyncSessionLocal", client.session_factory)
+    monkeypatch.setattr(ingestor, "_send_webhook_alert", _alerte)
+    monkeypatch.setattr(ingestor, "_send_recovery_alert", _retablissement)
+    monkeypatch.setattr(settings, "WEBHOOK_URL", "https://hooks.example/x")
+    monkeypatch.setattr(settings, "WEBHOOK_THRESHOLD", 3)
+
+    now = datetime.now(timezone.utc)
+    for _ in range(6):
+        await ingestor._upsert_connector_status("opensky", now, "OpenSky : limite de débit (429)", 0)
+    await ingestor._upsert_connector_status("opensky", now, None, 2)
+    # Laisse s'exécuter les tâches de fond lancées par _spawn.
+    for task in list(ingestor._background_tasks):
+        await task
+
+    assert envoyes == [("panne", 3), ("retabli", 6)]
+
+
+async def test_presse_ecarte_les_urls_deja_en_base(client, monkeypatch):
+    """La requête réelle de _known_urls, sur PostGIS : seules les URLs
+    présentes en base reviennent, y compris au-delà d'une tranche de 5000."""
+    import app.database
+    from app.connectors.presse_rss import PresseRSSConnector
+
+    await _insert_events(client.session_factory, 3)
+    async with client.session_factory() as session:
+        from sqlalchemy import select
+        from app.models import Event
+        en_base = [r[0] for r in await session.execute(select(Event.source_url))]
+
+    monkeypatch.setattr(app.database, "AsyncSessionLocal", client.session_factory)
+    inconnues = [f"https://example.com/neuf-{i}" for i in range(6000)]
+    connues = await PresseRSSConnector()._known_urls(inconnues + en_base)
+    assert connues == set(en_base)
+
+
+async def test_metrics_expose_le_bilan_de_selection_presse(client):
+    r = await client.get("/api/metrics")
+    assert r.status_code == 200
+    # Clé présente même avant toute ingestion (None) : un moniteur peut s'y fier.
+    assert "presse_last_selection" in r.json()
+
+
+async def test_retour_au_calme_efface_les_alertes(client, monkeypatch):
+    """Collecte réussie et vide (vigilance levée, plus d'avion en urgence) :
+    les événements de la source disparaissent, ceux des autres restent.
+
+    `_replace_source_events` sortait en tête sur une liste vide, sans rien
+    supprimer : les alertes levées restaient affichées jusqu'à la purge par
+    âge (36 h à 72 h)."""
+    from sqlalchemy import func, select
+
+    from app.connectors.base import BaseConnector
+    from app.models import Event
+    from app.pipeline import ingestor
+
+    class _CielCalme(BaseConnector):
+        @property
+        def name(self):
+            return "opensky"
+
+        @property
+        def replace_on_ingest(self):
+            return True
+
+        async def fetch(self):
+            return []
+
+    await _insert_events(client.session_factory, 3, source="opensky")
+    await _insert_events(client.session_factory, 2, source="presse_rss")
+    monkeypatch.setattr(ingestor, "AsyncSessionLocal", client.session_factory)
+
+    name, saved, error, ids = await ingestor.ingest_connector(_CielCalme())
+    assert (saved, error) == (0, None)
+
+    async with client.session_factory() as session:
+        restants = dict(
+            (await session.execute(select(Event.source, func.count()).group_by(Event.source))).all()
+        )
+    assert restants == {"presse_rss": 2}
+
+
+async def test_un_evenement_regional_suit_sa_region(client):
+    """Occitanie porte le code région « 76 » : elle concerne la Haute-Garonne
+    (31), pas la Seine-Maritime (76). Le filtre par préfixe faisait l'inverse,
+    dans le fil, le volet local du brief, le flux Atom et la carte des
+    départements."""
+    await _insert_events(client.session_factory, 1, insee="76540")             # Rouen
+    await _insert_events(client.session_factory, 1, insee="31555")             # Toulouse
+    await _insert_events(client.session_factory, 2, insee="76", niveau="region",
+                         titre="Occitanie : budget régional")
+
+    seine_maritime = (await client.get("/api/events?dept=76")).json()
+    assert seine_maritime["total"] == 1
+    haute_garonne = (await client.get("/api/events?dept=31")).json()
+    assert haute_garonne["total"] == 3
+
+    assert (await client.get("/api/brief/local?dept=76")).json()["total"] == 1
+    assert (await client.get("/api/brief/local?dept=31")).json()["total"] == 3
+
+    atom = (await client.get("/api/feed.rss?dept=76")).text
+    assert atom.count("<entry>") == 1 and "Occitanie" not in atom
+
+    geo = {d["code"]: d["event_count"]
+           for d in (await client.get("/api/stats/geo")).json()["departments"]}
+    assert geo == {"76": 1, "31": 1}

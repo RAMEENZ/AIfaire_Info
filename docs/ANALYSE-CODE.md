@@ -671,3 +671,46 @@ GiST identiques** sur `geom` — `ix_events_geom`, déclaré dans les modèles, 
 tous les deux, parce que son rôle est de décrire ce qui EST. En supprimer un est
 un correctif légitime, mais c'est une autre migration, avec sa propre
 justification et son propre risque.
+
+---
+
+## 12. Suites du 09/12/2026
+
+Revue reprise sur `main` @ `e588f3d`. Le code était sain (CI verte, 565 tests
+backend, 73 frontend) ; les constats portent sur ce que le pipeline laisse
+passer, et sur des explications devenues fausses.
+
+| Constat | Correctif | Vérification |
+|---|---|---|
+| Constat E clos à moitié : `README.md` (§ Brief) et `events.py` annonçaient encore 9h/13h/20h | Heures corrigées ; le README annonçait aussi `mistral-small-latest` par défaut et 4 sources sur 14 | `test_readme_settings.py` confronte le tableau des variables à `Settings` ; échoue si l'on réintroduit l'ancien modèle |
+| Image backend en Python 3.15, CI en 3.13 | CI en 3.15 ; Node 26 (LTS) dans l'image et la CI ; Dependabot ignore les Node impairs (PR #119, Node 25, fermée) | Suite complète sous 3.15 en local ; **Node 26 à valider par la CI** |
+| SNCF, Bison Futé, OpenSky : un 429/5xx renvoyait `[]` sans erreur, ce qui **effaçait** leurs événements (`replace_on_ingest`) | `SourceUnavailable` ; les trois passent au relevé horaire | 9 tests, dont un de bout en bout ; 6 échouent sur l'ancien code |
+| Webhook de panne renvoyé à chaque run au-delà du seuil | Une alerte au franchissement, une au rétablissement | Test d'intégration PostGIS |
+| Le plafond presse pouvait être dépensé pour des articles **déjà en base** | Exclus avant le plafond ; `presse_last_selection` dans `/api/metrics` | 3 tests unitaires, 2 d'intégration |
+| `MAX_PRESSE_ARTICLES = 40` justifié par un quota épuisé — hypothèse **réfutée** par la PR #92 elle-même | Retour à 120 ; commentaires et README corrigés. Puis **300**, sur décision, pour le volume régional : 120 places pour ~7 900 titres laissaient 360 articles/jour aux 792 flux régionaux | Surveiller `tagged_pct_24h` et `presse_last_selection` après déploiement |
+| PR #92, suite n° 1 jamais faite : un 429 à limite **nulle** réessayé comme une limitation de débit | Circuit ouvert au premier refus, `llm_circuit.raison` explicite | 3 tests ; échouent sur l'ancien client |
+| `presse_rss.py` : 1 300 lignes de données sur 1 900 | Liste dans `presse_feeds.py`, commentaires datés conservés | Égalité des 848 entrées avant/après |
+| `page.tsx` : règles d'affichage vérifiables seulement de bout en bout | `lib/evenements.ts`, `exportCsv.ts`, deux hooks | 16 tests Vitest ; 56/57 E2E (le 57e dépend du réseau, échoue à l'identique avant) |
+| **Retour au calme jamais appliqué** : `_replace_source_events` sortait en tête sur une liste vide, `_delete_source_events` n'était appelée nulle part. Vigilance levée, avion posé après un 7700 : affichés jusqu'à la purge par âge (36 h à 72 h) | Liste vide = suppression seule ; un lot collecté mais entièrement rejeté par notre traitement n'efface plus rien et passe en erreur | Test d'intégration PostGIS + test unitaire ; échouent sur l'ancien code |
+| SNCF : le jeu `regularite-mensuelle-tgv-aqst` (statistiques mensuelles) en repli ; enregistrements sans identifiant publiés avec une URL vide ; décalage horaire jeté (`value[:19]`) | Jeu retiré ; un jeu sans aucun identifiant = schéma inattendu, on passe au suivant, puis `SourceUnavailable` ; dates converties en UTC | 4 tests |
+| `source_url` vide ou partagé (clé d'unicité) : Bison Futé en repli HTML ne gardait **qu'une** condition sur N ; un item sans lien occupait la place `""` pour toutes les sources | URL de repli stable (page + empreinte) ; l'ingesteur écarte un item sans URL avant le LLM | 5 tests |
+| Trois copies de `_parse_rss_date`, dont le repli gardait le fuseau d'origine (tri des chaînes ISO faussé) | `connectors/rss_dates.py`, en UTC | 4 tests |
+| **Régional mal rangé** : un événement de niveau région porte le code de la RÉGION dans `lieu_code_insee` (« 76 » = Occitanie). Le filtre par préfixe le rangeait dans le département de même numéro (Seine-Maritime, Paris pour la Nouvelle-Aquitaine, Seine-Saint-Denis pour PACA…) et l'absentait des siens : fil, volet local du brief, flux RSS, carte, agrégats, notifications push | Règle unique (`app/departements.py`, `lib/departments.ts`) : un régional concerne les départements de sa région, ne colore aucun département | Test d'intégration (`dept=76` renvoyait 3 événements au lieu de 1) ; 7 tests Vitest et 14 unitaires, échouent sur l'ancien code |
+| **Fil d'un département affamé** : filtré dans le navigateur sur la première page de TOUTE la France (200), il ne laissait à un département que sa part de ces 200 | Événements du département demandés à l'API (`/events?dept=`), fusionnés au fil | Test E2E : 12 événements locaux absents de la page nationale, affichés |
+| Les 56 flux nationaux (7 % des 848), publiant en continu, passaient en tête du round-robin et pouvaient prendre près de la moitié du plafond presse | `PRESSE_PART_NATIONALE` (0.25) : au plus un quart des places ; celles que les régionaux laissent leur reviennent ; `presse_last_selection` dit l'origine des retenus | 5 tests ; à 1, l'ancien ordre est reproduit à l'identique |
+
+Laissés ouverts, délibérément :
+
+
+- **Collecte presse horaire.** La sélection prend la tête la plus fraîche de
+  chaque flux ; à petit plafond horaire, les gros publicateurs reprendraient
+  la main sur la diversité régionale, que `_select_diverse` a été écrit pour
+  protéger. À trancher avec `presse_last_selection.dropped_new` en main.
+- **Extraction par lots / à deux étages.** Plusieurs articles par appel, ou
+  règles pour tout et modèle pour une partie : leviers réels sur la
+  couverture, mais qui se jugent sur `test-extraction` avec une clé Mistral
+  — rien de mesurable depuis l'environnement de cette revue. Le second
+  ferait en outre chuter `tagged_pct_24h`, qui sert d'alarme.
+- **Bison Futé** apparaîtra probablement en erreur : son code admettait
+  déjà qu'aucune source ne répondait. Si l'erreur devient chronique, le
+  retirer comme Enedis.

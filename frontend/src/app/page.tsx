@@ -20,7 +20,20 @@ import { fetchEvents, fetchHealth, fetchMapEvents, triggerIngest } from "@/lib/a
 import { lireDept, lireFiltres, lireRecherche, serialiserEtat } from "@/lib/urlEtat";
 import { lireStockage, ecrireStockage, effacerStockage } from "@/lib/stockage";
 import { toast } from "@/lib/toast";
-import { API_BASE_URL, ALL_CATEGORIES, EVENTS_PAGE_SIZE, GRAVITE_CONFIG, REFRESH_INTERVAL, csvSafe, readableTextColor } from "@/lib/constants";
+import { API_BASE_URL, ALL_CATEGORIES, EVENTS_PAGE_SIZE, GRAVITE_CONFIG, REFRESH_INTERVAL, readableTextColor } from "@/lib/constants";
+import { exporterCSV } from "@/lib/exportCsv";
+import {
+  avecEvenementsDuDepartement,
+  compterParCategorie,
+  evenementsDuDepartement,
+  evenementsDuFil,
+  evenementsNationaux,
+  fusionnerDirect,
+  marqueursCarte,
+  publicationLaPlusRecente,
+} from "@/lib/evenements";
+import { useEventStream } from "@/lib/useEventStream";
+import { useTheme } from "@/lib/useTheme";
 import {
   AlertSettings as AlertSettingsType,
   loadAlertSettings,
@@ -29,67 +42,6 @@ import {
 } from "@/lib/notifications";
 import { Categorie, Event, EventFilters } from "@/lib/types";
 import { DEPT_CODE_TO_NAME } from "@/lib/departments";
-
-function useEventStream(categories: Categorie[], graviteMin: number) {
-  const [liveEvents, setLiveEvents] = useState<Event[]>([]);
-  const [isLive, setIsLive] = useState(false);
-  const seenRef = useRef<Set<string>>(new Set());
-
-  useEffect(() => {
-    const params = new URLSearchParams();
-    categories.forEach((c) => params.append("categories", c));
-    if (graviteMin > 0) params.set("gravite_min", String(graviteMin));
-
-    const es = new EventSource(`${API_BASE_URL}/events/stream?${params}`);
-
-    es.addEventListener("connected", () => setIsLive(true));
-
-    es.addEventListener("events", (e: MessageEvent) => {
-      try {
-        const incoming: Event[] = JSON.parse(e.data);
-        const fresh = incoming.filter((ev) => !seenRef.current.has(ev.id));
-        if (fresh.length > 0) {
-          fresh.forEach((ev) => seenRef.current.add(ev.id));
-          setLiveEvents((prev) => [...fresh, ...prev].slice(0, 200));
-        }
-      } catch {
-        // ignore parse errors
-      }
-    });
-
-    es.onerror = () => setIsLive(false);
-
-    return () => {
-      es.close();
-      setIsLive(false);
-    };
-  // Reconnect only when filters change
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [categories.join(","), graviteMin]);
-
-  return { liveEvents, isLive };
-}
-
-function exportToCSV(events: Event[]) {
-  const headers = ["id", "titre", "source", "auteur", "categorie", "gravite", "lieu_nom", "lieu_niveau", "lieu_lat", "lieu_lon", "date_publication", "source_url", "resume_ia"];
-  const esc = (v: string | null | undefined) => `"${csvSafe(v ?? "").replace(/"/g, '""')}"`;
-  const rows = events.map((e) => [
-    e.id, esc(e.titre), esc(e.source), esc(e.auteur), esc(e.categorie),
-    e.gravite, esc(e.lieu_nom), esc(e.lieu_niveau),
-    e.lieu_lat ?? "", e.lieu_lon ?? "",
-    e.date_publication, esc(e.source_url), esc(e.resume_ia),
-  ]);
-  const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `faire-info-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
 
 // Le déclencheur d'ingestion manuelle (POST /api/ingest/run) est protégé côté
 // backend : en production il exige INGEST_API_KEY (401) ou est verrouillé sans
@@ -117,7 +69,6 @@ const readQueryFromURL = (): string => lireRecherche(rechercheCourante());
 
 export default function HomePage() {
   const [filters, setFilters] = useState<EventFilters>(readFiltersFromURL);
-  const [darkMode, setDarkMode] = useState(false);
   const [selectedDept, setSelectedDept] = useState<string | null>(readDeptFromURL);
   // Département épinglé : persiste entre les sessions (localStorage) et
   // ré-applique le filtre départemental au chargement.
@@ -276,28 +227,7 @@ export default function HomePage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const ingestTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  // Dark mode: sync with localStorage on mount
-  useEffect(() => {
-    const stored = lireStockage("theme");
-    const isDark =
-      stored === "dark" ||
-      (!stored && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    setDarkMode(isDark);
-  }, []);
-
-  const toggleDark = useCallback(() => {
-    setDarkMode((prev) => {
-      const next = !prev;
-      if (next) {
-        document.documentElement.classList.add("dark");
-        ecrireStockage("theme", "dark");
-      } else {
-        document.documentElement.classList.remove("dark");
-        ecrireStockage("theme", "light");
-      }
-      return next;
-    });
-  }, []);
+  const { darkMode, toggleDark } = useTheme();
 
   useEffect(() => {
     return () => { ingestTimersRef.current.forEach(clearTimeout); };
@@ -321,13 +251,10 @@ export default function HomePage() {
 
   const { liveEvents, isLive } = useEventStream(filters.categories, filters.gravite_min);
 
-  const allEvents: Event[] = useMemo(() => {
-    const base = [...(eventsData?.events ?? []), ...extraEvents];
-    if (liveEvents.length === 0) return base;
-    const existingIds = new Set(base.map((e) => e.id));
-    const fresh = liveEvents.filter((e) => !existingIds.has(e.id));
-    return fresh.length > 0 ? [...fresh, ...base] : base;
-  }, [eventsData?.events, extraEvents, liveEvents]);
+  const allEvents: Event[] = useMemo(
+    () => fusionnerDirect([...(eventsData?.events ?? []), ...extraEvents], liveEvents),
+    [eventsData?.events, extraEvents, liveEvents]
+  );
 
   // Auto-select event from ?event=<id> URL param on first load
   useEffect(() => {
@@ -346,40 +273,21 @@ export default function HomePage() {
 
   // La carte s'appuie sur sa source dédiée ; les événements arrivés en direct
   // (SSE) y sont ajoutés immédiatement sans attendre le prochain cycle.
-  const localEvents = useMemo(() => {
-    const base = mapData ?? allEvents.filter((e) => e.lieu_lat !== null && e.lieu_lon !== null);
-    const known = new Set(base.map((e) => e.id));
-    const liveLocated = liveEvents.filter(
-      (e) => !known.has(e.id) && e.lieu_lat !== null && e.lieu_lon !== null
-    );
-    return liveLocated.length > 0 ? [...liveLocated, ...base] : base;
-  }, [mapData, allEvents, liveEvents]);
-
-  const nationalEvents = useMemo(
-    () => allEvents.filter((e) => e.lieu_niveau === "national" || (e.lieu_lat === null && e.lieu_lon === null)),
-    [allEvents]
+  const localEvents = useMemo(
+    () => marqueursCarte(mapData, allEvents, liveEvents),
+    [mapData, allEvents, liveEvents]
   );
 
-  const eventCounts: Partial<Record<Categorie, number>> = useMemo(() => {
-    const counts: Partial<Record<Categorie, number>> = {};
-    for (const e of allEvents) {
-      counts[e.categorie] = (counts[e.categorie] ?? 0) + 1;
-    }
-    return counts;
-  }, [allEvents]);
+  const nationalEvents = useMemo(() => evenementsNationaux(allEvents), [allEvents]);
+
+  const eventCounts = useMemo(() => compterParCategorie(allEvents), [allEvents]);
 
   const maxGravite = useMemo(() => allEvents.reduce((max, e) => Math.max(max, e.gravite), -1), [allEvents]);
 
   const urgentCount = useMemo(() => allEvents.filter((e) => e.gravite >= 3).length, [allEvents]);
 
   // Most recent event publication time — used as freshness indicator in StatsBar
-  const newestEventDate = useMemo(() => {
-    if (allEvents.length === 0) return null;
-    return allEvents.reduce(
-      (latest, e) => (e.date_publication > latest ? e.date_publication : latest),
-      allEvents[0].date_publication
-    );
-  }, [allEvents]);
+  const newestEventDate = useMemo(() => publicationLaPlusRecente(allEvents), [allEvents]);
   useEffect(() => {
     const base = "(ai)Faire Info";
     if (urgentCount > 0) {
@@ -436,11 +344,26 @@ export default function HomePage() {
     setMobileView("feed");
   }, []);
 
+  // Événements du département sélectionné, demandés à l'API : le fil général
+  // n'en contient que la part tombée dans ses 200 premiers (cf.
+  // avecEvenementsDuDepartement).
+  const { data: deptData } = useSWR(
+    selectedDept ? [...swrKey, "dept", selectedDept] : null,
+    () => fetchEvents({ ...buildParams(0), dept: selectedDept ?? undefined }),
+    { refreshInterval: historyDate ? 0 : REFRESH_INTERVAL, revalidateOnFocus: false }
+  );
+  const eventsAvecDept = useMemo(
+    () => avecEvenementsDuDepartement(allEvents, selectedDept ? deptData?.events : undefined),
+    [allEvents, selectedDept, deptData]
+  );
+
   // Events filtered by selected dept (for the sidebar banner)
-  const deptEvents = useMemo(() => {
-    if (!selectedDept) return [];
-    return allEvents.filter((e) => e.lieu_code_insee?.startsWith(selectedDept) ?? false);
-  }, [allEvents, selectedDept]);
+  const deptEvents = useMemo(
+    () => evenementsDuDepartement(eventsAvecDept, selectedDept),
+    [eventsAvecDept, selectedDept]
+  );
+  // Au-delà d'une page, le total de l'API fait foi.
+  const nbEvenementsDept = Math.max(deptEvents.length, deptData?.total ?? 0);
 
   const togglePinDept = useCallback(() => {
     if (!selectedDept) return;
@@ -462,16 +385,11 @@ export default function HomePage() {
     });
   }, []);
 
-  // Fil filtré quand un département est sélectionné : ses événements + les
-  // nationaux (qui concernent tout le monde). La carte, elle, garde tout.
-  const feedEvents = useMemo(() => {
-    if (!selectedDept) return allEvents;
-    return allEvents.filter(
-      (e) =>
-        (e.lieu_code_insee?.startsWith(selectedDept) ?? false) ||
-        e.lieu_niveau === "national"
-    );
-  }, [allEvents, selectedDept]);
+  // Fil filtré quand un département est sélectionné (voir evenementsDuFil).
+  const feedEvents = useMemo(
+    () => evenementsDuFil(eventsAvecDept, selectedDept),
+    [eventsAvecDept, selectedDept]
+  );
 
   return (
     <div className="flex flex-col h-app overflow-hidden bg-gray-50 dark:bg-gray-900">
@@ -536,7 +454,7 @@ export default function HomePage() {
         {allEvents.length > 0 && (
           <button
             onClick={() => {
-              exportToCSV(allEvents);
+              exporterCSV(allEvents);
               toast(`${allEvents.length} événement${allEvents.length > 1 ? "s" : ""} exporté${allEvents.length > 1 ? "s" : ""} en CSV`, "success");
             }}
             aria-label={`Télécharger ${allEvents.length} événements en CSV`}
@@ -648,7 +566,7 @@ export default function HomePage() {
                   <button
                     onClick={() => {
                       setMobileMenuOpen(false);
-                      exportToCSV(allEvents);
+                      exporterCSV(allEvents);
                       toast(`${allEvents.length} événement${allEvents.length > 1 ? "s" : ""} exporté${allEvents.length > 1 ? "s" : ""} en CSV`, "success");
                     }}
                     className="block w-full text-left px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
@@ -780,7 +698,7 @@ export default function HomePage() {
             <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 border-b border-blue-200 dark:border-blue-800 shrink-0">
               <span className="text-xs text-blue-700 dark:text-blue-300 font-medium truncate">
                 {DEPT_CODE_TO_NAME[selectedDept] ?? `Dép. ${selectedDept}`} ({selectedDept}) —{" "}
-                {deptEvents.length} événement{deptEvents.length !== 1 ? "s" : ""}
+                {nbEvenementsDept} événement{nbEvenementsDept !== 1 ? "s" : ""}
               </span>
               <div className="flex items-center gap-1.5 shrink-0">
                 <button

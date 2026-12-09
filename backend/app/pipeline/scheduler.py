@@ -166,7 +166,7 @@ def get_scheduler() -> AsyncIOScheduler:
                 coalesce=True,
             )
 
-        # Passage horaire des sources d'alerte (météo, crues, séismes) : APIs
+        # Passage horaire des sources d'alerte (ingestor.ALERT_CONNECTOR_NAMES) : APIs
         # structurées sans coût LLM. À :30 pour ne pas chevaucher les runs
         # complets de :00 (le verrou d'ingestion protège de toute façon).
         if settings.HOURLY_ALERT_INGESTION:

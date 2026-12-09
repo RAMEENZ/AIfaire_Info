@@ -1,7 +1,7 @@
 import logging
 import re
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import Literal
 
@@ -34,16 +34,16 @@ class Settings(BaseSettings):
     # passages qui suivent le rythme de publication de la presse plutôt qu'un
     # intervalle régulier. Le plus grand écart, de 19h à 07h, fait douze
     # heures — bien en deçà des HEALTHZ_MAX_DATA_AGE_HOURS qui déclarent le
-    # conteneur malade. Les sources d'alerte (météo, crues, séismes) restent
+    # conteneur malade. Les sources d'alerte (météo, crues, séismes, SNCF…) restent
     # de toute façon relevées toutes les heures par HOURLY_ALERT_INGESTION,
     # nuit comprise.
     # Format : heures séparées par des virgules, ex. "7,12,19" ou "6,11,16,21,2".
     INGEST_HOURS: str = "7,12,19"
 
     # Heures de génération du brief : chacune suit son ingestion de deux
-    # heures, largement de quoi laisser l'enrichissement se terminer (une
-    # ingestion de MAX_PRESSE_ARTICLES articles prend de l'ordre du quart
-    # d'heure). Un brief planifié sans ingestion en amont ne ferait que
+    # heures, de quoi laisser l'enrichissement se terminer (de l'ordre du
+    # quart d'heure à 120 articles ; à 300, compter deux à trois fois plus,
+    # toujours dans la marge). Un brief planifié sans ingestion en amont ne ferait que
     # reformuler le précédent. Même format et mêmes garde-fous que
     # INGEST_HOURS.
     BRIEF_HOURS: str = "9,14,21"
@@ -87,23 +87,23 @@ class Settings(BaseSettings):
     # leurs quatre tentatives en 429, et ces 5 articles sont EXACTEMENT ceux
     # ressortis sans tags et avec un résumé recopié du titre. Coût : une
     # ingestion de MAX_PRESSE_ARTICLES articles dure au moins
-    # MAX_PRESSE_ARTICLES × cette valeur (40 s pour 40 articles à 1 s), à
+    # MAX_PRESSE_ARTICLES × cette valeur (300 s pour 300 articles à 1 s), à
     # comparer aux minutes que prend déjà l'enrichissement. Mettre 0 pour
     # désactiver ; augmenter si des 429 subsistent dans les journaux.
     MISTRAL_MIN_INTERVAL_SECONDS: float = 1.0
 
     # Disjoncteur : après ce nombre d'échecs DÉFINITIFS consécutifs (tentatives
     # épuisées), on cesse d'appeler Mistral pendant le repos ci-dessous, puis on
-    # retente. La reprise sur 429 suppose une fenêtre qui se rouvre ; un quota
-    # épuisé, lui, refuse indéfiniment. Panne du 03/09/2026 : quota de
-    # complétions épuisé sept jours durant, pendant lesquels chaque ingestion a
+    # retente. La reprise sur 429 suppose une fenêtre qui se rouvre ; un refus
+    # permanent (modèle hors palier, quota épuisé), non. Panne du 03/09/2026 :
+    # modèle sorti du palier gratuit, sept jours durant lesquels chaque ingestion a
     # continué d'émettre ~105 articles × 4 tentatives d'appels voués à l'échec,
     # trois fois par jour, en ajoutant plusieurs minutes d'attente par run pour
     # exactement le même résultat (le repli par règles). Mettre 0 pour désactiver.
     MISTRAL_CIRCUIT_THRESHOLD: int = 5
     # Repos avant nouvelle tentative. 15 min : assez court pour qu'un rétablissement
     # (quota mensuel réarmé, incident amont résolu) soit repris au run suivant,
-    # assez long pour qu'un run de 40 articles n'en paie que le seuil ci-dessus.
+    # assez long pour qu'un run de 300 articles n'en paie que le seuil ci-dessus.
     MISTRAL_CIRCUIT_COOLDOWN_SECONDS: int = 900
 
     # Ollama : fallback local si MISTRAL_API_KEY est vide
@@ -130,19 +130,37 @@ class Settings(BaseSettings):
     # est diversifiée (round-robin par flux, cf. presse_rss._select_diverse) :
     # baisser ce plafond réduit le VOLUME, pas la variété géographique.
     #
-    # Chaque article coûte un appel LLM (classement + résumé + lieu). C'est donc
-    # ce plafond qui fixe la consommation : 3 ingestions/jour × ce nombre, plus
-    # trois briefs. À 120, cela faisait ~360 appels/jour — au-delà de ce que le
-    # palier gratuit de Mistral encaisse : le quota s'est épuisé le 03/09/2026,
-    # et l'enrichissement est retombé sur les règles pendant une semaine (résumés
-    # recopiés du titre, aucun tag) sans que rien ne le signale.
+    # Chaque article coûte un appel LLM (classement + résumé + lieu) : ce
+    # plafond fixe la consommation, 3 ingestions/jour × ce nombre, plus trois
+    # briefs. C'est aussi lui qui fixe la COUVERTURE : un cycle collecte de
+    # l'ordre de 7 900 titres (audit-commercial), tout ce qui dépasse est perdu.
     #
-    # 40 → ~120 appels/jour, à tenir dans le palier gratuit. Le fil de presse
-    # perd en volume ce qu'il regagne en qualité d'enrichissement : mieux vaut
-    # 40 articles classés et résumés que 105 traités par regex. À ajuster en
-    # regardant `tagged_pct_24h` dans /api/metrics — s'il reste à 100 %, le
-    # quota tient et ce plafond peut remonter.
-    MAX_PRESSE_ARTICLES: int = 40
+    # Historique. 120 jusqu'au 10/09/2026, abaissé à 40 sur l'hypothèse d'un
+    # quota Mistral épuisé le 03/09. Le diagnostic complet du 20/09 (PR #92)
+    # l'a réfutée : mistral-small-latest était sorti du palier gratuit
+    # (`x-ratelimit-limit-req-minute: 0`, limite nulle et non atteinte), et
+    # open-mistral-nemo, défaut depuis le 17/10, y accepte 188 requêtes/min.
+    # Le volume n'était pas en cause ; 40 ne protégeait de rien. Retour à 120
+    # le 09/12/2026, avec deux garde-fous qui n'existaient pas en septembre :
+    # le disjoncteur (dont la détection de limite nulle, mistral_client) et
+    # `tagged_pct_24h` dans /api/metrics, qui chute si le modèle décroche.
+    # Porté à 300 le même jour : 120 places par passage pour ~7 900 titres
+    # collectés laissaient 360 articles par jour aux 792 flux régionaux. Le
+    # débit le permet (une requête par seconde, MISTRAL_MIN_INTERVAL_SECONDS :
+    # au moins 5 min d'appels par passage) ; la consommation de jetons est
+    # multipliée par 2,5.
+    #
+    # Pour régler : `presse_last_selection.dropped_new` (/api/metrics) dit
+    # combien d'articles neufs le plafond laisse de côté à chaque run.
+    MAX_PRESSE_ARTICLES: int = 300
+
+    # Part maximale de MAX_PRESSE_ARTICLES accordée aux flux nationaux (sans
+    # région). Au premier tour du round-robin, les flux passent par fraîcheur
+    # de leur tête ; or les nationaux publient en continu : 56 flux sur 848
+    # pouvaient prendre près de la moitié des places. 0.25 rend au moins les
+    # trois quarts du plafond aux 792 flux régionaux. Les places qu'ils ne
+    # remplissent pas reviennent aux nationaux. 1 = ancien comportement.
+    PRESSE_PART_NATIONALE: float = Field(default=0.25, ge=0.0, le=1.0)
 
     # Délai maximal accordé à la phase de collecte (fetch) d'un connecteur. Au-delà,
     # on abandonne CE connecteur (0 événement, erreur enregistrée) sans bloquer les
@@ -202,7 +220,7 @@ class Settings(BaseSettings):
     # (21h → 9h) : 30 h = deux créneaux manqués d'affilée, plus une marge.
     BRIEF_MAX_AGE_HOURS: int = 30
 
-    # Passage horaire des sources d'alerte (météo, crues, séismes) en plus des
+    # Passage horaire des sources d'alerte (ingestor.ALERT_CONNECTOR_NAMES) en plus des
     # 3 ingestions complètes quotidiennes. APIs structurées, aucun coût LLM :
     # une vigilance orange apparaît en ~1 h au lieu d'attendre le prochain run.
     HOURLY_ALERT_INGESTION: bool = True

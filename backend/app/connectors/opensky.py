@@ -7,7 +7,7 @@ import httpx
 from datetime import datetime, timezone
 from typing import Any
 
-from app.connectors.base import BaseConnector
+from app.connectors.base import BaseConnector, SourceUnavailable
 
 _FRANCE_BBOX = {"lamin": 41.0, "lomin": -5.5, "lamax": 51.5, "lomax": 10.0}
 _OPENSKY_URL = "https://opensky-network.org/api/states/all"
@@ -41,19 +41,20 @@ class OpenSkyConnector(BaseConnector):
         return True
 
     async def fetch(self) -> list[dict[str, Any]]:
+        # Un échec doit LEVER, pas renvoyer [] : la source est en
+        # replace_on_ingest, et une liste vide sans erreur effacerait les
+        # urgences en cours (cf. base.SourceUnavailable). Le 429 est le cas
+        # courant : l'accès anonyme est plafonné en crédits quotidiens.
         try:
             async with httpx.AsyncClient(timeout=20.0, headers={"User-Agent": UA}) as client:
                 resp = await client.get(_OPENSKY_URL, params=_FRANCE_BBOX)
         except Exception as exc:
-            self._logger.warning("OpenSky fetch failed: %s", exc)
-            return []
+            raise SourceUnavailable(f"OpenSky injoignable : {exc}") from exc
 
         if resp.status_code == 429:
-            self._logger.warning("OpenSky: rate limited (429)")
-            return []
+            raise SourceUnavailable("OpenSky : limite de débit (429)")
         if resp.status_code != 200:
-            self._logger.warning("OpenSky: HTTP %d", resp.status_code)
-            return []
+            raise SourceUnavailable(f"OpenSky : HTTP {resp.status_code}")
 
         states = (resp.json().get("states") or [])
         results: list[dict[str, Any]] = []

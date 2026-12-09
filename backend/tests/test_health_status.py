@@ -41,7 +41,8 @@ def test_error_when_very_stale():
 
 def test_naive_datetime_is_treated_as_utc():
     # last_run without tzinfo should not raise and should be treated as UTC
-    naive_recent = datetime.utcnow() - timedelta(hours=1)
+    # Horodate naïve construite sans datetime.utcnow(), déprécié depuis 3.12.
+    naive_recent = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=1)
     assert _compute_status(naive_recent, None) == "ok"
 
 

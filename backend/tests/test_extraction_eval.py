@@ -9,7 +9,7 @@ Les seuils sont volontairement en dessous du score courant : ils détectent une
 RÉGRESSION, ils ne bloquent pas une amélioration. Quand le score progresse
 durablement, remonter le seuil (et noter la date).
 """
-import asyncio
+import inspect
 
 import pytest
 
@@ -211,5 +211,5 @@ def test_evaluation_est_hors_ligne():
     sinon la CI deviendrait dépendante d'un service externe."""
     # commune_from_text lit une table CSV locale ; _categorise n'est que du
     # texte. Aucune coroutine réseau ne doit être nécessaire.
-    assert asyncio.iscoroutinefunction(_categorise) is False
+    assert inspect.iscoroutinefunction(_categorise) is False
     assert commune_from_text("Test à Colmar") is not None

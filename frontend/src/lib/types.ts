@@ -70,7 +70,7 @@ export interface HealthResponse {
   /** Heures des collectes complètes, dans `ingest_timezone`. */
   ingest_hours?: number[];
   ingest_timezone?: string;
-  /** Passage horaire des sources d'alerte (météo, crues, séismes). */
+  /** Passage horaire des sources d'alerte (météo, crues, séismes, SNCF, Bison Futé, OpenSky). */
   hourly_alerts?: boolean;
 }
 
