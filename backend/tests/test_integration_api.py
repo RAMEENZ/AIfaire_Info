@@ -72,7 +72,7 @@ async def _insert_events(session_factory, count: int, **overrides):
                     lieu_code_insee=overrides.get("insee", "69123"),
                     lieu_lat=45.75,
                     lieu_lon=4.85,
-                    lieu_niveau="commune",
+                    lieu_niveau=overrides.get("niveau", "commune"),
                     lieu_confiance_geo=0.9,
                     geom="SRID=4326;POINT(4.85 45.75)",
                     resume_ia=overrides.get("resume", "Résumé " * 80),
@@ -695,3 +695,29 @@ async def test_retour_au_calme_efface_les_alertes(client, monkeypatch):
             (await session.execute(select(Event.source, func.count()).group_by(Event.source))).all()
         )
     assert restants == {"presse_rss": 2}
+
+
+async def test_un_evenement_regional_suit_sa_region(client):
+    """Occitanie porte le code région « 76 » : elle concerne la Haute-Garonne
+    (31), pas la Seine-Maritime (76). Le filtre par préfixe faisait l'inverse,
+    dans le fil, le volet local du brief, le flux Atom et la carte des
+    départements."""
+    await _insert_events(client.session_factory, 1, insee="76540")             # Rouen
+    await _insert_events(client.session_factory, 1, insee="31555")             # Toulouse
+    await _insert_events(client.session_factory, 2, insee="76", niveau="region",
+                         titre="Occitanie : budget régional")
+
+    seine_maritime = (await client.get("/api/events?dept=76")).json()
+    assert seine_maritime["total"] == 1
+    haute_garonne = (await client.get("/api/events?dept=31")).json()
+    assert haute_garonne["total"] == 3
+
+    assert (await client.get("/api/brief/local?dept=76")).json()["total"] == 1
+    assert (await client.get("/api/brief/local?dept=31")).json()["total"] == 3
+
+    atom = (await client.get("/api/feed.rss?dept=76")).text
+    assert atom.count("<entry>") == 1 and "Occitanie" not in atom
+
+    geo = {d["code"]: d["event_count"]
+           for d in (await client.get("/api/stats/geo")).json()["departments"]}
+    assert geo == {"76": 1, "31": 1}

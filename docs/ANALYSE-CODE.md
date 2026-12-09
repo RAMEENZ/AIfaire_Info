@@ -695,8 +695,17 @@ passer, et sur des explications devenues fausses.
 | SNCF : le jeu `regularite-mensuelle-tgv-aqst` (statistiques mensuelles) en repli ; enregistrements sans identifiant publiés avec une URL vide ; décalage horaire jeté (`value[:19]`) | Jeu retiré ; un jeu sans aucun identifiant = schéma inattendu, on passe au suivant, puis `SourceUnavailable` ; dates converties en UTC | 4 tests |
 | `source_url` vide ou partagé (clé d'unicité) : Bison Futé en repli HTML ne gardait **qu'une** condition sur N ; un item sans lien occupait la place `""` pour toutes les sources | URL de repli stable (page + empreinte) ; l'ingesteur écarte un item sans URL avant le LLM | 5 tests |
 | Trois copies de `_parse_rss_date`, dont le repli gardait le fuseau d'origine (tri des chaînes ISO faussé) | `connectors/rss_dates.py`, en UTC | 4 tests |
+| **Régional mal rangé** : un événement de niveau région porte le code de la RÉGION dans `lieu_code_insee` (« 76 » = Occitanie). Le filtre par préfixe le rangeait dans le département de même numéro (Seine-Maritime, Paris pour la Nouvelle-Aquitaine, Seine-Saint-Denis pour PACA…) et l'absentait des siens : fil, volet local du brief, flux RSS, carte, agrégats, notifications push | Règle unique (`app/departements.py`, `lib/departments.ts`) : un régional concerne les départements de sa région, ne colore aucun département | Test d'intégration (`dept=76` renvoyait 3 événements au lieu de 1) ; 7 tests Vitest et 14 unitaires, échouent sur l'ancien code |
+| **Fil d'un département affamé** : filtré dans le navigateur sur la première page de TOUTE la France (200), il ne laissait à un département que sa part de ces 200 | Événements du département demandés à l'API (`/events?dept=`), fusionnés au fil | Test E2E : 12 événements locaux absents de la page nationale, affichés |
+| Les 56 flux nationaux (7 % des 848), publiant en continu, passaient en tête du round-robin et pouvaient prendre près de la moitié du plafond presse | `PRESSE_PART_NATIONALE` (0.25) : au plus un quart des places ; celles que les régionaux laissent leur reviennent ; `presse_last_selection` dit l'origine des retenus | 5 tests ; à 1, l'ancien ordre est reproduit à l'identique |
 
 Laissés ouverts, délibérément :
+
+- **Volume régional.** Le vrai plafond reste `MAX_PRESSE_ARTICLES` : 120
+  articles par passage sur ~7 900 titres collectés, soit 360 par jour pour
+  792 flux régionaux. open-mistral-nemo accepte 188 requêtes/min ; le doubler
+  coûterait des jetons, pas du débit. À décider sur la facture, avec
+  `presse_last_selection.dropped_new` et `selected_regional` en main.
 
 - **Collecte presse horaire.** La sélection prend la tête la plus fraîche de
   chaque flux ; à petit plafond horaire, les gros publicateurs reprendraient

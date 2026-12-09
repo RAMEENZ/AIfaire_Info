@@ -24,6 +24,18 @@ test("un département dans l'URL est appliqué au chargement", async ({ page }) 
   await expect(page.getByText(/Finistère \(29\)/)).toBeVisible();
 });
 
+test("un département voit ses événements, même absents de la première page nationale", async ({ page }) => {
+  // Le fil général n'est que la première page de TOUTE la France. Filtré dans
+  // le navigateur, il ne laissait au Finistère que sa part de ces 200 : ici,
+  // aucune. Les événements du département sont désormais demandés à l'API.
+  const calls = await mockApi(page, { deptEvents: { "29": 12 } });
+  await page.goto("/?dept=29");
+
+  await expect(page.getByText(/Finistère \(29\) — 12 événements/)).toBeVisible();
+  await expect(page.getByText("Fait local 0 du département 29", { exact: false }).first()).toBeVisible();
+  expect(calls.events.some((c) => c.dept === "29")).toBe(true);
+});
+
 test("un département invalide est ignoré, sans carte vide", async ({ page }) => {
   await mockApi(page);
   await page.goto("/?dept=999");

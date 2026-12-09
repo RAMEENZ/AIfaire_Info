@@ -8,10 +8,11 @@ l'upsert idempotent écrase simplement les comptes partiels de la veille.
 import logging
 from datetime import date, datetime, timezone
 
-from sqlalchemy import case, func, select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from app.database import AsyncSessionLocal
+from app.departements import colonne_departement
 from app.models import DailyStat, Event
 
 logger = logging.getLogger(__name__)
@@ -24,12 +25,8 @@ async def aggregate_daily_stats() -> int:
     Le jour est la date UTC de publication ; le département suit la même
     convention que /stats/geo (DOM-TOM sur 3 chiffres, Corse 2A/2B).
     """
-    dept_col = case(
-        (Event.lieu_code_insee.is_(None), ""),
-        (Event.lieu_code_insee.like("97%"), func.left(Event.lieu_code_insee, 3)),
-        (Event.lieu_code_insee.like("98%"), func.left(Event.lieu_code_insee, 3)),
-        else_=func.left(Event.lieu_code_insee, 2),
-    ).label("dept")
+    # Un événement régional n'a pas de département (cf. app.departements).
+    dept_col = colonne_departement().label("dept")
     jour_col = func.date(Event.date_publication).label("jour")
 
     async with AsyncSessionLocal() as session:

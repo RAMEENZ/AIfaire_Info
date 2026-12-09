@@ -90,6 +90,9 @@ async def test_le_bilan_de_selection_compte_les_neufs_laisses(monkeypatch):
     assert bilan == {
         "after_dedup": 9, "already_known": 1, "new": 8,
         "selected": 4, "dropped_new": 4, "cap": 4,
+        # Flux tous nationaux : faute d'articles régionaux, ils reprennent
+        # toutes les places au-delà de leur part (0.25 par défaut).
+        "selected_regional": 0, "selected_national": 4, "national_share_max": 0.25,
     }
 
 

@@ -1,7 +1,7 @@
 import logging
 import re
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import Literal
 
@@ -148,6 +148,14 @@ class Settings(BaseSettings):
     # Pour régler : `presse_last_selection.dropped_new` (/api/metrics) dit
     # combien d'articles neufs le plafond laisse de côté à chaque run.
     MAX_PRESSE_ARTICLES: int = 120
+
+    # Part maximale de MAX_PRESSE_ARTICLES accordée aux flux nationaux (sans
+    # région). Au premier tour du round-robin, les flux passent par fraîcheur
+    # de leur tête ; or les nationaux publient en continu : 56 flux sur 848
+    # pouvaient prendre près de la moitié des places. 0.25 rend au moins les
+    # trois quarts du plafond aux 792 flux régionaux. Les places qu'ils ne
+    # remplissent pas reviennent aux nationaux. 1 = ancien comportement.
+    PRESSE_PART_NATIONALE: float = Field(default=0.25, ge=0.0, le=1.0)
 
     # Délai maximal accordé à la phase de collecte (fetch) d'un connecteur. Au-delà,
     # on abandonne CE connecteur (0 événement, erreur enregistrée) sans bloquer les

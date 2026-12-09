@@ -97,17 +97,10 @@ async def _respect_host_interval(url: str) -> None:
 _MAX_PER_FEED = 25
 
 
-def _select_diverse(items: list[dict[str, Any]], max_n: int) -> list[dict[str, Any]]:
-    """Sélectionne jusqu'à max_n articles en RÉPARTISSANT le plafond entre flux,
-    au lieu de garder les N plus récents tous flux confondus.
-
-    Le tri global par récence laissait les gros publicateurs (Le Parisien poste
-    en continu) monopoliser le plafond et évinçait les ~870 flux régionaux. Ici,
-    round-robin : on prend l'article le plus récent de chaque flux, puis le 2e,
-    etc. — ce qui exploite la diversité géographique des sources (et capte plus
-    d'actu.fr/Ouest-France, qui encodent l'INSEE/CP → commune exacte sur la carte).
-    Les articles doivent porter une clé "_feed" identifiant leur flux d'origine.
-    """
+def _round_robin(items: list[dict[str, Any]], max_n: int) -> list[dict[str, Any]]:
+    """Jusqu'à max_n articles, un par flux et par tour (tête la plus fraîche
+    d'abord), au lieu des N plus récents tous flux confondus. Les articles
+    doivent porter une clé "_feed" identifiant leur flux d'origine."""
     by_feed: dict[Any, list[dict[str, Any]]] = {}
     for it in items:
         by_feed.setdefault(it.get("_feed"), []).append(it)
@@ -129,6 +122,47 @@ def _select_diverse(items: list[dict[str, Any]], max_n: int) -> list[dict[str, A
         if not advanced:
             break
         depth += 1
+    return selected
+
+
+def _select_diverse(
+    items: list[dict[str, Any]], max_n: int, part_nationale: float = 1.0
+) -> list[dict[str, Any]]:
+    """Sélectionne jusqu'à max_n articles en RÉPARTISSANT le plafond entre flux,
+    au lieu de garder les N plus récents tous flux confondus.
+
+    Le tri global par récence laissait les gros publicateurs (Le Parisien poste
+    en continu) monopoliser le plafond et évinçait les flux régionaux. D'où le
+    round-robin par flux (_round_robin) — qui exploite la diversité
+    géographique des sources, et capte plus d'actu.fr/Ouest-France, qui
+    encodent l'INSEE/CP → commune exacte sur la carte.
+
+    Restait un biais du même ordre : au premier tour, les flux passent par
+    fraîcheur de leur tête, et les nationaux (Le Monde, BFM, Frandroid…)
+    publient en continu. Les 56 flux sans région — 7 % des 848 — pouvaient
+    ainsi prendre près de la moitié des places à chaque passage. D'où
+    ``part_nationale`` : la part maximale du plafond accordée aux flux sans
+    région (``lieu_nom`` vide). Les places que les flux régionaux ne
+    remplissent pas leur reviennent : rien n'est perdu.
+    """
+    if max_n <= 0:
+        return []
+    quota = max(0, round(max_n * part_nationale))
+    selected: list[dict[str, Any]] = []
+    reportes: list[dict[str, Any]] = []
+    nationaux = 0
+    # L'ordre du round-robin est conservé ; un national au-delà de sa part
+    # cède sa place au suivant, et n'est repris que si les régionaux manquent.
+    for it in _round_robin(items, len(items)):
+        if len(selected) >= max_n:
+            break
+        if not it.get("lieu_nom"):
+            if nationaux >= quota:
+                reportes.append(it)
+                continue
+            nationaux += 1
+        selected.append(it)
+    selected.extend(reportes[: max_n - len(selected)])
     return selected
 
 
@@ -558,7 +592,10 @@ class PresseRSSConnector(BaseConnector):
             [it["source_url"] for it in items if it.get("source_url")]
         )
         nouveaux = [it for it in items if it.get("source_url") not in known]
-        capped = _select_diverse(nouveaux, settings.MAX_PRESSE_ARTICLES)
+        capped = _select_diverse(
+            nouveaux, settings.MAX_PRESSE_ARTICLES, settings.PRESSE_PART_NATIONALE
+        )
+        regionaux_retenus = sum(1 for it in capped if it.get("lieu_nom"))
         for it in capped:
             it.pop("_feed", None)
         self.last_selection = {
@@ -571,6 +608,11 @@ class PresseRSSConnector(BaseConnector):
             # run suivant, des articles plus frais passent devant eux.
             "dropped_new": len(nouveaux) - len(capped),
             "cap": settings.MAX_PRESSE_ARTICLES,
+            # Origine des articles retenus : flux régionaux / nationaux (sans
+            # région), et la part maximale accordée aux seconds.
+            "selected_regional": regionaux_retenus,
+            "selected_national": len(capped) - regionaux_retenus,
+            "national_share_max": settings.PRESSE_PART_NATIONALE,
         }
         self._logger.info(
             "presse_rss: %d flux récupérés, %d inchangés (304), %d sautés (circuit ouvert) | "

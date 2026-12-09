@@ -11,13 +11,15 @@ interface FetchEventsParams {
   limit?: number;
   offset?: number;
   national_only?: boolean;
+  /** Département (75, 2A, 971…) : ses événements et les régionaux de sa région. */
+  dept?: string;
   /** Recherche côté serveur : porte sur toute la base, pas seulement sur
    *  les événements déjà chargés. */
   q?: string;
 }
 
 export async function fetchEvents(params: FetchEventsParams = {}): Promise<EventsResponse> {
-  const { bbox, categories, gravite_min, niveau, depuis, avant, limit, offset, national_only, q } = params;
+  const { bbox, categories, gravite_min, niveau, depuis, avant, limit, offset, national_only, q, dept } = params;
 
   // FastAPI list params must be repeated (?categories=a&categories=b), not comma-joined
   const search = new URLSearchParams();
@@ -33,6 +35,7 @@ export async function fetchEvents(params: FetchEventsParams = {}): Promise<Event
   if (offset) search.set("offset", String(offset));
   if (q) search.set("q", q);
   if (national_only !== undefined) search.set("national_only", String(national_only));
+  if (dept) search.set("dept", dept);
   const query = search.toString() ? `?${search.toString()}` : "";
 
   const response = await fetch(`${API_BASE_URL}/events${query}`, {

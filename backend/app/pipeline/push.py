@@ -14,6 +14,7 @@ from sqlalchemy import delete, select, update
 
 from app.config import settings
 from app.database import AsyncSessionLocal
+from app.departements import concerne_le_departement
 from app.models import Event, PushSubscription
 
 logger = logging.getLogger(__name__)
@@ -99,8 +100,12 @@ async def notify_new_events(event_ids: list[str]) -> int:
                 if event.gravite < sub.gravite_min:
                     continue
                 # Abonnement départemental : ne notifier que si l'événement s'y
-                # rattache. Abonnement national ("") : tout passe.
-                if sub.departement and not (event.lieu_code_insee or "").startswith(sub.departement):
+                # rattache, ou concerne sa région. Abonnement national ("") :
+                # tout passe. Le préfixe seul envoyait l'alerte régionale
+                # d'Occitanie (« 76 ») aux abonnés de Seine-Maritime.
+                if sub.departement and not concerne_le_departement(
+                    event.lieu_code_insee, event.lieu_niveau, sub.departement
+                ):
                     continue
 
                 payload = {

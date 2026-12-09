@@ -23,6 +23,7 @@ import { toast } from "@/lib/toast";
 import { API_BASE_URL, ALL_CATEGORIES, EVENTS_PAGE_SIZE, GRAVITE_CONFIG, REFRESH_INTERVAL, readableTextColor } from "@/lib/constants";
 import { exporterCSV } from "@/lib/exportCsv";
 import {
+  avecEvenementsDuDepartement,
   compterParCategorie,
   evenementsDuDepartement,
   evenementsDuFil,
@@ -343,8 +344,26 @@ export default function HomePage() {
     setMobileView("feed");
   }, []);
 
+  // Événements du département sélectionné, demandés à l'API : le fil général
+  // n'en contient que la part tombée dans ses 200 premiers (cf.
+  // avecEvenementsDuDepartement).
+  const { data: deptData } = useSWR(
+    selectedDept ? [...swrKey, "dept", selectedDept] : null,
+    () => fetchEvents({ ...buildParams(0), dept: selectedDept ?? undefined }),
+    { refreshInterval: historyDate ? 0 : REFRESH_INTERVAL, revalidateOnFocus: false }
+  );
+  const eventsAvecDept = useMemo(
+    () => avecEvenementsDuDepartement(allEvents, selectedDept ? deptData?.events : undefined),
+    [allEvents, selectedDept, deptData]
+  );
+
   // Events filtered by selected dept (for the sidebar banner)
-  const deptEvents = useMemo(() => evenementsDuDepartement(allEvents, selectedDept), [allEvents, selectedDept]);
+  const deptEvents = useMemo(
+    () => evenementsDuDepartement(eventsAvecDept, selectedDept),
+    [eventsAvecDept, selectedDept]
+  );
+  // Au-delà d'une page, le total de l'API fait foi.
+  const nbEvenementsDept = Math.max(deptEvents.length, deptData?.total ?? 0);
 
   const togglePinDept = useCallback(() => {
     if (!selectedDept) return;
@@ -367,7 +386,10 @@ export default function HomePage() {
   }, []);
 
   // Fil filtré quand un département est sélectionné (voir evenementsDuFil).
-  const feedEvents = useMemo(() => evenementsDuFil(allEvents, selectedDept), [allEvents, selectedDept]);
+  const feedEvents = useMemo(
+    () => evenementsDuFil(eventsAvecDept, selectedDept),
+    [eventsAvecDept, selectedDept]
+  );
 
   return (
     <div className="flex flex-col h-app overflow-hidden bg-gray-50 dark:bg-gray-900">
@@ -676,7 +698,7 @@ export default function HomePage() {
             <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 border-b border-blue-200 dark:border-blue-800 shrink-0">
               <span className="text-xs text-blue-700 dark:text-blue-300 font-medium truncate">
                 {DEPT_CODE_TO_NAME[selectedDept] ?? `Dép. ${selectedDept}`} ({selectedDept}) —{" "}
-                {deptEvents.length} événement{deptEvents.length !== 1 ? "s" : ""}
+                {nbEvenementsDept} événement{nbEvenementsDept !== 1 ? "s" : ""}
               </span>
               <div className="flex items-center gap-1.5 shrink-0">
                 <button

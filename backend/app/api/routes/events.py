@@ -11,7 +11,7 @@ from typing import Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import Response as HTTPResponse, StreamingResponse
-from sqlalchemy import case, select, func
+from sqlalchemy import select, func
 
 logger = logging.getLogger(__name__)
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.categories import CATEGORY_SET
 from app.config import settings
 from app.database import get_db
+from app.departements import colonne_departement, filtre_departement
 from app.models import Event
 from app.schemas import EventBase, EventDetail, EventList
 from app.pipeline.ingestor import ingest_all, ingestion_in_progress
@@ -238,7 +239,7 @@ async def list_events(
 
     dept = _validate_dept(dept)
     if dept:
-        stmt = stmt.where(Event.lieu_code_insee.like(f"{dept}%"))
+        stmt = stmt.where(filtre_departement(dept))
 
     if q:
         q_safe = q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
@@ -726,7 +727,7 @@ async def get_local_brief(
     since = datetime.now(timezone.utc) - timedelta(hours=heures)
     base = (
         Event.date_publication >= since,
-        Event.lieu_code_insee.like(f"{dept}%"),
+        filtre_departement(dept),
     )
 
     rows = (
@@ -867,7 +868,7 @@ async def atom_feed(
         stmt = stmt.where(Event.gravite >= gravite_min)
     dept = _validate_dept(dept)
     if dept:
-        stmt = stmt.where(Event.lieu_code_insee.like(f"{dept}%"))
+        stmt = stmt.where(filtre_departement(dept))
     stmt = stmt.order_by(Event.gravite.desc(), Event.date_publication.desc()).limit(limit)
 
     rows = await db.execute(stmt)
@@ -897,11 +898,10 @@ async def get_geo_stats(
     # (dont Corse « 2A »/« 2B »). Un `left(insee, 2)` uniforme fusionnait tous les
     # outre-mer sous « 97 » — la carte utilise déjà des codes à 3 chiffres pour
     # ces territoires (cf. deptCodeFromInsee côté frontend).
-    dept_col = case(
-        (Event.lieu_code_insee.like("97%"), func.left(Event.lieu_code_insee, 3)),
-        (Event.lieu_code_insee.like("98%"), func.left(Event.lieu_code_insee, 3)),
-        else_=func.left(Event.lieu_code_insee, 2),
-    ).label("dept")
+    # Un événement régional métropolitain n'a pas de département : son code
+    # (« 76 » = Occitanie) en désignerait un autre (cf. app.departements).
+    dept_expr = colonne_departement()
+    dept_col = dept_expr.label("dept")
     stmt = (
         select(
             dept_col,
@@ -911,7 +911,7 @@ async def get_geo_stats(
         .where(
             Event.date_publication >= since_dt,
             Event.lieu_code_insee.isnot(None),
-            Event.lieu_niveau.in_(["commune", "departement"]),
+            dept_expr != "",
         )
         .group_by(dept_col)
         .order_by(func.count().desc())

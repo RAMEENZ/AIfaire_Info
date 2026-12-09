@@ -52,3 +52,58 @@ export function deptCodeFromInsee(insee: string | null): string | null {
   if (/^\d{2}/.test(s)) return s.slice(0, 2);
   return null;
 }
+
+// Code région INSEE (découpage 2016) de chaque département métropolitain.
+const DEPARTEMENTS_PAR_REGION: Record<string, string[]> = {
+  "11": ["75", "77", "78", "91", "92", "93", "94", "95"], // Île-de-France
+  "24": ["18", "28", "36", "37", "41", "45"], // Centre-Val de Loire
+  "27": ["21", "25", "39", "58", "70", "71", "89", "90"], // Bourgogne-Franche-Comté
+  "28": ["14", "27", "50", "61", "76"], // Normandie
+  "32": ["02", "59", "60", "62", "80"], // Hauts-de-France
+  "44": ["08", "10", "51", "52", "54", "55", "57", "67", "68", "88"], // Grand Est
+  "52": ["44", "49", "53", "72", "85"], // Pays de la Loire
+  "53": ["22", "29", "35", "56"], // Bretagne
+  "75": ["16", "17", "19", "23", "24", "33", "40", "47", "64", "79", "86", "87"], // Nouvelle-Aquitaine
+  "76": ["09", "11", "12", "30", "31", "32", "34", "46", "48", "65", "66", "81", "82"], // Occitanie
+  "84": ["01", "03", "07", "15", "26", "38", "42", "43", "63", "69", "73", "74"], // Auvergne-Rhône-Alpes
+  "93": ["04", "05", "06", "13", "83", "84"], // Provence-Alpes-Côte d'Azur
+  "94": ["2A", "2B"], // Corse
+};
+
+// Outre-mer : la région (ou collectivité) porte le code du département.
+const OUTRE_MER = ["971", "972", "973", "974", "975", "976", "977", "978", "986", "987", "988"];
+
+/** Même table que app/departements.py côté backend. */
+export const REGION_DU_DEPARTEMENT: Record<string, string> = {
+  ...Object.fromEntries(
+    Object.entries(DEPARTEMENTS_PAR_REGION).flatMap(([region, depts]) => depts.map((d) => [d, region]))
+  ),
+  ...Object.fromEntries(OUTRE_MER.map((c) => [c, c])),
+};
+
+type Rattachement = { lieu_code_insee: string | null; lieu_niveau: string };
+
+/**
+ * Un événement concerne-t-il ce département ?
+ *
+ * `lieu_code_insee` porte un code commune ou département, qui commence par le
+ * code du département — mais un code de RÉGION pour un événement régional
+ * (« 76 » = Occitanie). Le seul préfixe rangeait l'actualité d'Occitanie en
+ * Seine-Maritime et ne la montrait jamais en Haute-Garonne. Règle commune
+ * avec l'API (`filtre_departement`).
+ */
+export function concerneLeDepartement(e: Rattachement, dept: string): boolean {
+  if (!e.lieu_code_insee || !dept) return false;
+  if (e.lieu_niveau === "region") return e.lieu_code_insee === REGION_DU_DEPARTEMENT[dept.toUpperCase()];
+  return e.lieu_code_insee.startsWith(dept.toUpperCase());
+}
+
+/**
+ * Département d'un événement, pour les agrégats par département (carte) ;
+ * null pour un événement national ou régional métropolitain, qui n'en a pas.
+ */
+export function deptDeLEvenement(e: Rattachement): string | null {
+  const dept = deptCodeFromInsee(e.lieu_code_insee);
+  if (e.lieu_niveau === "region" && dept !== null && dept.length === 2) return null;
+  return dept;
+}

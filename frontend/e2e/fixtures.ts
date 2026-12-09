@@ -64,11 +64,27 @@ export interface MockOptions {
   briefContent?: string | null;
   /** Fait échouer GET /events/{id} (test du repli de la bulle). */
   failEventDetail?: boolean;
+  /**
+   * Événements propres à un département, servis seulement sur
+   * `/events?dept=` — absents des pages du fil général, comme en production
+   * pour un département parmi cent.
+   */
+  deptEvents?: Record<string, number>;
+}
+
+/** Événement d'un département, absent du fil général simulé. */
+export function makeDeptEvent(dept: string, i: number) {
+  return {
+    ...makeEvent(1000 + i),
+    id: `dept-${dept}-${i}`,
+    titre: `Fait local ${i} du département ${dept}, assez long pour la carte`,
+    lieu_code_insee: `${dept}${String(100 + i).padStart(3, "0")}`,
+  };
 }
 
 /** Journal des requêtes /api/events, pour vérifier la pagination. */
 export interface ApiCalls {
-  events: { offset: number; limit: number; q: string | null }[];
+  events: { offset: number; limit: number; q: string | null; dept: string | null }[];
   map: number;
   /** Identifiants demandés via GET /events/{id} (fiches ouvertes sur la carte). */
   detail: string[];
@@ -107,7 +123,19 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const offset = Number(url.searchParams.get("offset") ?? 0);
       const limit = Number(url.searchParams.get("limit") ?? 200);
       const q = url.searchParams.get("q");
-      calls.events.push({ offset, limit, q });
+      const dept = url.searchParams.get("dept");
+      calls.events.push({ offset, limit, q, dept });
+      if (dept) {
+        const n = options.deptEvents?.[dept] ?? 0;
+        const count = Math.max(0, Math.min(limit, n - offset));
+        return json({
+          events: Array.from({ length: count }, (_, i) => makeDeptEvent(dept, offset + i)),
+          total: n,
+          generated_at: now.toISOString(),
+          offset,
+          has_more: offset + count < n,
+        });
+      }
       const count = Math.max(0, Math.min(limit, total - offset));
       return json({
         events: Array.from({ length: count }, (_, i) => makeEvent(offset + i)),

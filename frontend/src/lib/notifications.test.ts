@@ -79,3 +79,12 @@ describe("loadAlertSettings / saveAlertSettings", () => {
     expect(loadAlertSettings()).toEqual(DEFAULT_ALERT_SETTINGS);
   });
 });
+
+describe("shouldAlert et événements régionaux", () => {
+  it("alerte les départements de la région, pas celui qui partage son numéro", () => {
+    // Occitanie = code région « 76 » ; Seine-Maritime = département 76.
+    const occitanie = makeEvent({ lieu_niveau: "region", lieu_code_insee: "76", lieu_nom: "Occitanie" });
+    expect(shouldAlert(occitanie, { ...enabled, departments: ["31"] })).toBe(true);
+    expect(shouldAlert(occitanie, { ...enabled, departments: ["76"] })).toBe(false);
+  });
+});

@@ -5,6 +5,7 @@
  * règle d'affichage qui, dans le composant, ne pouvait être vérifiée que par
  * les tests de bout en bout.
  */
+import { concerneLeDepartement } from "./departments";
 import { Categorie, Event } from "./types";
 
 const estLocalise = (e: Event) => e.lieu_lat !== null && e.lieu_lon !== null;
@@ -34,10 +35,10 @@ export function evenementsNationaux(events: Event[]): Event[] {
   return events.filter((e) => e.lieu_niveau === "national" || (e.lieu_lat === null && e.lieu_lon === null));
 }
 
-/** Événements d'un département (préfixe du code INSEE). */
+/** Événements d'un département, et régionaux de sa région (concerneLeDepartement). */
 export function evenementsDuDepartement(events: Event[], dept: string | null): Event[] {
   if (!dept) return [];
-  return events.filter((e) => e.lieu_code_insee?.startsWith(dept) ?? false);
+  return events.filter((e) => concerneLeDepartement(e, dept));
 }
 
 /**
@@ -46,9 +47,23 @@ export function evenementsDuDepartement(events: Event[], dept: string | null): E
  */
 export function evenementsDuFil(events: Event[], dept: string | null): Event[] {
   if (!dept) return events;
-  return events.filter(
-    (e) => (e.lieu_code_insee?.startsWith(dept) ?? false) || e.lieu_niveau === "national"
-  );
+  return events.filter((e) => concerneLeDepartement(e, dept) || e.lieu_niveau === "national");
+}
+
+/**
+ * Fil d'un département : le fil général complété par les événements du
+ * département chargés à part (`/events?dept=`), sans doublon.
+ *
+ * Le fil général n'est que la première page des événements de TOUTE la
+ * France (200) : filtré côté navigateur, il ne laissait à un département que
+ * sa part de ces 200 — souvent deux ou trois, alors que la base en comptait
+ * bien davantage. L'ordre importe peu, le fil trie lui-même.
+ */
+export function avecEvenementsDuDepartement(events: Event[], duDepartement: Event[] | undefined): Event[] {
+  if (!duDepartement || duDepartement.length === 0) return events;
+  const connus = new Set(events.map((e) => e.id));
+  const manquants = duDepartement.filter((e) => !connus.has(e.id));
+  return manquants.length > 0 ? [...events, ...manquants] : events;
 }
 
 export function compterParCategorie(events: Event[]): Partial<Record<Categorie, number>> {
