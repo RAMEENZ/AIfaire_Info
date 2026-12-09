@@ -359,7 +359,10 @@ npm test
 
 Couvre la déduction du département depuis le code INSEE (métropole/Corse/DOM/COM),
 la logique d'alertes navigateur (`shouldAlert`, persistance localStorage) et la
-cohérence des tables de configuration (labels de connecteurs, catégories).
+cohérence des tables de configuration (labels de connecteurs, catégories),
+les règles d'affichage de la page d'accueil (`lib/evenements.ts` : fusion du
+direct, marqueurs de la carte, fil d'un département) et l'export CSV
+(guillemets, neutralisation des formules de tableur).
 
 **Tests de bout en bout** (Playwright, API simulée — ni backend ni base) :
 
