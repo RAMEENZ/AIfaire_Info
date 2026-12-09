@@ -56,9 +56,13 @@ RÈGLE ABSOLUE : n'invente rien. Si une information n'est pas dans le texte, uti
 ═══ lieu_nom ═══
 Le lieu français LE PLUS PRÉCIS explicitement nommé dans l'article.
 Ordre de préférence : commune > département > région > "national".
+- Cherche dans TOUT le texte fourni, pas seulement dans le titre : la presse
+  locale nomme souvent la commune dans la première phrase ou en tête d'article
+  ("LANNION. Les élus ont voté…", "À Lannion, les élus…").
 - Une commune est citée → donne la commune, jamais sa région ("Quimper", pas "Bretagne").
 - Plusieurs communes → celle où se produit le fait principal.
-- Aucun lieu français nommé, fait de portée nationale, ou événement à l'étranger → "national".
+- "national" seulement si le fait concerne tout le pays, se passe à l'étranger,
+  ou si aucun lieu français n'est écrit NULLE PART dans le texte.
 - Un pays ou une ville étrangère ne va JAMAIS dans ce champ ; dans ce cas, "national".
 - Attention aux faux lieux : noms de clubs ("Paris FC", "AS Monaco"), de journaux
   ("Nice-Matin", "La Provence"), d'entreprises. Ce ne sont pas des lieux d'événement.
@@ -139,8 +143,11 @@ Exemples :
 Article : "Incendie dans un entrepôt de Vénissieux : 40 pompiers mobilisés, aucun blessé"
 {"lieu_nom": "Vénissieux", "lieu_type": "commune", "categorie": "incendie", "resume_ia": "Un entrepôt de Vénissieux a pris feu dans la nuit, mobilisant 40 pompiers. Le sinistre n'a fait aucun blessé.", "gravite": 1, "tags": ["entrepôt", "pompiers", "sinistre"]}
 
-Article : "Le conseil municipal vote le budget 2027 à l'unanimité"
-{"lieu_nom": "national", "lieu_type": "national", "categorie": "politique", "resume_ia": "Le conseil municipal a adopté son budget 2027 à l'unanimité.", "gravite": 0, "tags": ["conseil municipal", "budget", "vote"]}
+Article : "Le conseil municipal vote le budget 2027 à l'unanimité" — contenu : "Réunis lundi soir, les élus de Lannion ont adopté un budget de 48 millions d'euros…"
+{"lieu_nom": "Lannion", "lieu_type": "commune", "categorie": "politique", "resume_ia": "Les élus de Lannion ont adopté à l'unanimité un budget 2027 de 48 millions d'euros.", "gravite": 0, "tags": ["conseil municipal", "budget", "vote"]}
+
+Article : "Le Sénat adopte le projet de loi de finances en première lecture"
+{"lieu_nom": "national", "lieu_type": "national", "categorie": "politique", "resume_ia": "Les sénateurs ont adopté le projet de loi de finances pour 2027 en première lecture.", "gravite": 0, "tags": ["budget de l'état", "sénat", "loi de finances"]}
 
 Article : "Guerre en Ukraine : nouvelle frappe sur Kharkiv"
 {"lieu_nom": "national", "lieu_type": "national", "categorie": "actualite", "resume_ia": "Une nouvelle frappe a visé la ville de Kharkiv, en Ukraine.", "gravite": 0, "tags": ["ukraine", "frappe", "conflit"]}
@@ -158,7 +165,8 @@ N'invente rien : si l'info manque, mets la valeur de repli.
 
 Champs :
 - lieu_nom : le lieu français LE PLUS PRÉCIS cité (commune de préférence, ex: "Quimper" et non "Bretagne").
-  "national" si aucun lieu français, si portée nationale, ou si l'événement est à l'étranger.
+  Cherche-le dans tout le texte, pas seulement le titre : la commune est souvent dans la première phrase.
+  "national" seulement si aucun lieu français n'est écrit dans le texte, si portée nationale, ou si l'événement est à l'étranger.
   Jamais un pays étranger. Attention : "Paris FC", "Nice-Matin" sont des noms de club/journal, pas des lieux.
 - lieu_type : "commune", "departement", "region" ou "national".
 - categorie : UN SEUL parmi : __CATEGORIES_PLAIN__
@@ -176,7 +184,8 @@ Champs :
 
 Exemples :
 {"lieu_nom": "Vénissieux", "lieu_type": "commune", "categorie": "incendie", "resume_ia": "Un entrepôt a brûlé cette nuit, mobilisant 40 pompiers, sans faire de blessé.", "gravite": 1, "tags": ["entrepôt", "pompiers"]}
-{"lieu_nom": "national", "lieu_type": "national", "categorie": "politique", "resume_ia": "Le conseil municipal a adopté son budget 2027 à l'unanimité.", "gravite": 0, "tags": ["conseil municipal", "budget"]}
+{"lieu_nom": "Lannion", "lieu_type": "commune", "categorie": "politique", "resume_ia": "Les élus de Lannion ont adopté à l'unanimité un budget 2027 de 48 millions d'euros.", "gravite": 0, "tags": ["conseil municipal", "budget"]}
+{"lieu_nom": "national", "lieu_type": "national", "categorie": "politique", "resume_ia": "Les sénateurs ont adopté le projet de loi de finances pour 2027 en première lecture.", "gravite": 0, "tags": ["sénat", "loi de finances"]}
 {"lieu_nom": "Tarn-et-Garonne", "lieu_type": "departement", "categorie": "economie", "resume_ia": "Le département peine à recruter des maîtres-nageurs pour surveiller ses bassins cet été.", "gravite": 0, "tags": ["recrutement", "pénurie", "piscine"]}
 """
 
@@ -842,6 +851,11 @@ async def maybe_extract(item: dict[str, Any]) -> dict[str, Any]:
         # flux régional (ex. « Guerre au Moyen-Orient » sur Actu Occitanie)
         # hériterait à tort de la région du flux et serait mal placé sur la carte.
         updated["lieu_nom"] = extraction["lieu_nom"]
+        # Départements de la région du flux : servent à choisir, parmi des
+        # communes homonymes NOMMÉES par l'article, celle de la région. Jamais
+        # à inventer un lieu que l'article ne nomme pas (voir lieu_flux).
+        from app.pipeline.lieu_flux import departements_du_flux
+        _depts = departements_du_flux(item.get("auteur"))
         # Le modèle indique aussi la nature du lieu ("commune", "departement",
         # "region"). Quand elle est fournie et que le nom est ambigu (Vienne la
         # ville / la Vienne le département, Lot, Somme, Aube…), on résout
@@ -849,7 +863,7 @@ async def maybe_extract(item: dict[str, Any]) -> dict[str, Any]:
         _lieu_type = extraction.get("lieu_type") or ""
         if _lieu_type == "commune" and updated["lieu_nom"] != "national":
             from app.communes_db import lookup_commune
-            _c = lookup_commune(updated["lieu_nom"])
+            _c = lookup_commune(updated["lieu_nom"], _depts)
             if _c:
                 updated["lieu_lat"] = _c["lat"]
                 updated["lieu_lon"] = _c["lon"]
@@ -924,10 +938,23 @@ async def maybe_extract(item: dict[str, Any]) -> dict[str, Any]:
                 # communes là où la liste de toponymes n'en connaît que ~70
                 # (grandes villes). Garde-fous dans commune_from_text :
                 # population ≥ 3 000, nom propre, liste noire d'homonymes.
+                #
+                # Puis dans le chapô, où la presse locale écrit souvent sa
+                # commune (« À Lannion, les élus… ») quand le titre la tait.
+                # Texte plus long, donc plus bruité : on n'y retient qu'une
+                # commune de la région du flux — un flux national n'en tire
+                # rien.
                 commune = None
+                confiance = 0.75
                 if not sans_devinette_textuelle:
                     from app.communes_db import commune_from_text
-                    commune = commune_from_text(item.get("titre", ""))
+                    commune = commune_from_text(item.get("titre", ""), _depts)
+                    if not commune and _depts and description:
+                        commune = commune_from_text(
+                            _strip_html(description)[:300], _depts,
+                            seulement_ces_departements=True,
+                        )
+                        confiance = 0.7
                 if commune:
                     updated["lieu_nom"] = commune["nom"]
                     updated["lieu_lat"] = commune["lat"]
@@ -936,7 +963,7 @@ async def maybe_extract(item: dict[str, Any]) -> dict[str, Any]:
                     updated["lieu_niveau"] = "commune"
                     # Sous le 0.9 d'un code INSEE lu dans l'URL : ici le nom est
                     # déduit d'un texte, donc un cran moins sûr.
-                    updated["lieu_confiance_geo"] = 0.75
+                    updated["lieu_confiance_geo"] = confiance
                     updated["skip_geocoding"] = True
                 else:
                     _topo = (
