@@ -10,6 +10,7 @@ const SHORTCUTS: { keys: string; action: string }[] = [
   { keys: "s", action: "Aller aux statistiques" },
   { keys: "d", action: "Effacer le département sélectionné" },
   { keys: "e", action: "Copier le lien d'intégration (embed)" },
+  { keys: "f", action: "Aller aux favoris" },
   { keys: "?", action: "Afficher cette aide" },
 ];
 
