@@ -4,7 +4,7 @@ Vue cartographique unifiée de l'actualité publique française en quasi temps r
 
 ## Stack
 
-- **Backend** : Python 3.13 + FastAPI + GeoAlchemy2 + APScheduler
+- **Backend** : Python 3.15 + FastAPI + GeoAlchemy2 + APScheduler
 - **Frontend** : Next.js 16 + Leaflet + Tailwind CSS 4
 - **Mobile** : Capacitor 8 — APK Android embarquant l'export statique du front (`mobile/`)
 - **BDD** : PostgreSQL 16 + PostGIS 3.4
@@ -13,12 +13,24 @@ Vue cartographique unifiée de l'actualité publique française en quasi temps r
 
 ## Sources
 
-| Source | Catégorie | Accès |
-|---|---|---|
-| Météo-France Vigilance | Météo, Crue | Open data |
-| Vigicrues | Crue | API publique GeoJSON |
-| USGS FDSNWS (RéNaSS) | Séisme | API publique |
-| 848 flux RSS (presse, officiel, thématique) | Toutes | RSS |
+Quatorze connecteurs (`backend/app/pipeline/ingestor.py`, liste `CONNECTORS`) :
+
+| Connecteur | Source | Catégorie | Accès |
+|---|---|---|---|
+| `meteo_france` | Météo-France Vigilance | Météo, Crue | Open data (Opendatasoft) |
+| `vigicrues` | Vigicrues | Crue | API publique GeoJSON |
+| `renass` | USGS FDSNWS (métropole + outre-mer) | Séisme | API publique |
+| `presse_rss` | 848 flux RSS (presse, officiel, thématique) | Toutes | RSS |
+| `sncf` | Open data SNCF | Transport | API publique (Opendatasoft) |
+| `bison_fute` | Bison Futé | Transport | RSS, repli page d'accueil |
+| `incendies` | ici (ex-France Bleu) Provence/Azur, Sud Ouest | Incendie | RSS filtré par mots-clés |
+| `cert_fr` | CERT-FR (ANSSI) | Cyber | RSS |
+| `irsn` | ASNR (ex-IRSN/ASN) | Nucléaire | RSS |
+| `air_quality` | LCSQA et associations Atmo régionales | Pollution | RSS |
+| `opensky` | OpenSky Network — squawks d'urgence 7500/7600/7700 | Transport | API publique |
+| `bluesky` | BlueSky — recherches de signaux d'alerte francophones | Variable | API publique |
+| `wikipedia_fr` | Wikinews FR | Variable | RSS |
+| `spf` | Santé publique France | Santé | RSS |
 
 _Enedis (coupures d'électricité) a été retiré en 07/2026 : le portail open data a migré et le dataset temps réel a disparu._
 
@@ -142,7 +154,7 @@ ingestion réussie).
 
 ### Brief quotidien
 
-Généré à **9h00, 13h00 et 20h00** (heure Paris) par Mistral, en trois volets distincts : **Alertes & vigilances**, **Actualité générale** et **En régions** (faits ancrés dans différents territoires).
+Généré à **9h00, 14h00 et 21h00** (heure Paris, `BRIEF_HOURS`) par Mistral, en trois volets distincts : **Alertes & vigilances**, **Actualité générale** et **En régions** (faits ancrés dans différents territoires).
 
 Les titres de section sont un contrat avec l'interface (`DailyBrief.tsx` les reconnaît par égalité exacte) : si le modèle en oublie un, le brief est régénéré une fois avec un rappel ciblé. Le prompt (`build_brief_system_prompt`) impose une hiérarchie (le fait le plus important d'abord), la reprise des chiffres présents dans les données, l'interdiction de citer deux fois le même fait dans deux sections, et une liste de formules creuses bannies. Les jours creux, il demande explicitement d'écrire court plutôt que de meubler.
 
@@ -206,8 +218,8 @@ Voir [`security/README.md`](security/README.md) pour les scripts de durcissement
 
 ### Prérequis
 - Docker + Docker Compose
-- Python 3.13+
-- Node.js 22+
+- Python 3.15 — celle de l'image Docker et de la CI
+- Node.js 26 (LTS) — idem ; les versions impaires de Node ne sont jamais LTS
 
 ### Base de données (PostgreSQL + PostGIS)
 
@@ -397,7 +409,7 @@ comme configurables sans l'être réellement. Les valeurs construites par
 | `DATABASE_URL` | `postgresql+asyncpg://...` | URL PostgreSQL async |
 | `APP_ENV` | `development` | `production` active les garde-fous (refuse le mot de passe DB par défaut) |
 | `MISTRAL_API_KEY` | _(vide)_ | Clé Mistral AI — extraction + briefs |
-| `MISTRAL_MODEL` | `mistral-small-latest` | Modèle Mistral utilisé |
+| `MISTRAL_MODEL` | `open-mistral-nemo` | Modèle Mistral utilisé. `mistral-small-latest` est sorti du palier gratuit le 03/09/2026 |
 | `OLLAMA_BASE_URL` | _(vide)_ | Fallback local si `MISTRAL_API_KEY` absent |
 | `OLLAMA_MODEL` | `qwen2.5:1.5b` | Modèle Ollama |
 | `METEO_FRANCE_API_KEY` | _(vide)_ | Clé API Météo-France Vigilance |
@@ -428,6 +440,16 @@ comme configurables sans l'être réellement. Les valeurs construites par
 | `LOG_DIR` | _(vide)_ | Répertoire de logs persistants (rotation 5×10 Mo) ; `/app/logs` en prod |
 | `FEED_SKIP_RUNS` | `8` | Nb de cycles d'ingestion pendant lesquels un flux mort est sauté avant re-test |
 | `CORS_ORIGINS` | `*` | Origines CORS autorisées (séparées par virgule). `*` neutralisé en production ; ajouter `https://localhost` pour l'APK Android |
+| `LOG_LEVEL` | `INFO` | Niveau de journalisation |
+| `MAX_EVENTS_LIMIT` | `1000` | Plafond du paramètre `limit` de `/events` |
+| `DEFAULT_EVENTS_LIMIT` | `500` | `limit` de `/events` quand il n'est pas fourni |
+| `MISTRAL_MAX_RETRIES` | `4` | Tentatives par appel Mistral (reprise sur 429 avec `Retry-After`) ; `1` désactive la reprise |
+| `MISTRAL_MAX_CONCURRENCY` | `4` | Appels Mistral simultanés |
+| `MISTRAL_MIN_INTERVAL_SECONDS` | `1.0` | Espacement minimal entre deux appels Mistral — le vrai garde-fou contre les 429 |
+| `FEED_HOST_MIN_INTERVAL_SECONDS` | `0.3` | Intervalle minimal entre deux requêtes vers un même hôte de flux RSS |
+| `VAPID_PUBLIC_KEY` | _(vide)_ | Clé publique Web Push (voir *Notifications Web Push*) |
+| `VAPID_PRIVATE_KEY` | _(vide)_ | Clé privée Web Push — jamais commitée |
+| `VAPID_CONTACT_EMAIL` | _(vide)_ | Contact exigé par la spécification VAPID |
 | `GIT_SHA` | _(vide)_ | Commit déployé, exposé par `GET /` (diagnostic « quelle version tourne ? ») |
 
 ## Production (Docker Compose)

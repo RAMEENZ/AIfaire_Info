@@ -468,7 +468,7 @@ def _require_ingest_key(x_api_key: Optional[str]) -> None:
 async def _ingest_then_brief() -> None:
     """Ingestion complète puis régénération du brief, pour que le brief reflète
     immédiatement les nouveaux événements (sinon il n'est rafraîchi qu'aux
-    créneaux cron 9h/13h/20h ou au redémarrage)."""
+    créneaux BRIEF_HOURS — 9h/14h/21h par défaut — ou au redémarrage)."""
     from app.pipeline.brief import generate_daily_brief
 
     await ingest_all()
