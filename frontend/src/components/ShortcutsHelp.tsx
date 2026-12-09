@@ -6,6 +6,9 @@ const SHORTCUTS: { keys: string; action: string }[] = [
   { keys: "/", action: "Rechercher dans le fil" },
   { keys: "↑ / ↓", action: "Naviguer entre les événements" },
   { keys: "Échap", action: "Effacer la recherche / fermer" },
+  { keys: "t", action: "Aller aux tendances" },
+  { keys: "s", action: "Aller aux statistiques" },
+  { keys: "d", action: "Effacer le département sélectionné" },
   { keys: "?", action: "Afficher cette aide" },
 ];
 

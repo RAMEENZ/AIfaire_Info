@@ -184,6 +184,20 @@ export default function TendancesPage() {
   const total = useMemo(() => (rows ?? []).reduce((a, r) => a + r.count, 0), [rows]);
   const dayCount = useMemo(() => new Set((rows ?? []).map((r) => r.jour)).size, [rows]);
 
+  // Comparaison : moitié récente vs moitié ancienne de la période affichée.
+  const comparison = useMemo(() => {
+    if (!rows || rows.length === 0) return null;
+    const days = Array.from(new Set(rows.map((r) => r.jour))).sort();
+    if (days.length < 4) return null;
+    const mid = Math.floor(days.length / 2);
+    const recentDays = new Set(days.slice(mid));
+    const oldDays = new Set(days.slice(0, mid));
+    const recent = rows.filter((r) => recentDays.has(r.jour)).reduce((a, r) => a + r.count, 0);
+    const old = rows.filter((r) => oldDays.has(r.jour)).reduce((a, r) => a + r.count, 0);
+    const pct = old > 0 ? Math.round(((recent - old) / old) * 100) : null;
+    return { recent, old, pct, recentDays: recentDays.size, oldDays: oldDays.size };
+  }, [rows]);
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <header className="flex items-center gap-4 px-4 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-xs">
@@ -247,6 +261,18 @@ export default function TendancesPage() {
                 </div>
               ))}
             </div>
+
+            {comparison && comparison.pct !== null && (
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-xs flex items-center gap-3">
+                <span className={`text-2xl font-black ${comparison.pct >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
+                  {comparison.pct >= 0 ? "▲" : "▼"} {Math.abs(comparison.pct)} %
+                </span>
+                <p className="text-xs text-gray-600 dark:text-gray-300">
+                  entre la seconde moitié ({comparison.recent.toLocaleString("fr")} év. sur {comparison.recentDays} j)
+                  et la première moitié ({comparison.old.toLocaleString("fr")} év. sur {comparison.oldDays} j) de la période
+                </p>
+              </div>
+            )}
 
             <section className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 shadow-xs">
               <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-4">

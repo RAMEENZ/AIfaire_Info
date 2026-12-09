@@ -448,6 +448,9 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
         zoom={FRANCE_DEFAULT_ZOOM}
         minZoom={3}
         maxZoom={18}
+        zoomAnimation={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
+        fadeAnimation={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
+        markerZoomAnimation={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
         style={{ width: "100%", height: "100%", cursor: watchMode ? "crosshair" : undefined }}
         ref={mapRef}
       >

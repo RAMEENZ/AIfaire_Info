@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 
 import TimelineBar from "@/components/TimelineBar";
 import DailyBrief from "@/components/DailyBrief";
@@ -305,6 +306,32 @@ export default function HomePage() {
   useEffect(() => {
     setAlertSettings(loadAlertSettings());
   }, []);
+
+  // Raccourcis clavier globaux : t = tendances, s = stats, d = effacer le
+  // département sélectionné. Ignorés quand on est dans un champ de saisie.
+  const router = useRouter();
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      const el = document.activeElement;
+      const inInput =
+        el?.tagName === "INPUT" || el?.tagName === "TEXTAREA" || el?.tagName === "SELECT";
+      if (inInput || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "t") {
+        e.preventDefault();
+        router.push("/tendances");
+      } else if (e.key === "s") {
+        e.preventDefault();
+        router.push("/stats");
+      } else if (e.key === "d") {
+        e.preventDefault();
+        setSelectedDept(null);
+        setPinnedDept(null);
+        effacerStockage("pinnedDept");
+      }
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [router]);
 
   useEffect(() => {
     if (!alertSettings) return;
