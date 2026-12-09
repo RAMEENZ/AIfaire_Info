@@ -769,8 +769,7 @@ export default function EventFeed({
             onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
             placeholder="Rechercher… (/)"
             className="w-full pl-6 pr-3 py-1 text-xs rounded-sm border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 focus:outline-hidden focus:border-blue-400 focus:bg-white dark:focus:bg-gray-800 transition-colors"
-            aria-autocomplete="list"
-            aria-expanded={showSuggestions && suggestions.length > 0}
+            aria-label="Rechercher dans les événements"
           />
           {showSuggestions && suggestions.length > 0 && (
             <ul

@@ -11,7 +11,6 @@ pour tester l'interface sans attendre une vraie ingestion.
 """
 import argparse
 import asyncio
-import os
 import random
 import sys
 import uuid
