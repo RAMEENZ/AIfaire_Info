@@ -35,7 +35,7 @@ function EmbedContent() {
   }, [dept, catsParam]);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-white">
+    <div className="h-screen w-screen flex flex-col bg-white dark:bg-gray-900">
       <div className="flex-1 min-h-0">
         <MapWrapper
           events={events}
@@ -44,12 +44,12 @@ function EmbedContent() {
         />
       </div>
       {selected && (
-        <div className="border-t border-gray-200 px-3 py-2 text-xs bg-white">
+        <div className="border-t border-gray-200 dark:border-gray-700 px-3 py-2 text-xs bg-white dark:bg-gray-800">
           <a
             href={selected.source_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-gray-900 hover:text-blue-700"
+            className="font-medium text-gray-900 dark:text-gray-100 hover:text-blue-700 dark:hover:text-blue-400"
           >
             {selected.titre}
           </a>
@@ -59,7 +59,7 @@ function EmbedContent() {
         href={typeof window !== "undefined" ? window.location.origin : "/"}
         target="_blank"
         rel="noopener noreferrer"
-        className="absolute bottom-1 right-1 text-[9px] text-gray-400 hover:text-blue-500 bg-white/80 px-1 rounded"
+        className="absolute bottom-1 right-1 text-[9px] text-gray-400 hover:text-blue-500 bg-white/80 dark:bg-gray-800/80 px-1 rounded"
       >
         (ai)Faire Info
       </a>

@@ -144,18 +144,20 @@ export default function TendancesPage() {
   const [days, setDays] = useState(90);
   const [rows, setRows] = useState<HistoryRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [catFilter, setCatFilter] = useState<string | null>(null);
 
   useEffect(() => {
     setRows(null);
     setError(null);
-    fetch(`${API_BASE_URL}/stats/history?days=${days}`)
+    const catParam = catFilter ? `&categorie=${catFilter}` : "";
+    fetch(`${API_BASE_URL}/stats/history?days=${days}${catParam}`)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json() as Promise<{ stats: HistoryRow[] }>;
       })
       .then((data) => setRows(data.stats))
       .catch((e: Error) => setError(e.message));
-  }, [days]);
+  }, [days, catFilter]);
 
   const totalByCat = useMemo(() => {
     const m = new Map<string, number>();
@@ -163,6 +165,11 @@ export default function TendancesPage() {
     return Array.from(m.entries())
       .sort((a, b) => b[1] - a[1])
       .map(([key, count]) => ({ key, label: catLabel(key), count }));
+  }, [rows]);
+
+  const allCats = useMemo(() => {
+    if (!rows) return [];
+    return Array.from(new Set(rows.map((r) => r.categorie))).sort();
   }, [rows]);
 
   const topDepts = useMemo(() => {
@@ -219,7 +226,7 @@ export default function TendancesPage() {
 
       <main className="max-w-3xl mx-auto px-4 py-8 space-y-8">
         {/* Sélecteur de période */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs text-gray-500 dark:text-gray-400">Période :</span>
           {PERIODS.map((p) => (
             <button
@@ -234,6 +241,20 @@ export default function TendancesPage() {
               {p.label}
             </button>
           ))}
+          <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">Catégorie :</span>
+          <select
+            value={catFilter ?? ""}
+            onChange={(e) => setCatFilter(e.target.value || null)}
+            aria-label="Filtrer par catégorie"
+            className="text-xs px-2 py-1 rounded border bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 focus:outline-hidden focus:border-blue-400 cursor-pointer"
+          >
+            <option value="">Toutes</option>
+            {allCats.map((c) => (
+              <option key={c} value={c}>
+                {catLabel(c)}
+              </option>
+            ))}
+          </select>
         </div>
 
         {error && (
