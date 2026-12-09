@@ -597,3 +597,37 @@ async def test_metrics_expose_l_age_du_brief(client):
     metrics = (await client.get("/api/metrics")).json()
     assert 167 <= metrics["brief_age_hours"] <= 169
     assert metrics["llm_circuit"]["ouvert"] is False
+
+
+async def test_webhook_de_panne_envoye_une_fois_par_panne(client, monkeypatch):
+    """L'alerte part au franchissement du seuil, pas à chaque run au-delà.
+
+    Avec `>=`, une source morte renvoyait l'alerte à chaque passage — 24 fois
+    par jour depuis que le passage horaire couvre six connecteurs. Le retour à
+    la normale envoie, lui, son propre message, une fois."""
+    from app.config import settings
+    from app.pipeline import ingestor
+
+    envoyes: list[tuple[str, int]] = []
+
+    async def _alerte(name, failures, error):
+        envoyes.append(("panne", failures))
+
+    async def _retablissement(name, previous):
+        envoyes.append(("retabli", previous))
+
+    monkeypatch.setattr(ingestor, "AsyncSessionLocal", client.session_factory)
+    monkeypatch.setattr(ingestor, "_send_webhook_alert", _alerte)
+    monkeypatch.setattr(ingestor, "_send_recovery_alert", _retablissement)
+    monkeypatch.setattr(settings, "WEBHOOK_URL", "https://hooks.example/x")
+    monkeypatch.setattr(settings, "WEBHOOK_THRESHOLD", 3)
+
+    now = datetime.now(timezone.utc)
+    for _ in range(6):
+        await ingestor._upsert_connector_status("opensky", now, "OpenSky : limite de débit (429)", 0)
+    await ingestor._upsert_connector_status("opensky", now, None, 2)
+    # Laisse s'exécuter les tâches de fond lancées par _spawn.
+    for task in list(ingestor._background_tasks):
+        await task
+
+    assert envoyes == [("panne", 3), ("retabli", 6)]

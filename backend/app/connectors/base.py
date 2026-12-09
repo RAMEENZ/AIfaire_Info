@@ -6,6 +6,18 @@ from typing import Any, Optional
 logger = logging.getLogger(__name__)
 
 
+class SourceUnavailable(Exception):
+    """La source n'a pas répondu (réseau, 4xx/5xx, limite de débit).
+
+    À lever plutôt que de renvoyer ``[]`` : pour un connecteur
+    ``replace_on_ingest``, une liste vide sans erreur signifie « retour au
+    calme » et efface les événements en cours. Une API en 429 n'a rien dit du
+    calme — seule une réponse valide et vide le dit. ``run()`` convertit
+    l'exception en ``last_error``, ce qui fait conserver les événements
+    existants par l'ingesteur et compter l'échec dans le statut du connecteur.
+    """
+
+
 class BaseConnector(ABC):
     def __init__(self) -> None:
         self.last_run: Optional[datetime] = None

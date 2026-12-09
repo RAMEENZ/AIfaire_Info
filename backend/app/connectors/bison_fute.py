@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from typing import Any
 
-from app.connectors.base import BaseConnector
+from app.connectors.base import BaseConnector, SourceUnavailable
 
 # Plusieurs candidats de flux RSS Bison Futé : le premier qui répond avec des
 # items gagne, sinon on bascule sur le parsing HTML de la page d'accueil.
@@ -169,6 +169,10 @@ class BisonFuteConnector(BaseConnector):
             except Exception as exc:
                 self._logger.debug("Bison Futé homepage fetch failed: %s", exc)
 
-            # Bison Futé n'expose plus de flux RSS/HTML exploitable : échec attendu.
-            self._logger.info("Bison Futé: aucune source disponible, 0 événement")
-            return []
+            # Aucune source n'a répondu de façon exploitable. Ce n'est PAS un
+            # « retour au calme » : renvoyer [] effaçait les événements en
+            # cours (replace_on_ingest) et affichait le connecteur au vert.
+            # L'échec est désormais visible dans le statut du connecteur ; s'il
+            # devient chronique, la source est morte et doit être retirée,
+            # comme Enedis en 07/2026.
+            raise SourceUnavailable("Bison Futé : ni flux RSS ni page d'accueil exploitables")

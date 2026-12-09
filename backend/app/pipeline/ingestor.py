@@ -300,7 +300,13 @@ async def _upsert_connector_status(
                     )
                 )
                 failures = row.scalar_one_or_none() or 0
-                if failures >= settings.WEBHOOK_THRESHOLD:
+                # Au franchissement du seuil seulement. Avec `>=`, chaque run
+                # suivant renvoyait l'alerte : 3 messages/jour pour une source
+                # morte, et 24 depuis que le passage horaire couvre six
+                # connecteurs. Le rétablissement fait l'objet de son propre
+                # message (ci-dessous), la panne en cours reste visible dans la
+                # StatusBar et /api/health.
+                if failures == settings.WEBHOOK_THRESHOLD:
                     _spawn(_send_webhook_alert(name, failures, last_error))
             # Rétablissement : on ne savait jamais si une panne signalée était
             # résolue. Notifié une seule fois, au passage de « chronique » à
@@ -552,8 +558,19 @@ def ingestion_in_progress() -> bool:
 # Sources d'alerte à passage horaire : connecteurs structurés (API publiques,
 # aucun article ne transite par le LLM) dont la valeur est le temps réel —
 # une vigilance orange de 14h ne doit pas attendre l'ingestion de 19h.
-# La presse et les autres sources gardent leur cadence de 3 runs/jour.
-ALERT_CONNECTOR_NAMES = ("meteo_france", "vigicrues", "renass")
+#
+# SNCF, Bison Futé et OpenSky en font partie depuis le 09/12/2026 : ce sont
+# des états instantanés (perturbation en cours, avion en urgence) remplacés à
+# chaque passage, qui pouvaient avoir jusqu'à 12 h de retard la nuit. Aucun
+# ne passe par le LLM (skip_extraction). Prérequis : qu'un échec amont lève
+# SourceUnavailable au lieu de renvoyer [] — sinon chaque 429 aurait effacé
+# leurs événements, et la cadence horaire aurait multiplié les occasions.
+# OpenSky anonyme : ~27 appels/jour sur ce cadre, sous le plafond de crédits.
+#
+# Restent à 3 runs/jour : la presse et `incendies`, dont les articles passent
+# par le LLM (le coût suivrait la cadence), et les sources documentaires
+# (CERT-FR, ASNR, Atmo, SPF, Wikinews, BlueSky) qui ne décrivent pas un état.
+ALERT_CONNECTOR_NAMES = ("meteo_france", "vigicrues", "renass", "sncf", "bison_fute", "opensky")
 
 
 async def ingest_all() -> dict[str, Any]:

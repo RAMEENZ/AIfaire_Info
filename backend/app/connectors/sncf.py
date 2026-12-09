@@ -2,7 +2,7 @@ import httpx
 from datetime import datetime, timezone
 from typing import Any
 
-from app.connectors.base import BaseConnector
+from app.connectors.base import BaseConnector, SourceUnavailable
 
 # Migration 2026 : le portail open data SNCF (ressources.data.sncf.com,
 # plateforme Opendatasoft) a renommé les datasets de perturbations. Les anciens
@@ -69,8 +69,9 @@ class SNCFConnector(BaseConnector):
                     self._logger.warning("SNCF endpoint %s failed: %s", url, exc)
 
         if data is None:
-            self._logger.warning("All SNCF endpoints failed, returning []")
-            return []
+            # Lever plutôt que renvoyer [] : en replace_on_ingest, le vide
+            # effacerait les perturbations en cours (cf. base.SourceUnavailable).
+            raise SourceUnavailable(f"aucun des {len(_ENDPOINTS)} jeux de données SNCF n'a répondu")
 
         results: list[dict[str, Any]] = []
         now_iso = datetime.now(timezone.utc).isoformat()

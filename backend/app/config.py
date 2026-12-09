@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     # passages qui suivent le rythme de publication de la presse plutôt qu'un
     # intervalle régulier. Le plus grand écart, de 19h à 07h, fait douze
     # heures — bien en deçà des HEALTHZ_MAX_DATA_AGE_HOURS qui déclarent le
-    # conteneur malade. Les sources d'alerte (météo, crues, séismes) restent
+    # conteneur malade. Les sources d'alerte (météo, crues, séismes, SNCF…) restent
     # de toute façon relevées toutes les heures par HOURLY_ALERT_INGESTION,
     # nuit comprise.
     # Format : heures séparées par des virgules, ex. "7,12,19" ou "6,11,16,21,2".
@@ -202,7 +202,7 @@ class Settings(BaseSettings):
     # (21h → 9h) : 30 h = deux créneaux manqués d'affilée, plus une marge.
     BRIEF_MAX_AGE_HOURS: int = 30
 
-    # Passage horaire des sources d'alerte (météo, crues, séismes) en plus des
+    # Passage horaire des sources d'alerte (ingestor.ALERT_CONNECTOR_NAMES) en plus des
     # 3 ingestions complètes quotidiennes. APIs structurées, aucun coût LLM :
     # une vigilance orange apparaît en ~1 h au lieu d'attendre le prochain run.
     HOURLY_ALERT_INGESTION: bool = True
