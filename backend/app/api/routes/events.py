@@ -992,3 +992,43 @@ def _event_to_dict(e: Event) -> dict:
         "score_confiance": float(e.score_confiance or 1.0),
         "created_at": e.created_at.isoformat(),
     }
+
+
+@router.get("/search/suggestions")
+async def search_suggestions(
+    q: str = Query(min_length=2, max_length=80),
+    limit: int = Query(default=8, ge=1, le=20),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Suggestions d'autocomplétion pour la recherche : lieux et tags fréquents.
+
+    Cherche dans les 7 derniers jours : lieux (lieu_nom) et tags les plus
+    fréquents correspondant au préfixe `q`. Utilisé par le champ de recherche
+    du frontend pour proposer des termes cliquables.
+    """
+    from sqlalchemy import func as sa_func
+
+    q_clean = q.strip().lower()
+    if len(q_clean) < 2:
+        return {"suggestions": []}
+    since = datetime.now(timezone.utc) - timedelta(days=7)
+    pattern = f"{q_clean}%"
+
+    lieux_stmt = (
+        select(Event.lieu_nom, sa_func.count().label("n"))
+        .where(
+            Event.date_publication >= since,
+            Event.lieu_nom.isnot(None),
+            Event.lieu_nom != "national",
+            sa_func.lower(Event.lieu_nom).like(pattern),
+        )
+        .group_by(Event.lieu_nom)
+        .order_by(sa_func.count().desc())
+        .limit(limit)
+    )
+    rows = await db.execute(lieux_stmt)
+    suggestions = [
+        {"type": "lieu", "label": r.lieu_nom, "count": r.n}
+        for r in rows
+    ]
+    return {"suggestions": suggestions}

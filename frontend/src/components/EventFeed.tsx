@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { format, formatDistanceToNow, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 
-import { ALL_CATEGORIES, CATEGORY_CONFIG, GRAVITE_CONFIG, SOURCE_LABELS, permalienEvenement, readableTextColor } from "@/lib/constants";
+import { ALL_CATEGORIES, API_BASE_URL, CATEGORY_CONFIG, GRAVITE_CONFIG, SOURCE_LABELS, permalienEvenement, readableTextColor } from "@/lib/constants";
 import { SORT_OPTIONS, SortMode, sortComparator } from "@/lib/sortEvents";
 import { ecrireStockage, lireStockage } from "@/lib/stockage";
 import { partager } from "@/lib/partage";
@@ -473,6 +473,8 @@ export default function EventFeed({
   const [showFilters, setShowFilters] = useState(false);
   const [compactMode, setCompactMode] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [suggestions, setSuggestions] = useState<{ type: string; label: string; count: number }[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -510,6 +512,26 @@ export default function EventFeed({
     const t = setTimeout(() => onSearchChange(search.trim()), SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(t);
   }, [search, onSearchChange]);
+
+  // Autocomplétion : suggère les lieux fréquents correspondant au préfixe tapé.
+  useEffect(() => {
+    const q = search.trim();
+    if (q.length < 2) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+    const t = setTimeout(() => {
+      fetch(`${API_BASE_URL}/search/suggestions?q=${encodeURIComponent(q)}&limit=6`)
+        .then((r) => (r.ok ? r.json() : { suggestions: [] }))
+        .then((data) => {
+          setSuggestions(data.suggestions ?? []);
+          setShowSuggestions(true);
+        })
+        .catch(() => {});
+    }, 250);
+    return () => clearTimeout(t);
+  }, [search]);
 
   // ── Tirer pour rafraîchir (mobile) ──────────────────────────────────────
   // Ne s'arme qu'en haut de liste et sur un geste tactile franchement
@@ -718,9 +740,37 @@ export default function EventFeed({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            onFocus={() => { if (search.trim().length >= 2) setShowSuggestions(true); }}
+            onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
             placeholder="Rechercher… (/)"
             className="w-full pl-6 pr-3 py-1 text-xs rounded-sm border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 focus:outline-hidden focus:border-blue-400 focus:bg-white dark:focus:bg-gray-800 transition-colors"
+            aria-autocomplete="list"
+            aria-expanded={showSuggestions && suggestions.length > 0}
           />
+          {showSuggestions && suggestions.length > 0 && (
+            <ul
+              role="listbox"
+              className="absolute z-20 left-0 right-0 mt-0.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-sm shadow-lg text-xs max-h-48 overflow-y-auto"
+            >
+              {suggestions.map((s) => (
+                <li key={`${s.type}-${s.label}`}>
+                  <button
+                    type="button"
+                    className="w-full text-left px-3 py-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 text-gray-700 dark:text-gray-200 flex items-center gap-2"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      setSearch(s.label);
+                      setShowSuggestions(false);
+                    }}
+                  >
+                    <span className="text-gray-400">📍</span>
+                    <span className="flex-1 truncate">{s.label}</span>
+                    <span className="text-[10px] text-gray-400">{s.count}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <div className="flex gap-1 items-center">
           <button className={tabClass("all")} onClick={() => setTab("all")}>
