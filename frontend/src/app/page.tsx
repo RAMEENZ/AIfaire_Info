@@ -20,6 +20,7 @@ import { fetchEvents, fetchHealth, fetchMapEvents, triggerIngest } from "@/lib/a
 import { lireDept, lireFiltres, lireRecherche, serialiserEtat } from "@/lib/urlEtat";
 import { lireStockage, ecrireStockage, effacerStockage } from "@/lib/stockage";
 import { toast } from "@/lib/toast";
+import { partager } from "@/lib/partage";
 import { API_BASE_URL, ALL_CATEGORIES, EVENTS_PAGE_SIZE, GRAVITE_CONFIG, REFRESH_INTERVAL, readableTextColor } from "@/lib/constants";
 import { exporterCSV } from "@/lib/exportCsv";
 import {
@@ -437,14 +438,18 @@ export default function HomePage() {
         <PushSettings pinnedDept={pinnedDept} />
         <button
           onClick={() => {
-            navigator.clipboard
-              .writeText(window.location.href)
-              .then(() => toast("Lien copié dans le presse-papiers ✓", "success"))
-              .catch(() => toast("Impossible de copier le lien", "error"));
+            partager({
+              title: "(ai)Faire Info — Carte d'actualité géolocalisée",
+              text: "L'actualité publique française en temps réel, géolocalisée.",
+              url: window.location.href,
+            }).then((result) => {
+              if (result === "copied") toast("Lien copié dans le presse-papiers ✓", "success");
+              else if (result === "failed") toast("Impossible de partager le lien", "error");
+            });
           }}
           aria-label="Partager : copier le lien avec les filtres actuels"
           className="hidden md:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-          title="Copier le lien avec les filtres actuels"
+          title="Partager le lien avec les filtres actuels"
         >
           <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />

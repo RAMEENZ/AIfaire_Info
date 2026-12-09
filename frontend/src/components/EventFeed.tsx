@@ -7,6 +7,8 @@ import { fr } from "date-fns/locale";
 import { ALL_CATEGORIES, CATEGORY_CONFIG, GRAVITE_CONFIG, SOURCE_LABELS, permalienEvenement, readableTextColor } from "@/lib/constants";
 import { SORT_OPTIONS, SortMode, sortComparator } from "@/lib/sortEvents";
 import { ecrireStockage, lireStockage } from "@/lib/stockage";
+import { partager } from "@/lib/partage";
+import { toast } from "@/lib/toast";
 import { Categorie, Event } from "@/lib/types";
 
 type Tab = "all" | "local" | "national";
@@ -91,16 +93,20 @@ function collapseByCluster(events: Event[]): CollapsedEvent[] {
   return result;
 }
 
-function ShareButton({ eventId }: { eventId: string }) {
+function ShareButton({ eventId, eventTitle }: { eventId: string; eventTitle?: string }) {
   const [copied, setCopied] = useState(false);
   const handleShare = (e: React.MouseEvent) => {
     e.stopPropagation();
-    // Permalien vers la page événement dédiée (lisible sans contexte carte).
     const url = permalienEvenement(eventId);
-    navigator.clipboard.writeText(url).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    }).catch(() => {});
+    partager({ title: eventTitle ?? "Événement — (ai)Faire Info", url })
+      .then((result) => {
+        if (result === "copied" || result === "shared") {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1500);
+          if (result === "copied") toast("Lien copié dans le presse-papiers ✓", "success");
+        }
+      })
+      .catch(() => {});
   };
   return (
     <button
@@ -127,6 +133,7 @@ function EventCard({
   onSelect,
   activeTag,
   onTagClick,
+  compact = false,
   duplicates = [],
 }: {
   event: Event;
@@ -135,6 +142,7 @@ function EventCard({
   onSelect?: (event: Event) => void;
   activeTag?: string | null;
   onTagClick?: (tag: string) => void;
+  compact?: boolean;
   duplicates?: Event[];
 }) {
   const [sourcesOpen, setSourcesOpen] = useState(false);
@@ -153,7 +161,9 @@ function EventCard({
   return (
     <article
       id={`event-card-${event.id}`}
-      className={`px-4 py-3 border-b border-gray-100 dark:border-gray-700 transition-colors cursor-pointer ${
+      className={`px-4 border-b border-gray-100 dark:border-gray-700 transition-colors cursor-pointer ${
+        compact ? "py-1.5" : "py-3"
+      } ${
         selected ? "bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/40" : "hover:bg-gray-50 dark:hover:bg-gray-700/50"
       }`}
       style={{ borderLeft: `3px solid ${borderColor}` }}
@@ -210,7 +220,7 @@ function EventCard({
           </span>
         )}
 
-        {event.resume_ia && (
+        {event.resume_ia && !compact && (
           <p className={`w-full text-xs text-gray-500 dark:text-gray-400 mt-0.5 ${selected ? "" : "line-clamp-2"}`}>
             {event.resume_ia}
           </p>
@@ -290,7 +300,7 @@ function EventCard({
           >
             {formatRelative(event.date_publication)}
           </time>
-          <ShareButton eventId={event.id} />
+          <ShareButton eventId={event.id} eventTitle={event.titre} />
         </div>
       </div>
 
@@ -449,6 +459,7 @@ export default function EventFeed({
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [activeCategories, setActiveCategories] = useState<Set<Categorie>>(new Set());
   const [showFilters, setShowFilters] = useState(false);
+  const [compactMode, setCompactMode] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -461,6 +472,8 @@ export default function EventFeed({
     if (stored === "gravite" || stored === "recent" || stored === "pertinence") {
       setSortMode(stored);
     }
+    const storedCompact = lireStockage("faire-info-compact");
+    if (storedCompact === "1") setCompactMode(true);
   }, []);
 
   const changeSortMode = (mode: SortMode) => {
@@ -670,6 +683,18 @@ export default function EventFeed({
                 </option>
               ))}
             </select>
+            <button
+              onClick={() => {
+                const next = !compactMode;
+                setCompactMode(next);
+                ecrireStockage("faire-info-compact", next ? "1" : "0");
+              }}
+              aria-label={compactMode ? "Vue détaillée" : "Vue compacte"}
+              title={compactMode ? "Vue détaillée" : "Vue compacte"}
+              className="text-[10px] px-1 py-0.5 rounded-sm border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60 cursor-pointer"
+            >
+              {compactMode ? "☰ Détaillé" : "☷ Compact"}
+            </button>
           </div>
         </div>
         <div className="relative mb-1.5 md:mb-2">
@@ -807,6 +832,7 @@ export default function EventFeed({
             onSelect={onSelectEvent}
             activeTag={activeTag}
             onTagClick={(tag) => setActiveTag(activeTag === tag ? null : tag)}
+            compact={compactMode}
             duplicates={duplicates}
           />
         ))}

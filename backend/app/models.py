@@ -4,6 +4,7 @@ from typing import Optional
 
 from datetime import date
 
+import sqlalchemy as sa
 from sqlalchemy import Boolean, String, Integer, Float, Date, DateTime, Text, Index, UniqueConstraint
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
@@ -59,6 +60,9 @@ class Event(Base):
         Index("ix_events_source_gravite", "source", "gravite"),
         Index("ix_events_gravite_date", "gravite", "date_publication"),
         Index("ix_events_geom", "geom", postgresql_using="gist"),
+        Index("ix_events_categorie_date", "categorie", sa.text("date_publication DESC")),
+        Index("ix_events_dept_date", "lieu_code_insee", sa.text("date_publication DESC")),
+        Index("ix_events_source_date", "source", sa.text("date_publication DESC")),
     )
 
     def __repr__(self) -> str:
