@@ -41,9 +41,9 @@ class Settings(BaseSettings):
     INGEST_HOURS: str = "7,12,19"
 
     # Heures de génération du brief : chacune suit son ingestion de deux
-    # heures, largement de quoi laisser l'enrichissement se terminer (une
-    # ingestion de MAX_PRESSE_ARTICLES articles prend de l'ordre du quart
-    # d'heure). Un brief planifié sans ingestion en amont ne ferait que
+    # heures, de quoi laisser l'enrichissement se terminer (de l'ordre du
+    # quart d'heure à 120 articles ; à 300, compter deux à trois fois plus,
+    # toujours dans la marge). Un brief planifié sans ingestion en amont ne ferait que
     # reformuler le précédent. Même format et mêmes garde-fous que
     # INGEST_HOURS.
     BRIEF_HOURS: str = "9,14,21"
@@ -87,7 +87,7 @@ class Settings(BaseSettings):
     # leurs quatre tentatives en 429, et ces 5 articles sont EXACTEMENT ceux
     # ressortis sans tags et avec un résumé recopié du titre. Coût : une
     # ingestion de MAX_PRESSE_ARTICLES articles dure au moins
-    # MAX_PRESSE_ARTICLES × cette valeur (120 s pour 120 articles à 1 s), à
+    # MAX_PRESSE_ARTICLES × cette valeur (300 s pour 300 articles à 1 s), à
     # comparer aux minutes que prend déjà l'enrichissement. Mettre 0 pour
     # désactiver ; augmenter si des 429 subsistent dans les journaux.
     MISTRAL_MIN_INTERVAL_SECONDS: float = 1.0
@@ -103,7 +103,7 @@ class Settings(BaseSettings):
     MISTRAL_CIRCUIT_THRESHOLD: int = 5
     # Repos avant nouvelle tentative. 15 min : assez court pour qu'un rétablissement
     # (quota mensuel réarmé, incident amont résolu) soit repris au run suivant,
-    # assez long pour qu'un run de 120 articles n'en paie que le seuil ci-dessus.
+    # assez long pour qu'un run de 300 articles n'en paie que le seuil ci-dessus.
     MISTRAL_CIRCUIT_COOLDOWN_SECONDS: int = 900
 
     # Ollama : fallback local si MISTRAL_API_KEY est vide
@@ -144,10 +144,15 @@ class Settings(BaseSettings):
     # le 09/12/2026, avec deux garde-fous qui n'existaient pas en septembre :
     # le disjoncteur (dont la détection de limite nulle, mistral_client) et
     # `tagged_pct_24h` dans /api/metrics, qui chute si le modèle décroche.
+    # Porté à 300 le même jour : 120 places par passage pour ~7 900 titres
+    # collectés laissaient 360 articles par jour aux 792 flux régionaux. Le
+    # débit le permet (une requête par seconde, MISTRAL_MIN_INTERVAL_SECONDS :
+    # au moins 5 min d'appels par passage) ; la consommation de jetons est
+    # multipliée par 2,5.
     #
     # Pour régler : `presse_last_selection.dropped_new` (/api/metrics) dit
     # combien d'articles neufs le plafond laisse de côté à chaque run.
-    MAX_PRESSE_ARTICLES: int = 120
+    MAX_PRESSE_ARTICLES: int = 300
 
     # Part maximale de MAX_PRESSE_ARTICLES accordée aux flux nationaux (sans
     # région). Au premier tour du round-robin, les flux passent par fraîcheur

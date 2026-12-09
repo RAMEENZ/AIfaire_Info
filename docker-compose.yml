@@ -68,7 +68,7 @@ services:
       # Ce plafond fixe la consommation LLM (1 appel/article × 3 ingestions/jour)
       # et la couverture de la presse. Aligné sur le défaut de config.py — voir
       # son commentaire pour l'historique. Une valeur dans .env l'emporte.
-      MAX_PRESSE_ARTICLES: ${MAX_PRESSE_ARTICLES:-120}
+      MAX_PRESSE_ARTICLES: ${MAX_PRESSE_ARTICLES:-300}
       APP_ENV: ${APP_ENV:-production}
       LOG_LEVEL: INFO
       REDIS_URL: redis://redis:6379

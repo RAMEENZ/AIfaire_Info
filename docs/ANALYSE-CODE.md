@@ -687,7 +687,7 @@ passer, et sur des explications devenues fausses.
 | SNCF, Bison Futé, OpenSky : un 429/5xx renvoyait `[]` sans erreur, ce qui **effaçait** leurs événements (`replace_on_ingest`) | `SourceUnavailable` ; les trois passent au relevé horaire | 9 tests, dont un de bout en bout ; 6 échouent sur l'ancien code |
 | Webhook de panne renvoyé à chaque run au-delà du seuil | Une alerte au franchissement, une au rétablissement | Test d'intégration PostGIS |
 | Le plafond presse pouvait être dépensé pour des articles **déjà en base** | Exclus avant le plafond ; `presse_last_selection` dans `/api/metrics` | 3 tests unitaires, 2 d'intégration |
-| `MAX_PRESSE_ARTICLES = 40` justifié par un quota épuisé — hypothèse **réfutée** par la PR #92 elle-même | Retour à 120 ; commentaires et README corrigés | — |
+| `MAX_PRESSE_ARTICLES = 40` justifié par un quota épuisé — hypothèse **réfutée** par la PR #92 elle-même | Retour à 120 ; commentaires et README corrigés. Puis **300**, sur décision, pour le volume régional : 120 places pour ~7 900 titres laissaient 360 articles/jour aux 792 flux régionaux | Surveiller `tagged_pct_24h` et `presse_last_selection` après déploiement |
 | PR #92, suite n° 1 jamais faite : un 429 à limite **nulle** réessayé comme une limitation de débit | Circuit ouvert au premier refus, `llm_circuit.raison` explicite | 3 tests ; échouent sur l'ancien client |
 | `presse_rss.py` : 1 300 lignes de données sur 1 900 | Liste dans `presse_feeds.py`, commentaires datés conservés | Égalité des 848 entrées avant/après |
 | `page.tsx` : règles d'affichage vérifiables seulement de bout en bout | `lib/evenements.ts`, `exportCsv.ts`, deux hooks | 16 tests Vitest ; 56/57 E2E (le 57e dépend du réseau, échoue à l'identique avant) |
@@ -701,11 +701,6 @@ passer, et sur des explications devenues fausses.
 
 Laissés ouverts, délibérément :
 
-- **Volume régional.** Le vrai plafond reste `MAX_PRESSE_ARTICLES` : 120
-  articles par passage sur ~7 900 titres collectés, soit 360 par jour pour
-  792 flux régionaux. open-mistral-nemo accepte 188 requêtes/min ; le doubler
-  coûterait des jetons, pas du débit. À décider sur la facture, avec
-  `presse_last_selection.dropped_new` et `selected_regional` en main.
 
 - **Collecte presse horaire.** La sélection prend la tête la plus fraîche de
   chaque flux ; à petit plafond horaire, les gros publicateurs reprendraient
