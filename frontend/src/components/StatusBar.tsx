@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import useSWR from "swr";
 import { format, formatDistanceToNow, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 
-import { SOURCE_LABELS } from "@/lib/constants";
+import { SOURCE_LABELS, API_BASE_URL } from "@/lib/constants";
 import { libelleRythme } from "@/lib/rythme";
+import { fetchVersion } from "@/lib/api";
 import { ConnectorStatus } from "@/lib/types";
 
 interface StatusBarProps {
@@ -195,6 +197,7 @@ export default function StatusBar({
 }: StatusBarProps) {
   const [ingestState, setIngestState] = useState<"idle" | "running" | "done" | "error">("idle");
   const rythme = libelleRythme(ingestHours, ingestTimezone, hourlyAlerts);
+  const { data: versionInfo } = useSWR("version", fetchVersion, { refreshInterval: 300_000 });
 
   const hasError = connectors.some((c) => c.status === "error");
   const hasWarning = connectors.some((c) => c.status === "warning");
@@ -268,6 +271,14 @@ export default function StatusBar({
           />
           <span className="hidden sm:inline">{STATUS_LABEL[globalStatus]}</span>
         </div>
+        {versionInfo && (
+          <span
+            className="hidden xl:inline text-[10px] text-gray-400 dark:text-gray-500 font-mono"
+            title={`v${versionInfo.version} · commit ${versionInfo.commit?.slice(0, 8) ?? "?"} · uptime ${Math.floor(versionInfo.uptime_seconds / 3600)}h${String(Math.floor((versionInfo.uptime_seconds % 3600) / 60)).padStart(2, "0")} · env ${versionInfo.env}`}
+          >
+            v{versionInfo.version}{versionInfo.commit ? ` · ${versionInfo.commit.slice(0, 7)}` : ""}
+          </span>
+        )}
       </div>
     </footer>
   );
