@@ -22,6 +22,12 @@ const CSP_SANS_UNSAFE_EVAL =
   "connect-src 'self' https://nominatim.openstreetmap.org; " +
   "worker-src 'self' blob:; manifest-src 'self'";
 
+/** PNG transparent de 1 × 1 pixel, en guise de tuile de carte. */
+const PNG_1PX = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64"
+);
+
 test("l'application fonctionne sans 'unsafe-eval'", async ({ page }) => {
   const violations: string[] = [];
   const erreurs: string[] = [];
@@ -39,8 +45,20 @@ test("l'application fonctionne sans 'unsafe-eval'", async ({ page }) => {
 
   await mockApi(page);
 
-  // Rejoue l'en-tête que sert nginx, privé d''unsafe-eval'.
+  // Tuiles OSM servies localement : le test ne dépend plus du réseau. Avant,
+  // l'interception ci-dessous refaisait TOUTES les requêtes (route.fetch),
+  // tuiles comprises, et échouait sans accès à Internet (ENOTFOUND
+  // a.tile.openstreetmap.org). La CSP les juge toujours : l'URL demandée
+  // reste celle d'OSM, autorisée par img-src.
+  await page.route("https://*.tile.openstreetmap.org/**", (route) =>
+    route.fulfill({ status: 200, contentType: "image/png", body: PNG_1PX })
+  );
+
+  // Rejoue l'en-tête que sert nginx, privé d''unsafe-eval' — sur le seul
+  // document HTML : le reste suit les interceptions précédentes (API simulée,
+  // tuiles) au lieu de partir sur le réseau.
   await page.route("**/*", async (route) => {
+    if (route.request().resourceType() !== "document") return route.fallback();
     const reponse = await route.fetch();
     const type = reponse.headers()["content-type"] ?? "";
     if (!type.includes("text/html")) return route.fulfill({ response: reponse });
