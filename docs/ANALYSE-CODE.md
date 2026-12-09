@@ -691,6 +691,10 @@ passer, et sur des explications devenues fausses.
 | PR #92, suite n° 1 jamais faite : un 429 à limite **nulle** réessayé comme une limitation de débit | Circuit ouvert au premier refus, `llm_circuit.raison` explicite | 3 tests ; échouent sur l'ancien client |
 | `presse_rss.py` : 1 300 lignes de données sur 1 900 | Liste dans `presse_feeds.py`, commentaires datés conservés | Égalité des 848 entrées avant/après |
 | `page.tsx` : règles d'affichage vérifiables seulement de bout en bout | `lib/evenements.ts`, `exportCsv.ts`, deux hooks | 16 tests Vitest ; 56/57 E2E (le 57e dépend du réseau, échoue à l'identique avant) |
+| **Retour au calme jamais appliqué** : `_replace_source_events` sortait en tête sur une liste vide, `_delete_source_events` n'était appelée nulle part. Vigilance levée, avion posé après un 7700 : affichés jusqu'à la purge par âge (36 h à 72 h) | Liste vide = suppression seule ; un lot collecté mais entièrement rejeté par notre traitement n'efface plus rien et passe en erreur | Test d'intégration PostGIS + test unitaire ; échouent sur l'ancien code |
+| SNCF : le jeu `regularite-mensuelle-tgv-aqst` (statistiques mensuelles) en repli ; enregistrements sans identifiant publiés avec une URL vide ; décalage horaire jeté (`value[:19]`) | Jeu retiré ; un jeu sans aucun identifiant = schéma inattendu, on passe au suivant, puis `SourceUnavailable` ; dates converties en UTC | 4 tests |
+| `source_url` vide ou partagé (clé d'unicité) : Bison Futé en repli HTML ne gardait **qu'une** condition sur N ; un item sans lien occupait la place `""` pour toutes les sources | URL de repli stable (page + empreinte) ; l'ingesteur écarte un item sans URL avant le LLM | 5 tests |
+| Trois copies de `_parse_rss_date`, dont le repli gardait le fuseau d'origine (tri des chaînes ISO faussé) | `connectors/rss_dates.py`, en UTC | 4 tests |
 
 Laissés ouverts, délibérément :
 

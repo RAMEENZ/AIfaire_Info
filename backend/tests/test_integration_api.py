@@ -656,3 +656,42 @@ async def test_metrics_expose_le_bilan_de_selection_presse(client):
     assert r.status_code == 200
     # Clé présente même avant toute ingestion (None) : un moniteur peut s'y fier.
     assert "presse_last_selection" in r.json()
+
+
+async def test_retour_au_calme_efface_les_alertes(client, monkeypatch):
+    """Collecte réussie et vide (vigilance levée, plus d'avion en urgence) :
+    les événements de la source disparaissent, ceux des autres restent.
+
+    `_replace_source_events` sortait en tête sur une liste vide, sans rien
+    supprimer : les alertes levées restaient affichées jusqu'à la purge par
+    âge (36 h à 72 h)."""
+    from sqlalchemy import func, select
+
+    from app.connectors.base import BaseConnector
+    from app.models import Event
+    from app.pipeline import ingestor
+
+    class _CielCalme(BaseConnector):
+        @property
+        def name(self):
+            return "opensky"
+
+        @property
+        def replace_on_ingest(self):
+            return True
+
+        async def fetch(self):
+            return []
+
+    await _insert_events(client.session_factory, 3, source="opensky")
+    await _insert_events(client.session_factory, 2, source="presse_rss")
+    monkeypatch.setattr(ingestor, "AsyncSessionLocal", client.session_factory)
+
+    name, saved, error, ids = await ingestor.ingest_connector(_CielCalme())
+    assert (saved, error) == (0, None)
+
+    async with client.session_factory() as session:
+        restants = dict(
+            (await session.execute(select(Event.source, func.count()).group_by(Event.source))).all()
+        )
+    assert restants == {"presse_rss": 2}

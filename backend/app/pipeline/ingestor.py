@@ -166,6 +166,16 @@ def _build_event(item: dict[str, Any], geo: dict[str, Any]) -> dict[str, Any]:
 
 
 async def _process_item(item: dict[str, Any]) -> dict[str, Any] | None:
+    # Sans source_url, un événement n'a pas d'identité. La colonne est UNIQUE :
+    # le premier « "" » inséré occupait la place, et tous les suivants, toutes
+    # sources confondues, disparaissaient sans bruit (ON CONFLICT DO NOTHING).
+    # Écarté avant l'extraction, donc sans dépense LLM.
+    if not str(item.get("source_url") or "").strip():
+        logger.warning(
+            "Item sans source_url écarté (source=%s, titre=%r)",
+            item.get("source", "?"), str(item.get("titre", ""))[:80],
+        )
+        return None
     try:
         item = await maybe_extract(item)
 
@@ -391,9 +401,13 @@ async def _replace_source_events(source: str, rows: list[dict[str, Any]]) -> lis
 
     Réservé aux sources sans extraction LLM (météo, crues, séismes) : leur
     traitement est immédiat, il n'y a donc rien à gagner à commiter par lots.
+
+    ``rows`` vide = retour au calme : la suppression seule. Un ``return []``
+    en tête court-circuitait ce cas, et ``_delete_source_events``, censée le
+    traiter, n'était plus appelée nulle part : une vigilance levée, un avion
+    posé après un 7700, restaient affichés jusqu'à la purge par âge (36 h pour
+    la météo et les crues, 72 h pour SNCF, Bison Futé et OpenSky).
     """
-    if not rows:
-        return []
     now = datetime.now(timezone.utc)
     prepared: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -409,14 +423,16 @@ async def _replace_source_events(source: str, rows: list[dict[str, Any]]) -> lis
     async with AsyncSessionLocal() as session:
         try:
             deleted = await session.execute(delete(Event).where(Event.source == source))
-            stmt = (
-                pg_insert(Event)
-                .values(prepared)
-                .on_conflict_do_nothing(index_elements=["source_url"])
-                .returning(Event.id)
-            )
-            result = await session.execute(stmt)
-            inserted = [r[0] for r in result.all()]
+            inserted: list[str] = []
+            if prepared:
+                stmt = (
+                    pg_insert(Event)
+                    .values(prepared)
+                    .on_conflict_do_nothing(index_elements=["source_url"])
+                    .returning(Event.id)
+                )
+                result = await session.execute(stmt)
+                inserted = [r[0] for r in result.all()]
             await session.commit()
             logger.info(
                 "replace_on_ingest %s : %d supprimés, %d insérés (une transaction)",
@@ -427,18 +443,6 @@ async def _replace_source_events(source: str, rows: list[dict[str, Any]]) -> lis
             await session.rollback()
             logger.error("Remplacement des événements %s échoué : %s", source, exc, exc_info=True)
             return []
-
-
-async def _delete_source_events(source: str) -> int:
-    async with AsyncSessionLocal() as session:
-        try:
-            result = await session.execute(delete(Event).where(Event.source == source))
-            await session.commit()
-            return result.rowcount
-        except Exception as exc:
-            await session.rollback()
-            logger.error("Failed to delete events for source %s: %s", source, exc)
-            return 0
 
 
 async def ingest_connector(connector: Any) -> tuple[str, int, str | None, list[str]]:
@@ -483,7 +487,20 @@ async def ingest_connector(connector: Any) -> tuple[str, int, str | None, list[s
                     logger.warning("Processing raised exception: %s", r)
                 elif r is not None:
                     valid.append(r)
-            inserted = await _replace_source_events(connector.name, valid)
+            if raw_items and not valid:
+                # Des items collectés, aucun traité : la panne est dans NOTRE
+                # chaîne (géocodage, item malformé…), pas un retour au calme.
+                # Remplacer par rien effacerait des alertes toujours valides.
+                connector.last_error = (
+                    f"aucun des {len(raw_items)} items collectés n'a pu être traité"
+                )
+                logger.error(
+                    "replace_on_ingest: remplacement ignoré pour %s — %s",
+                    connector.name, connector.last_error,
+                )
+                inserted = []
+            else:
+                inserted = await _replace_source_events(connector.name, valid)
             await _upsert_connector_status(
                 name=connector.name,
                 last_run=connector.last_run or datetime.now(timezone.utc),

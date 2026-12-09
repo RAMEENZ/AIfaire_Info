@@ -6,12 +6,12 @@ import unicodedata
 import feedparser
 import httpx
 from datetime import datetime, timedelta, timezone
-from email.utils import parsedate_to_datetime
 from typing import Any
 from urllib.parse import urlparse
 
 from app.config import settings
 from app.connectors.base import BaseConnector
+from app.connectors.rss_dates import entry_datetime
 
 # La liste des flux vit dans presse_feeds.py (données). Ré-exportée ici :
 # `from app.connectors.presse_rss import RSS_FEEDS` reste valable, et c'est
@@ -205,26 +205,6 @@ def _title_key(title: str) -> str:
     return _re.sub(r'[^a-z0-9]', '', t)[:100]
 
 
-def _parse_rss_date(entry: Any) -> datetime:
-    for attr in ("published_parsed", "updated_parsed"):
-        t = getattr(entry, attr, None)
-        if t:
-            try:
-                return datetime(*t[:6], tzinfo=timezone.utc)
-            except Exception:
-                pass
-    for attr in ("published", "updated"):
-        raw = getattr(entry, attr, None)
-        if raw:
-            try:
-                dt = parsedate_to_datetime(raw)
-                if dt.tzinfo is None:
-                    dt = dt.replace(tzinfo=timezone.utc)
-                return dt
-            except Exception:
-                pass
-    return datetime.now(timezone.utc)
-
 
 async def _fetch_feed(
     client: httpx.AsyncClient,
@@ -332,7 +312,7 @@ async def _fetch_feed(
             if agregateur:
                 summary = ""
 
-            date_pub = _parse_rss_date(entry)
+            date_pub = entry_datetime(entry)
             if date_pub < cutoff:
                 continue
 
