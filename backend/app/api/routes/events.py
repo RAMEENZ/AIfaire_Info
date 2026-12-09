@@ -1032,3 +1032,32 @@ async def search_suggestions(
         for r in rows
     ]
     return {"suggestions": suggestions}
+
+
+@router.get("/events/export.json")
+async def export_events_json(
+    categories: Optional[list[str]] = Query(None),
+    gravite_min: Optional[int] = Query(None, ge=0, le=3),
+    dept: Optional[str] = Query(None, max_length=3),
+    depuis_heures: int = Query(default=48, ge=1, le=720),
+    limit: int = Query(default=500, ge=1, le=5000),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Export JSON des événements filtrés — alternative machine au CSV côté client."""
+    since_dt = datetime.now(timezone.utc) - timedelta(hours=depuis_heures)
+    stmt = select(Event).where(Event.date_publication >= since_dt)
+    if categories:
+        stmt = stmt.where(Event.categorie.in_(categories))
+    if gravite_min is not None:
+        stmt = stmt.where(Event.gravite >= gravite_min)
+    dept = _validate_dept(dept)
+    if dept:
+        stmt = stmt.where(filtre_departement(dept))
+    stmt = stmt.order_by(Event.date_publication.desc()).limit(limit)
+    rows = await db.execute(stmt)
+    events = rows.scalars().all()
+    return {
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "count": len(events),
+        "events": [_event_to_dict(e) for e in events],
+    }

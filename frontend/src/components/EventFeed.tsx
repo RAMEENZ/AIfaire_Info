@@ -9,6 +9,7 @@ import { SORT_OPTIONS, SortMode, sortComparator } from "@/lib/sortEvents";
 import { ecrireStockage, lireStockage } from "@/lib/stockage";
 import { partager } from "@/lib/partage";
 import { toast } from "@/lib/toast";
+import { basculerFavori, estFavori } from "@/lib/favoris";
 import { Categorie, Event } from "@/lib/types";
 
 type Tab = "all" | "local" | "national";
@@ -122,6 +123,29 @@ function ShareButton({ eventId, eventTitle }: { eventId: string; eventTitle?: st
           <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
         </svg>
       )}
+    </button>
+  );
+}
+
+function FavButton({ event }: { event: Event }) {
+  const [fav, setFav] = useState(false);
+  useEffect(() => setFav(estFavori(event.id)), [event.id]);
+  return (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        const nouveau = basculerFavori(event);
+        setFav(nouveau);
+        toast(nouveau ? "Ajouté aux favoris ★" : "Retiré des favoris", "success");
+      }}
+      title={fav ? "Retirer des favoris" : "Ajouter aux favoris"}
+      aria-label={fav ? "Retirer des favoris" : "Ajouter aux favoris"}
+      aria-pressed={fav}
+      className={`shrink-0 transition-colors ${fav ? "text-yellow-500" : "text-gray-400 dark:text-gray-500 hover:text-yellow-500"}`}
+    >
+      <svg className="w-3 h-3" fill={fav ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+      </svg>
     </button>
   );
 }
@@ -313,6 +337,7 @@ function EventCard({
             {formatRelative(event.date_publication)}
           </time>
           <ShareButton eventId={event.id} eventTitle={event.titre} />
+          <FavButton event={event} />
         </div>
       </div>
 
