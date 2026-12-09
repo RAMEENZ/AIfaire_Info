@@ -251,6 +251,18 @@ function EventCard({
             >
               Lire l'article →
             </a>
+            {event.lieu_lat !== null && event.lieu_lon !== null && (
+              <a
+                href={`https://www.google.com/maps?q=${event.lieu_lat},${event.lieu_lon}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(ev) => ev.stopPropagation()}
+                className="text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
+                title="Voir le lieu sur Google Maps"
+              >
+                📍 Carte
+              </a>
+            )}
           </div>
         )}
 

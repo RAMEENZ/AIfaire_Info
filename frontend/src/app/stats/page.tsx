@@ -38,10 +38,42 @@ function BarChart({ data, colorFn }: { data: [string, number][]; colorFn?: (key:
   );
 }
 
+function Sparkline({ data }: { data: { jour: string; count: number }[] }) {
+  const W = 280;
+  const H = 48;
+  const max = Math.max(...data.map((d) => d.count), 1);
+  const step = data.length > 1 ? W / (data.length - 1) : W;
+  const points = data.map((d, i) => `${i * step},${H - (d.count / max) * (H - 4) - 2}`).join(" ");
+  return (
+    <div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-12" role="img" aria-label="Évolution sur 7 jours">
+        <polyline
+          points={points}
+          fill="none"
+          stroke="#3B82F6"
+          strokeWidth="2"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        {data.map((d, i) => (
+          <circle key={d.jour} cx={i * step} cy={H - (d.count / max) * (H - 4) - 2} r="2.5" fill="#3B82F6">
+            <title>{`${format(parseISO(d.jour), "d MMM", { locale: fr })} — ${d.count}`}</title>
+          </circle>
+        ))}
+      </svg>
+      <div className="flex justify-between text-[9px] text-gray-400 dark:text-gray-500 mt-0.5">
+        <span>{format(parseISO(data[0].jour), "d MMM", { locale: fr })}</span>
+        <span>{format(parseISO(data[data.length - 1].jour), "d MMM", { locale: fr })}</span>
+      </div>
+    </div>
+  );
+}
+
 export default function StatsPage() {
   const [stats, setStats] = useState<StatsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [history, setHistory] = useState<{ jour: string; count: number }[] | null>(null);
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/stats`)
@@ -57,6 +89,22 @@ export default function StatsPage() {
         setError(e.message);
         setLoading(false);
       });
+    fetch(`${API_BASE_URL}/stats/history?days=7`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.stats) {
+          const byDay = new Map<string, number>();
+          for (const row of data.stats as { jour: string; count: number }[]) {
+            byDay.set(row.jour, (byDay.get(row.jour) ?? 0) + row.count);
+          }
+          setHistory(
+            Array.from(byDay.entries())
+              .sort((a, b) => a[0].localeCompare(b[0]))
+              .map(([jour, count]) => ({ jour, count }))
+          );
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const catEntries = stats
@@ -144,6 +192,16 @@ export default function StatsPage() {
                 <span className="font-medium text-gray-800 dark:text-gray-100">{fmtDate(stats.newest_event)}</span>
               </p>
             </div>
+
+            {/* Sparkline 7 jours */}
+            {history && history.length > 1 && (
+              <section className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 shadow-xs">
+                <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3">
+                  7 derniers jours <span className="font-normal text-gray-500 dark:text-gray-400">({history.reduce((a, h) => a + h.count, 0).toLocaleString("fr")} événements)</span>
+                </h2>
+                <Sparkline data={history} />
+              </section>
+            )}
 
             {/* By category */}
             <section className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 shadow-xs">
