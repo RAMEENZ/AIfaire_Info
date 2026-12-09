@@ -91,6 +91,18 @@ def test_les_exemples_du_prompt_sont_du_json_valide_et_conforme(prompt):
 
 
 @pytest.mark.parametrize("prompt", [SYSTEM_PROMPT, SYSTEM_PROMPT_SMALL], ids=["complet", "court"])
+def test_le_prompt_cherche_le_lieu_dans_tout_le_texte(prompt):
+    """La presse locale nomme sa commune dans la première phrase, rarement dans
+    le titre. L'exemple « conseil municipal → national » apprenait l'inverse :
+    un fait local dont le titre tait le lieu sortait de la carte, alors même
+    que le contenu fourni au modèle le nommait."""
+    assert re.search(r"tout le texte", prompt, re.I)
+    for ligne in prompt.splitlines():
+        if ligne.startswith('{"lieu_nom"') and "conseil municipal" in ligne:
+            assert json.loads(ligne)["lieu_type"] == "commune", ligne
+
+
+@pytest.mark.parametrize("prompt", [SYSTEM_PROMPT, SYSTEM_PROMPT_SMALL], ids=["complet", "court"])
 def test_les_prompts_sont_en_caracteres_latins(prompt):
     """Garde-fou anti-coquille : une frappe malheureuse peut glisser un
     caractère d'un autre alphabet dans le prompt sans qu'aucun test ne bronche."""

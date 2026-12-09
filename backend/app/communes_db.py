@@ -14,6 +14,7 @@ import re
 import logging
 import os
 import unicodedata
+from collections.abc import Iterable
 from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
@@ -35,6 +36,13 @@ _BY_POSTAL: dict[str, list[dict[str, Any]]] = {}
 # extraction depuis le slug d'une URL leparisien.fr « essonne-91/morsang-… »).
 _BY_NAME_DEPT: dict[tuple[str, str], dict[str, Any]] = {}
 _loaded = False
+
+# Le fichier source donne 0 habitant à Paris, Lyon et Marseille : il les décrit
+# par arrondissement (une ligne par code postal, population nulle). Les trois
+# plus grandes villes de France tombaient donc sous tous les seuils de
+# population — commune_from_text ne les reconnaissait pas dans un titre.
+# Populations municipales INSEE 2021.
+_POPULATION_PLM = {"75056": 2_133_111, "13055": 873_076, "69123": 522_250}
 
 
 def normalize(name: str) -> str:
@@ -65,7 +73,8 @@ def _load() -> None:
                     "lat": float(r["lat"]),
                     "lon": float(r["lon"]),
                     "code_insee": r["code_insee"],
-                    "population": int(r["population"] or 0),
+                    "population": int(r["population"] or 0)
+                    or _POPULATION_PLM.get(r["code_insee"], 0),
                     "dept": r["dept"],
                     "nom": r.get("nom") or r["nom_norm"].title(),
                 }
@@ -179,17 +188,33 @@ def lookup_by_postal(cp: Optional[str], name_hint: Optional[str] = None) -> Opti
     return _as_result(max(recs, key=lambda r: r["population"]))
 
 
-def lookup_commune(name: Optional[str]) -> Optional[dict[str, Any]]:
+def _dans_les_departements(
+    key: str, departements: Iterable[str]
+) -> Optional[dict[str, Any]]:
+    """L'homonyme le plus peuplé parmi ces départements, ou None."""
+    trouvees = [r for d in departements if (r := _BY_NAME_DEPT.get((key, d)))]
+    return max(trouvees, key=lambda r: r["population"]) if trouvees else None
+
+
+def lookup_commune(
+    name: Optional[str], departements: Iterable[str] = ()
+) -> Optional[dict[str, Any]]:
     """Resout un nom de commune en GeoResult hors-ligne, ou None si absent.
 
     Renvoie un dict {lat, lon, code_insee, niveau:"commune", confiance_geo}.
-    confiance_geo = 0.9 (centroide officiel d'une commune existante)."""
+    confiance_geo = 0.9 (centroide officiel d'une commune existante).
+
+    Sans autre indice, un homonyme désigne la commune la plus peuplée : un
+    « Saint-Denis » du « Parisien : Seine-Saint-Denis » partait à La Réunion.
+    ``departements`` (ceux de la région d'un flux régional) donne cet indice :
+    l'homonyme qui s'y trouve l'emporte."""
     if not name:
         return None
     _load()
     if not _INDEX:
         return None
-    rec = _INDEX.get(normalize(name))
+    key = normalize(name)
+    rec = _dans_les_departements(key, departements) or _INDEX.get(key)
     return _as_result(rec) if rec else None
 
 
@@ -244,14 +269,42 @@ def _build_text_index() -> None:
         _TEXT_INDEX[key] = rec
 
 
-def commune_from_text(text: Optional[str]) -> Optional[dict[str, Any]]:
+def _candidat_texte(
+    key: str, departements: tuple[str, ...], seulement_ces_departements: bool
+) -> Optional[dict[str, Any]]:
+    if not seulement_ces_departements:
+        general = _TEXT_INDEX.get(key)
+        # Nom retenu sur le critère habituel ; homonyme de la région si connu.
+        return (_dans_les_departements(key, departements) or general) if general else None
+    if key in _AMBIGUOUS_NAMES or len(key) < 4:
+        return None
+    local = _dans_les_departements(key, departements)
+    if local and local["population"] >= _TEXT_MATCH_MIN_POPULATION:
+        return local
+    return None
+
+
+def commune_from_text(
+    text: Optional[str],
+    departements: Iterable[str] = (),
+    seulement_ces_departements: bool = False,
+) -> Optional[dict[str, Any]]:
     """Cherche un nom de commune dans un texte libre (titre, chapô).
 
     Ne retient que les communes d'au moins 3 000 habitants, hors liste noire,
     et dont l'occurrence commence par une majuscule dans le texte d'origine.
     En cas de plusieurs candidats, le nom le plus long l'emporte (« Saint-Denis
     de la Réunion » plutôt que « Saint-Denis »). None si rien de sûr.
+
+    ``departements`` : ceux de la région du flux, pour lever les homonymes
+    (voir lookup_commune). Avec ``seulement_ces_departements``, seule une
+    commune de ces départements est retenue — et le seuil de population porte
+    sur elle : c'est le garde-fou d'un texte plus long et plus bruité que le
+    titre, le chapô.
     """
+    departements = tuple(departements)
+    if seulement_ces_departements and not departements:
+        return None
     if not text:
         return None
     _build_text_index()
@@ -274,7 +327,7 @@ def commune_from_text(text: Optional[str]) -> Optional[dict[str, Any]]:
             candidate = " ".join(w for w in norm_words[i:i + span] if w)
             if not candidate:
                 continue
-            rec = _TEXT_INDEX.get(candidate)
+            rec = _candidat_texte(candidate, departements, seulement_ces_departements)
             if rec and (best is None or span > best[0]):
                 best = (span, rec)
                 break
