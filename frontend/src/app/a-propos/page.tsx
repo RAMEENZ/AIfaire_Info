@@ -54,7 +54,7 @@ export default function AProposPage() {
             {RACCOURCIS.map((r) => (
               <li key={r.touches} className="flex items-center justify-between gap-3">
                 <span>{r.action}</span>
-                <kbd className="px-1.5 py-0.5 rounded-sm border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900/40 font-mono text-[10px] whitespace-nowrap">
+                <kbd className="px-1.5 py-0.5 rounded-[var(--radius)] border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900/40 font-mono text-[10px] whitespace-nowrap">
                   {r.touches}
                 </kbd>
               </li>

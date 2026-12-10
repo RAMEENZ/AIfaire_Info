@@ -109,7 +109,7 @@ export default function TimelineBar({
                   onHistoryDateChange(new Date(e.target.value + "T00:00:00Z"));
                 }
               }}
-              className="text-[10px] px-2 py-0.5 border border-gray-200 dark:border-gray-600 rounded-sm focus:outline-hidden focus:border-blue-400 dark:bg-gray-700 dark:text-gray-200"
+              className="text-[10px] px-2 py-0.5 border border-gray-200 dark:border-gray-600 rounded-[var(--radius)] focus:outline-hidden focus:border-blue-400 dark:bg-gray-700 dark:text-gray-200"
             />
             <span className="text-[10px] text-blue-600 dark:text-blue-400 font-medium">
               — 48h

@@ -320,7 +320,7 @@ function GeoSearch() {
       <button
         type="submit"
         disabled={loading || !query.trim()}
-        className="px-2 py-1 text-xs rounded-sm border border-gray-200 dark:border-gray-700 shadow-md bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-700 disabled:opacity-40 transition-colors"
+        className="px-2 py-1 text-xs rounded-[var(--radius)] border border-gray-200 dark:border-gray-700 shadow-md bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-700 disabled:opacity-40 transition-colors"
         title="Rechercher"
         aria-label="Rechercher une ville sur la carte"
       >
@@ -602,7 +602,7 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
           Zone
         </button>
         {watchZone && (
-          <div className="bg-white dark:bg-gray-800 border border-indigo-200 rounded-sm shadow-md px-2 py-1.5 flex flex-col gap-1 text-[10px] text-gray-700 dark:text-gray-200 w-36">
+          <div className="bg-white dark:bg-gray-800 border border-indigo-200 rounded-[var(--radius)] shadow-md px-2 py-1.5 flex flex-col gap-1 text-[10px] text-gray-700 dark:text-gray-200 w-36">
             <div className="flex justify-between items-center">
               <span className="font-medium text-indigo-700">Rayon : {watchZone.radius} km</span>
               <button
@@ -630,7 +630,7 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
           </div>
         )}
         {watchMode && !watchZone && (
-          <p className="bg-white/90 border border-indigo-200 rounded-sm shadow-md px-2 py-1 text-[10px] text-indigo-700 w-36 text-center">
+          <p className="bg-white/90 border border-indigo-200 rounded-[var(--radius)] shadow-md px-2 py-1 text-[10px] text-indigo-700 w-36 text-center">
             Cliquez sur la carte pour définir le centre
           </p>
         )}
@@ -652,7 +652,7 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
                     setHorsMetropole(true);
                     setOutreMerOuvert(false);
                   }}
-                  className="relative px-1.5 py-0.5 text-[10px] font-medium bg-gray-50 dark:bg-gray-900/40 hover:bg-blue-50 dark:hover:bg-blue-900/30 border border-gray-200 dark:border-gray-700 rounded-sm text-gray-600 dark:text-gray-300 hover:text-blue-700 transition-colors"
+                  className="relative px-1.5 py-0.5 text-[10px] font-medium bg-gray-50 dark:bg-gray-900/40 hover:bg-blue-50 dark:hover:bg-blue-900/30 border border-gray-200 dark:border-gray-700 rounded-[var(--radius)] text-gray-600 dark:text-gray-300 hover:text-blue-700 transition-colors"
                   title={alertColor ? `${t.name} — ${nb} alerte(s)` : `Aller sur ${t.name}`}
                 >
                   {t.name}

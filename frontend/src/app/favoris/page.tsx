@@ -77,7 +77,7 @@ export default function FavorisPage() {
                     </a>
                     <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] text-gray-500 dark:text-gray-400">
                       <span
-                        className="px-1.5 py-0.5 rounded-sm font-medium"
+                        className="px-1.5 py-0.5 rounded-[var(--radius)] font-medium"
                         style={{ backgroundColor: grav.color, color: readableTextColor(grav.color) }}
                       >
                         {grav.label}
@@ -101,7 +101,7 @@ export default function FavorisPage() {
                   </div>
                   <button
                     onClick={() => supprimer(f.id)}
-                    className="p-1 -m-1 rounded-sm text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors shrink-0"
+                    className="p-1 -m-1 rounded-[var(--radius)] text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors shrink-0"
                     title="Retirer des favoris"
                     aria-label={`Retirer « ${f.titre} » des favoris`}
                   >
