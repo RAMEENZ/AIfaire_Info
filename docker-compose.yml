@@ -178,6 +178,9 @@ services:
   # au démon, limité ici à un conteneur sans port exposé qui ne surveille que
   # les conteneurs étiquetés. Sans cette brique, un backend zombie (API vive,
   # scheduler mort) resterait en panne jusqu'à une intervention manuelle.
+  # Limite : si SON redémarrage échoue, le conteneur reste arrêté et autoheal
+  # ne le regarde plus (10/12/2026 : cinq heures de panne). C'est le rôle de
+  # security/watchdog.sh, en cron sur l'hôte.
   autoheal:
     logging: *default-logging
     image: willfarrell/autoheal:1.2.0
