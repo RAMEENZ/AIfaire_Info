@@ -9,6 +9,23 @@
   --color-brand-light: #3b82f6;
 
   /*
+    Pass 2026-12 — thème visuel unifié.
+
+    Avant : coins à 2 px sur les boutons de filtres (rounded-[var(--radius)]) contre
+    6 px sur les popups et le menu (rounded-md/lg), ombres quasi absentes,
+    badges de gravité en pastilles colorées disparates. Résultat : chaque
+    composant semblait venu d'une autre application.
+
+    On pose ici les trois jetons réutilisés partout : rayon, ombre douce,
+    ombre forte (popups, menus). Les composants consomment var(--radius),
+    var(--shadow-soft), var(--shadow-pop).
+  */
+  --radius: 8px;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-pop: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+
+
+  /*
     Pile de polices figée, et non héritée du défaut de Tailwind.
 
     La v3 appliquait « ui-sans-serif, system-ui, … » à html. La Preflight de la
@@ -82,10 +99,43 @@ main {
 /* Consommées avec varsCategorie() (lib/constants.ts) et l'attribut data-cat.
    En couche « components » : une classe utilitaire posée à côté l'emporte. */
 @layer components {
+  /* Bouton de filtre unifié : même rayon, ombre douce au repos, ombre
+     portée au survol. Les états actif/inactif restent gérés par les
+     classes posées dans FilterBar (cat-teinte / neutre). */
+  .btn-filtre {
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+    transition: box-shadow 0.15s ease, transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
+  }
+  .btn-filtre:hover {
+    box-shadow: var(--shadow-pop);
+    transform: translateY(-1px);
+  }
+  .btn-filtre:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-soft);
+  }
+
+  /* Carte d'événement : panneau blanc/sombre avec ombre douce et coins
+     uniformes, séparée du fil par un filet au lieu d'une simple bordure. */
+  .carte-event {
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+    border: 1px solid var(--color-gray-200, #e5e7eb);
+    transition: box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .carte-event:hover {
+    box-shadow: var(--shadow-pop);
+  }
+  .dark .carte-event {
+    border-color: var(--color-gray-700, #374151);
+  }
+
   /* Badge plein : la couleur en fond, un texte choisi pour être lisible. */
   .cat-plein {
     background-color: var(--c);
     color: var(--c-txt);
+    border-radius: var(--radius);
   }
   /* Pastille teintée : un voile de la couleur, bordure plus soutenue, texte
      neutre. Seize couleurs pleines côte à côte faisaient un arc-en-ciel où
@@ -93,6 +143,7 @@ main {
   .cat-teinte {
     background-color: color-mix(in srgb, var(--c) 14%, transparent);
     border-color: color-mix(in srgb, var(--c) 60%, transparent);
+    border-radius: var(--radius);
   }
 }
 
@@ -134,8 +185,8 @@ main {
 }
 
 .leaflet-popup-content-wrapper {
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  border-radius: var(--radius, 8px);
+  box-shadow: var(--shadow-pop, 0 4px 16px rgba(0, 0, 0, 0.15));
   padding: 0;
   overflow: hidden;
 }

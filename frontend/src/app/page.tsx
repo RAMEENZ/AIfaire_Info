@@ -501,7 +501,7 @@ export default function HomePage() {
             });
           }}
           aria-label="Partager : copier le lien avec les filtres actuels"
-          className="hidden md:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+          className="hidden md:flex items-center gap-1 text-xs px-2 py-1 btn-filtre border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50"
           title="Partager le lien avec les filtres actuels"
         >
           <IconePartager />
@@ -510,7 +510,7 @@ export default function HomePage() {
         <Link
           href="/favoris"
           aria-label="Favoris — voir mes événements sauvegardés"
-          className="hidden md:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors relative"
+          className="hidden md:flex items-center gap-1 text-xs px-2 py-1 btn-filtre border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50 relative"
           title="Mes favoris (f)"
         >
           <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -521,7 +521,7 @@ export default function HomePage() {
         <Link
           href="/a-propos"
           aria-label="i — À propos du projet"
-          className="hidden md:flex items-center justify-center w-7 h-7 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors text-xs"
+          className="hidden md:flex items-center justify-center w-7 h-7 btn-filtre border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50 text-xs"
           title="À propos"
         >
           i
@@ -535,7 +535,7 @@ export default function HomePage() {
               .catch(() => toast("Impossible de copier le lien", "error"));
           }}
           aria-label="Embed — copier le lien d'intégration iframe de la carte"
-          className="hidden lg:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          className="hidden lg:flex items-center gap-1 text-xs px-2 py-1 btn-filtre border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
           title="Copier le lien /embed pour intégrer la carte en iframe"
         >
           <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -550,7 +550,7 @@ export default function HomePage() {
               toast(`${allEvents.length} événement${allEvents.length > 1 ? "s" : ""} exporté${allEvents.length > 1 ? "s" : ""} en CSV`, "success");
             }}
             aria-label={`Télécharger ${allEvents.length} événements en CSV`}
-            className="hidden lg:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+            className="hidden lg:flex items-center gap-1 text-xs px-2 py-1 btn-filtre border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
             title={`Télécharger ${allEvents.length} événements en CSV`}
           >
             <IconeTelecharger />
@@ -569,7 +569,7 @@ export default function HomePage() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Flux RSS Atom (filtre catégories actuel)"
-          className="hidden md:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          className="hidden md:flex items-center gap-1 text-xs px-2 py-1 btn-filtre border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
           title="Flux RSS Atom (filtre catégories actuel)"
         >
           <IconeRss />
@@ -577,7 +577,7 @@ export default function HomePage() {
         </a>
         <a
           href="/stats"
-          className="hidden md:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          className="hidden md:flex items-center gap-1 text-xs px-2 py-1 btn-filtre border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
           title="Statistiques"
         >
           <IconeStats />
@@ -585,7 +585,7 @@ export default function HomePage() {
         </a>
         <a
           href="/tendances"
-          className="hidden md:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          className="hidden md:flex items-center gap-1 text-xs px-2 py-1 btn-filtre border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
           title="Tendances (historique quotidien)"
         >
           <IconeTendances />
@@ -597,7 +597,7 @@ export default function HomePage() {
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Plus d'options"
             aria-expanded={mobileMenuOpen}
-            className="flex items-center justify-center w-8 h-8 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+            className="flex items-center justify-center w-8 h-8 btn-filtre border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50"
           >
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
               <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
@@ -607,7 +607,7 @@ export default function HomePage() {
             <>
               {/* Voile : ferme le menu au tap en dehors */}
               <div className="fixed inset-0 z-40" onClick={() => setMobileMenuOpen(false)} aria-hidden="true" />
-              <div className="absolute right-0 top-9 z-50 w-48 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg py-1">
+              <div className="absolute right-0 top-9 z-50 w-48 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-[var(--shadow-pop)] py-1" style={{ borderRadius: "var(--radius)" }}>
                 <a
                   href="/stats"
                   className="flex items-center gap-2 w-full text-left px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
@@ -670,7 +670,7 @@ export default function HomePage() {
           onClick={toggleContrast}
           aria-label={contrastHigh ? "Désactiver le contraste élevé" : "Activer le contraste élevé"}
           aria-pressed={contrastHigh}
-          className={`flex items-center justify-center w-7 h-7 rounded-sm border transition-colors ${
+          className={`flex items-center justify-center w-7 h-7 btn-filtre border ${
             contrastHigh
               ? "border-black dark:border-white bg-black dark:bg-white text-white dark:text-black"
               : "border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
@@ -684,7 +684,7 @@ export default function HomePage() {
         <button
           onClick={toggleDark}
           aria-label={darkMode ? "Passer en mode clair" : "Passer en mode sombre"}
-          className="flex items-center justify-center w-7 h-7 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          className="flex items-center justify-center w-7 h-7 btn-filtre border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
           title={darkMode ? "Passer en mode clair" : "Passer en mode sombre"}
         >
           {darkMode ? (

@@ -208,14 +208,14 @@ function EventCard({
 
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
         {isLive && (
-          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-sm text-[10px] font-semibold bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 uppercase tracking-wide">
+          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-[var(--radius)] text-[10px] font-semibold bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 uppercase tracking-wide">
             <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
             Nouveau
           </span>
         )}
         <span
           data-cat={event.categorie}
-          className="cat-plein inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-xs font-medium"
+          className="cat-plein inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[var(--radius)] text-xs font-medium"
           style={varsCategorie(event.categorie)}
         >
           {catConfig?.icon}{" "}
@@ -224,7 +224,7 @@ function EventCard({
 
         {event.gravite >= 1 && (
           <span
-            className="inline-flex items-center px-1.5 py-0.5 rounded-sm text-xs font-medium"
+            className="inline-flex items-center px-1.5 py-0.5 rounded-[var(--radius)] text-xs font-medium"
             style={{ backgroundColor: GRAVITE_CONFIG[event.gravite]?.color ?? "#6B7280", color: readableTextColor(GRAVITE_CONFIG[event.gravite]?.color ?? "#6B7280") }}
           >
             {GRAVITE_CONFIG[event.gravite]?.label}
@@ -232,7 +232,7 @@ function EventCard({
         )}
 
         {isLocalized && event.lieu_nom && event.lieu_nom !== "national" && (
-          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-sm bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs">
+          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-[var(--radius)] bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs">
             <svg className="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
             </svg>
@@ -241,7 +241,7 @@ function EventCard({
         )}
 
         {!isLocalized && event.lieu_nom && event.lieu_nom !== "national" && (
-          <span className="inline-flex items-center px-1.5 py-0.5 rounded-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs">
+          <span className="inline-flex items-center px-1.5 py-0.5 rounded-[var(--radius)] bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs">
             {event.lieu_nom}
           </span>
         )}
@@ -313,7 +313,7 @@ function EventCard({
 
       <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
         <div className="flex items-center gap-1.5 min-w-0">
-          <span className="inline-block px-1.5 py-0.5 rounded-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-medium shrink-0 truncate max-w-[120px]">
+          <span className="inline-block px-1.5 py-0.5 rounded-[var(--radius)] bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-medium shrink-0 truncate max-w-[120px]">
             {sourceLabel}
           </span>
           {duplicateCount > 0 && (
@@ -321,7 +321,7 @@ function EventCard({
               onClick={toggleSources}
               aria-expanded={sourcesOpen}
               title={sourcesOpen ? "Masquer les autres sources" : "Afficher les autres sources"}
-              className="inline-block px-1.5 py-0.5 rounded-sm bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors shrink-0"
+              className="inline-block px-1.5 py-0.5 rounded-[var(--radius)] bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors shrink-0"
             >
               +{duplicateCount} {duplicateCount > 1 ? "autres sources" : "autre source"}
             </button>
@@ -757,7 +757,7 @@ export default function EventFeed({
             {activeTag && (
               <button
                 onClick={() => setActiveTag(null)}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-medium hover:bg-blue-200 transition-colors"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[var(--radius)] bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-medium hover:bg-blue-200 transition-colors"
               >
                 #{activeTag}
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
@@ -772,7 +772,7 @@ export default function EventFeed({
               value={sortMode}
               onChange={(e) => changeSortMode(e.target.value as SortMode)}
               aria-label="Ordre de tri du fil"
-              className="text-[10px] px-1 py-0.5 rounded-sm border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 text-gray-600 dark:text-gray-300 focus:outline-hidden focus:border-blue-400 cursor-pointer"
+              className="text-[10px] px-1 py-0.5 rounded-[var(--radius)] border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 text-gray-600 dark:text-gray-300 focus:outline-hidden focus:border-blue-400 cursor-pointer"
               title="Ordre de tri du fil"
             >
               {SORT_OPTIONS.map((o) => (
@@ -789,7 +789,7 @@ export default function EventFeed({
               }}
               aria-label={compactMode ? "☰ Détaillé" : "☷ Compact"}
               title={compactMode ? "Passer en vue détaillée" : "Passer en vue compacte"}
-              className="text-[10px] px-1 py-0.5 rounded-sm border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60 cursor-pointer"
+              className="text-[10px] px-1 py-0.5 rounded-[var(--radius)] border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60 cursor-pointer"
             >
               {compactMode ? "☰ Détaillé" : "☷ Compact"}
             </button>
@@ -832,7 +832,7 @@ export default function EventFeed({
             aria-controls="suggestions-recherche"
             aria-activedescendant={listeOuverte && suggestionActive >= 0 ? `suggestion-${suggestionActive}` : undefined}
             placeholder="Rechercher… (/)"
-            className="w-full pl-6 pr-3 py-1 text-xs rounded-sm border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 focus:outline-hidden focus:border-blue-400 focus:bg-white dark:focus:bg-gray-800 transition-colors"
+            className="w-full pl-6 pr-3 py-1 text-xs rounded-[var(--radius)] border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 focus:outline-hidden focus:border-blue-400 focus:bg-white dark:focus:bg-gray-800 transition-colors"
             aria-label="Rechercher dans les événements"
           />
           <ul
@@ -840,7 +840,7 @@ export default function EventFeed({
             role="listbox"
             aria-label="Lieux suggérés"
             hidden={!listeOuverte}
-            className="absolute z-20 left-0 right-0 mt-0.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-sm shadow-lg text-xs max-h-48 overflow-y-auto"
+            className="absolute z-20 left-0 right-0 mt-0.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-[var(--radius)] shadow-lg text-xs max-h-48 overflow-y-auto"
           >
             {suggestions.map((s, i) => (
               <li
@@ -952,9 +952,9 @@ export default function EventFeed({
           <div className="flex flex-col gap-3 p-4">
             {[...Array(5)].map((_, i) => (
               <div key={i} className="animate-pulse">
-                <div className="h-3 bg-gray-200 dark:bg-gray-600 rounded-sm w-full mb-1.5" />
-                <div className="h-3 bg-gray-200 dark:bg-gray-600 rounded-sm w-3/4 mb-2" />
-                <div className="h-2 bg-gray-100 dark:bg-gray-700 rounded-sm w-1/2" />
+                <div className="h-3 bg-gray-200 dark:bg-gray-600 rounded-[var(--radius)] w-full mb-1.5" />
+                <div className="h-3 bg-gray-200 dark:bg-gray-600 rounded-[var(--radius)] w-3/4 mb-2" />
+                <div className="h-2 bg-gray-100 dark:bg-gray-700 rounded-[var(--radius)] w-1/2" />
               </div>
             ))}
           </div>

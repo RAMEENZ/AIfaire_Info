@@ -76,7 +76,7 @@ export default function AProposPage() {
             ].map(([k, a]) => (
               <li key={k} className="flex items-center justify-between">
                 <span>{a}</span>
-                <kbd className="px-1.5 py-0.5 rounded-sm border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900/40 font-mono text-[10px]">
+                <kbd className="px-1.5 py-0.5 rounded-[var(--radius)] border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900/40 font-mono text-[10px]">
                   {k}
                 </kbd>
               </li>
