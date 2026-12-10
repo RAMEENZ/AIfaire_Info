@@ -216,5 +216,5 @@ fi
 ok "Déploiement terminé."
 echo
 echo "Vérifs rapides :"
-echo "  curl -s http://127.0.0.1:8000/            # {version, commit=${GIT_SHA:-null}}"
+echo "  docker compose exec -T backend python -c \"import urllib.request as u; print(u.urlopen('http://localhost:8000/').read().decode())\"  # {version, commit=${GIT_SHA:-null}}"
 echo "  curl -s http://127.0.0.1:8088/api/metrics # état ops (connecteurs, fraîcheur)"

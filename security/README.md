@@ -83,10 +83,10 @@ Deux détails qui se découvrent sinon à la première vraie alerte :
 
 Ces correctifs sont **dans le repo** (commités), pas à refaire :
 
-- **Ports Docker bindés sur `127.0.0.1`** (`docker-compose.yml`) — le backend,
-  le frontend et nginx ne sont plus joignables en direct depuis Internet. Le
-  tunnel les atteint par le réseau Docker interne. ⚠️ C'était la faille #1
-  (accès brut `http://IP:3000`).
+- **Aucun accès direct aux services** (`docker-compose.yml`) — le backend et
+  le frontend ne publient plus aucun port sur l'hôte, nginx seul est publié,
+  sur `127.0.0.1`. Le tunnel les atteint par le réseau Docker interne.
+  ⚠️ C'était la faille #1 (accès brut `http://IP:3000`).
 - **Doc API fermée par défaut** (`ENABLE_DOCS=false`) — Swagger `/docs`, ReDoc
   et `/openapi.json` ne sont plus exposés publiquement (`backend/app/config.py`,
   `backend/app/main.py`, `nginx/nginx.conf`).
