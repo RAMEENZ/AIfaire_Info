@@ -107,3 +107,43 @@ test("navigation au clavier : le fil est atteignable sans souris", async ({ page
   const focused = await page.evaluate(() => document.activeElement?.getAttribute("type"));
   expect(focused).toBe("search");
 });
+
+/** Pages ajoutées depuis (#125) : même exigence que Tendances et Statistiques. */
+for (const { chemin, titre, avant } of [
+  { chemin: "/a-propos", titre: "À propos", avant: null },
+  {
+    chemin: "/favoris",
+    titre: /Favoris/,
+    // Des favoris enregistrés : la liste, et non l'état vide, est auditée.
+    avant: JSON.stringify(
+      [0, 1, 2, 3].map((i) => ({
+        id: `evt-${i}`,
+        titre: `Favori de test ${i}`,
+        categorie: ["meteo", "crue", "transport", "sante"][i],
+        gravite: i,
+        lieu_nom: `Ville ${i}`,
+        source_url: `https://example.com/${i}`,
+        date_publication: new Date().toISOString(),
+        added_at: new Date().toISOString(),
+      })),
+    ),
+  },
+]) {
+  test(`page ${chemin} sans violation sérieuse`, async ({ page }) => {
+    await mockApi(page);
+    if (avant) await page.addInitScript((v) => localStorage.setItem("faire-info-favoris", v), avant);
+    await page.goto(chemin);
+    await expect(page.getByRole("heading", { level: 1, name: titre })).toBeVisible();
+    if (avant) await expect(page.getByRole("listitem")).toHaveCount(4);
+
+    const results = await analyse(page);
+    const graves = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+    if (graves.length) {
+      console.log(
+        "Violations :",
+        graves.map((v) => `${v.id} × ${v.nodes.length} — ${v.help} — ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`).join("\n"),
+      );
+    }
+    expect(graves).toEqual([]);
+  });
+}

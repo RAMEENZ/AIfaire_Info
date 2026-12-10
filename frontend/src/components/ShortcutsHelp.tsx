@@ -3,19 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { definirRaccourcisActifs, frappeDansUnChamp, raccourcisActifs } from "@/lib/raccourcis";
-
-const SHORTCUTS: { keys: string; action: string }[] = [
-  { keys: "/", action: "Rechercher dans le fil" },
-  { keys: "↑ / ↓", action: "Naviguer entre les événements" },
-  { keys: "Échap", action: "Effacer la recherche / fermer" },
-  { keys: "t", action: "Aller aux tendances" },
-  { keys: "s", action: "Aller aux statistiques" },
-  { keys: "d", action: "Effacer le département sélectionné" },
-  { keys: "e", action: "Copier le lien d'intégration (embed)" },
-  { keys: "f", action: "Aller aux favoris" },
-  { keys: "?", action: "Afficher cette aide" },
-];
+import { RACCOURCIS, definirRaccourcisActifs, frappeDansUnChamp, raccourcisActifs } from "@/lib/raccourcis";
 
 /** Panneau d'aide des raccourcis clavier — ouvert via la touche « ? » ou le
  * bouton d'aide du header. Rendait les raccourcis existants découvrables. */
@@ -93,11 +81,11 @@ export default function ShortcutsHelp() {
               </button>
             </div>
             <ul className="space-y-2">
-              {SHORTCUTS.map((s) => (
-                <li key={s.keys} className="flex items-center justify-between gap-3 text-xs">
+              {RACCOURCIS.map((s) => (
+                <li key={s.touches} className="flex items-center justify-between gap-3 text-xs">
                   <span className="text-gray-600 dark:text-gray-300">{s.action}</span>
                   <kbd className="px-1.5 py-0.5 rounded-sm border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900/40 text-gray-700 dark:text-gray-200 font-mono text-[10px] whitespace-nowrap">
-                    {s.keys}
+                    {s.touches}
                   </kbd>
                 </li>
               ))}

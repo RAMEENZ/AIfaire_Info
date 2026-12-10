@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 
 import { CATEGORY_CONFIG, SOURCE_LABELS, API_BASE_URL, varsCategorie } from "@/lib/constants";
 import type { StatsData } from "@/lib/api";
-import Wordmark from "@/components/Wordmark";
+import EnTetePage from "@/components/EnTetePage";
 
 // `categories` : barres aux couleurs des catégories, posées en variables CSS
 // (`cat-plein`) pour que le thème sombre puisse les corriger — « Actualité »,
@@ -43,32 +42,41 @@ function BarChart({ data, categories = false }: { data: [string, number][]; cate
   );
 }
 
+/**
+ * Activité des derniers jours, en barres pleine largeur.
+ *
+ * Remplace une courbe SVG à rapport d'aspect fixe : sur une carte de 700 px
+ * elle n'en occupait que 280 au centre, ses dates restant aux bords, et ses
+ * points ne portaient qu'une infobulle au survol. Mêmes barres que la page
+ * Tendances, valeur lisible au survol comme au lecteur d'écran.
+ */
 function Sparkline({ data }: { data: { jour: string; count: number }[] }) {
-  const W = 280;
-  const H = 48;
   const max = Math.max(...data.map((d) => d.count), 1);
-  const step = data.length > 1 ? W / (data.length - 1) : W;
-  const points = data.map((d, i) => `${i * step},${H - (d.count / max) * (H - 4) - 2}`).join(" ");
+  const jour = (iso: string) => format(parseISO(iso), "EEE d", { locale: fr });
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-12" role="img" aria-label="Évolution sur 7 jours">
-        <polyline
-          points={points}
-          fill="none"
-          stroke="#3B82F6"
-          strokeWidth="2"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-        {data.map((d, i) => (
-          <circle key={d.jour} cx={i * step} cy={H - (d.count / max) * (H - 4) - 2} r="2.5" fill="#3B82F6">
-            <title>{`${format(parseISO(d.jour), "d MMM", { locale: fr })} — ${d.count}`}</title>
-          </circle>
+      <ul className="flex items-end gap-1 h-16" aria-label="Événements par jour">
+        {data.map((d) => (
+          <li
+            key={d.jour}
+            className="flex-1 h-full flex flex-col justify-end"
+            title={`${format(parseISO(d.jour), "EEEE d MMMM", { locale: fr })} : ${d.count.toLocaleString("fr")}`}
+          >
+            <span className="sr-only">{`${jour(d.jour)} : ${d.count}`}</span>
+            <span
+              aria-hidden="true"
+              className="block rounded-t-sm bg-blue-500 dark:bg-blue-400"
+              style={{ height: `${Math.max((d.count / max) * 100, 3)}%` }}
+            />
+          </li>
         ))}
-      </svg>
-      <div className="flex justify-between text-[9px] text-gray-400 dark:text-gray-500 mt-0.5">
-        <span>{format(parseISO(data[0].jour), "d MMM", { locale: fr })}</span>
-        <span>{format(parseISO(data[data.length - 1].jour), "d MMM", { locale: fr })}</span>
+      </ul>
+      <div className="flex gap-1 mt-1 text-[10px] text-gray-500 dark:text-gray-400" aria-hidden="true">
+        {data.map((d) => (
+          <span key={d.jour} className="flex-1 text-center truncate">
+            {jour(d.jour)}
+          </span>
+        ))}
       </div>
     </div>
   );
@@ -102,11 +110,13 @@ export default function StatsPage() {
           for (const row of data.stats as { jour: string; count: number }[]) {
             byDay.set(row.jour, (byDay.get(row.jour) ?? 0) + row.count);
           }
-          setHistory(
-            Array.from(byDay.entries())
-              .sort((a, b) => a[0].localeCompare(b[0]))
-              .map(([jour, count]) => ({ jour, count }))
+          // Exactement les 7 derniers jours (l'API en renvoie jusqu'à 8),
+          // jours sans événement compris : absents des agrégats, ils
+          // disparaissaient du graphique au lieu d'y valoir zéro.
+          const jours = Array.from({ length: 7 }, (_, i) =>
+            new Date(Date.now() - (6 - i) * 86_400_000).toISOString().slice(0, 10),
           );
+          setHistory(jours.map((jour) => ({ jour, count: byDay.get(jour) ?? 0 })));
         }
       })
       .catch(() => {});
@@ -131,22 +141,7 @@ export default function StatsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <header className="flex items-center gap-4 px-4 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-xs">
-        <Link
-          href="/"
-          className="flex items-center gap-1 text-xs text-gray-500 hover:text-blue-600 transition-colors"
-        >
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          Retour
-        </Link>
-        <Wordmark taille="sm" />
-        <h1 className="text-sm font-semibold text-gray-700 dark:text-gray-200">Statistiques</h1>
-        <Link href="/tendances" className="ml-auto text-xs text-gray-500 hover:text-blue-600 transition-colors">
-          Tendances →
-        </Link>
-      </header>
+      <EnTetePage titre="Statistiques" courant="/stats" />
 
       <main className="max-w-3xl mx-auto px-4 py-8 space-y-8">
         {loading && (

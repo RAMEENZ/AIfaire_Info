@@ -28,7 +28,8 @@ import {
   IconeTendances,
 } from "@/components/Icones";
 import { fetchEvents, fetchHealth, fetchMapEvents, triggerIngest } from "@/lib/api";
-import { lireDept, lireFiltres, lireRecherche, serialiserEtat } from "@/lib/urlEtat";
+import { lireDept, lireFiltres, lireRecherche, serialiserEtat, urlFlux } from "@/lib/urlEtat";
+import { codeIntegration } from "@/lib/integration";
 import { lireStockage, ecrireStockage, effacerStockage } from "@/lib/stockage";
 import { frappeDansUnChamp, raccourcisActifs } from "@/lib/raccourcis";
 import { toast } from "@/lib/toast";
@@ -324,6 +325,12 @@ export default function HomePage() {
   // département sélectionné, e = lien d'intégration, f = favoris. Ignorés
   // dans un champ de saisie, et désactivables (aide « ? », WCAG 2.1.4).
   const router = useRouter();
+  const copierCodeIntegration = useCallback(() => {
+    navigator.clipboard
+      .writeText(codeIntegration(window.location.origin, selectedDept))
+      .then(() => toast("Code d'intégration (iframe) copié ✓", "success"))
+      .catch(() => toast("Impossible de copier le code", "error"));
+  }, [selectedDept]);
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (frappeDansUnChamp() || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -341,11 +348,7 @@ export default function HomePage() {
         effacerStockage("pinnedDept");
       } else if (e.key === "e") {
         e.preventDefault();
-        const embedUrl = `${window.location.origin}/embed${selectedDept ? `?dept=${selectedDept}` : ""}`;
-        navigator.clipboard
-          .writeText(embedUrl)
-          .then(() => toast("Lien d'intégration (embed) copié ✓", "success"))
-          .catch(() => toast("Impossible de copier le lien", "error"));
+        copierCodeIntegration();
       } else if (e.key === "f") {
         e.preventDefault();
         router.push("/favoris");
@@ -353,7 +356,7 @@ export default function HomePage() {
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [router, selectedDept]);
+  }, [router, copierCodeIntegration]);
 
   useEffect(() => {
     if (!alertSettings) return;
@@ -518,30 +521,20 @@ export default function HomePage() {
           </svg>
           <span className="hidden lg:inline">Favoris</span>
         </Link>
-        <Link
-          href="/a-propos"
-          aria-label="i — À propos du projet"
-          className="hidden md:flex items-center justify-center w-7 h-7 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors text-xs"
-          title="À propos"
-        >
-          i
-        </Link>
+        {/* Séparateurs : regroupent visuellement partage, export, pages et
+            réglages. Celui-ci n'apparaît qu'avec les boutons d'export (lg+),
+            sinon deux traits se suivraient. */}
+        <span aria-hidden="true" className="hidden lg:block w-px h-5 bg-gray-200 dark:bg-gray-700" />
         <button
-          onClick={() => {
-            const embedUrl = `${window.location.origin}/embed${selectedDept ? `?dept=${selectedDept}` : ""}`;
-            navigator.clipboard
-              .writeText(embedUrl)
-              .then(() => toast("Lien d'intégration (embed) copié ✓", "success"))
-              .catch(() => toast("Impossible de copier le lien", "error"));
-          }}
-          aria-label="Embed — copier le lien d'intégration iframe de la carte"
+          onClick={copierCodeIntegration}
+          aria-label="Intégrer : copier le code iframe de la carte"
           className="hidden lg:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-          title="Copier le lien /embed pour intégrer la carte en iframe"
+          title="Copier le code pour intégrer la carte sur un autre site (e)"
         >
-          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
           </svg>
-          Embed
+          Intégrer
         </button>
         {allEvents.length > 0 && (
           <button
@@ -557,24 +550,10 @@ export default function HomePage() {
             CSV
           </button>
         )}
-        {/* FastAPI attend des paramètres répétés (?categories=a&categories=b),
-            pas une liste jointe par virgules (sinon 422). Filtre inclus
-            uniquement quand une sélection partielle est active. */}
-        <a
-          href={`${API_BASE_URL}/feed.rss${
-            filters.categories.length !== ALL_CATEGORIES.length
-              ? "?" + filters.categories.map((c) => `categories=${c}`).join("&")
-              : ""
-          }`}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Flux RSS Atom (filtre catégories actuel)"
-          className="hidden md:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-          title="Flux RSS Atom (filtre catégories actuel)"
-        >
-          <IconeRss />
-          <span className="hidden lg:inline">RSS</span>
-        </a>
+        {/* Pas de lien RSS ici : « S'abonner », dans la barre de filtres,
+            donne le même flux en reprenant TOUS les filtres affichés (celui
+            d'ici ne gardait que les catégories). */}
+        <span aria-hidden="true" className="hidden md:block w-px h-5 bg-gray-200 dark:bg-gray-700" />
         <a
           href="/stats"
           className="hidden md:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
@@ -622,12 +601,26 @@ export default function HomePage() {
                   <IconeTendances className="w-4 h-4 text-gray-500 dark:text-gray-400" />
                   Tendances
                 </a>
+                <Link
+                  href="/favoris"
+                  className="flex items-center gap-2 w-full text-left px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                >
+                  <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+                  </svg>
+                  Favoris
+                </Link>
+                <Link
+                  href="/a-propos"
+                  className="flex items-center gap-2 w-full text-left px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                >
+                  <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  À propos
+                </Link>
                 <a
-                  href={`${API_BASE_URL}/feed.rss${
-                    filters.categories.length !== ALL_CATEGORIES.length
-                      ? "?" + filters.categories.map((c) => `categories=${c}`).join("&")
-                      : ""
-                  }`}
+                  href={urlFlux(API_BASE_URL, { filters, dept: selectedDept ?? null })}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 w-full text-left px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
@@ -638,10 +631,15 @@ export default function HomePage() {
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    navigator.clipboard
-                      .writeText(window.location.href)
-                      .then(() => toast("Lien copié dans le presse-papiers ✓", "success"))
-                      .catch(() => toast("Impossible de copier le lien", "error"));
+                    // Sur mobile, partager() ouvre la feuille de partage du
+                    // système ; le presse-papiers n'est que le repli.
+                    partager({
+                      title: "(ai)Faire Info — Carte d'actualité géolocalisée",
+                      url: window.location.href,
+                    }).then((result) => {
+                      if (result === "copied") toast("Lien copié dans le presse-papiers ✓", "success");
+                      else if (result === "failed") toast("Impossible de partager le lien", "error");
+                    });
                   }}
                   className="flex items-center gap-2 w-full text-left px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
                 >
@@ -665,6 +663,7 @@ export default function HomePage() {
             </>
           )}
         </div>
+        <span aria-hidden="true" className="hidden md:block w-px h-5 bg-gray-200 dark:bg-gray-700" />
         <ShortcutsHelp />
         <button
           onClick={toggleContrast}

@@ -53,6 +53,9 @@ test("le menu mobile donne accès aux pages secondaires", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Statistiques/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Tendances/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Flux RSS/ })).toBeVisible();
+  // Favoris et À propos n'étaient atteignables que depuis l'en-tête desktop.
+  await expect(page.getByRole("link", { name: "Favoris" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "À propos" })).toBeVisible();
 });
 
 test("le brief déplié est défilable", async ({ page }) => {
