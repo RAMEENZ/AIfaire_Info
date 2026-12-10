@@ -4,9 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { format, formatDistanceToNow, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 
-import { ALL_CATEGORIES, CATEGORY_CONFIG, GRAVITE_CONFIG, SOURCE_LABELS, permalienEvenement, readableTextColor, varsCategorie } from "@/lib/constants";
+import { ALL_CATEGORIES, API_BASE_URL, CATEGORY_CONFIG, GRAVITE_CONFIG, SOURCE_LABELS, permalienEvenement, readableTextColor, varsCategorie } from "@/lib/constants";
 import { SORT_OPTIONS, SortMode, sortComparator } from "@/lib/sortEvents";
 import { ecrireStockage, lireStockage } from "@/lib/stockage";
+import { frappeDansUnChamp, raccourcisActifs } from "@/lib/raccourcis";
+import { partager } from "@/lib/partage";
+import { toast } from "@/lib/toast";
+import { basculerFavori, estFavori } from "@/lib/favoris";
 import { Categorie, Event } from "@/lib/types";
 
 type Tab = "all" | "local" | "national";
@@ -91,16 +95,20 @@ function collapseByCluster(events: Event[]): CollapsedEvent[] {
   return result;
 }
 
-function ShareButton({ eventId }: { eventId: string }) {
+function ShareButton({ eventId, eventTitle }: { eventId: string; eventTitle?: string }) {
   const [copied, setCopied] = useState(false);
   const handleShare = (e: React.MouseEvent) => {
     e.stopPropagation();
-    // Permalien vers la page événement dédiée (lisible sans contexte carte).
     const url = permalienEvenement(eventId);
-    navigator.clipboard.writeText(url).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    }).catch(() => {});
+    partager({ title: eventTitle ?? "Événement — (ai)Faire Info", url })
+      .then((result) => {
+        if (result === "copied" || result === "shared") {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1500);
+          if (result === "copied") toast("Lien copié dans le presse-papiers ✓", "success");
+        }
+      })
+      .catch(() => {});
   };
   return (
     <button
@@ -120,6 +128,29 @@ function ShareButton({ eventId }: { eventId: string }) {
   );
 }
 
+function FavButton({ event }: { event: Event }) {
+  const [fav, setFav] = useState(false);
+  useEffect(() => setFav(estFavori(event.id)), [event.id]);
+  return (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        const nouveau = basculerFavori(event);
+        setFav(nouveau);
+        toast(nouveau ? "Ajouté aux favoris ★" : "Retiré des favoris", "success");
+      }}
+      title={fav ? "Retirer des favoris" : "Ajouter aux favoris"}
+      aria-label={fav ? "Retirer des favoris" : "Ajouter aux favoris"}
+      aria-pressed={fav}
+      className={`shrink-0 transition-colors ${fav ? "text-yellow-500" : "text-gray-400 dark:text-gray-500 hover:text-yellow-500"}`}
+    >
+      <svg className="w-3 h-3" fill={fav ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+      </svg>
+    </button>
+  );
+}
+
 function EventCard({
   event,
   isLive,
@@ -127,6 +158,7 @@ function EventCard({
   onSelect,
   activeTag,
   onTagClick,
+  compact = false,
   duplicates = [],
 }: {
   event: Event;
@@ -135,6 +167,7 @@ function EventCard({
   onSelect?: (event: Event) => void;
   activeTag?: string | null;
   onTagClick?: (tag: string) => void;
+  compact?: boolean;
   duplicates?: Event[];
 }) {
   const [sourcesOpen, setSourcesOpen] = useState(false);
@@ -153,7 +186,9 @@ function EventCard({
   return (
     <article
       id={`event-card-${event.id}`}
-      className={`px-4 py-3 border-b border-gray-100 dark:border-gray-700 transition-colors cursor-pointer ${
+      className={`px-4 border-b border-gray-100 dark:border-gray-700 transition-colors cursor-pointer ${
+        compact ? "py-1.5" : "py-3"
+      } ${
         selected ? "bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/40" : "hover:bg-gray-50 dark:hover:bg-gray-700/50"
       }`}
       style={{ borderLeft: `3px solid ${borderColor}` }}
@@ -211,7 +246,7 @@ function EventCard({
           </span>
         )}
 
-        {event.resume_ia && (
+        {event.resume_ia && !compact && (
           <p className={`w-full text-xs text-gray-500 dark:text-gray-400 mt-0.5 ${selected ? "" : "line-clamp-2"}`}>
             {event.resume_ia}
           </p>
@@ -242,6 +277,18 @@ function EventCard({
             >
               Lire l'article →
             </a>
+            {event.lieu_lat !== null && event.lieu_lon !== null && (
+              <a
+                href={`https://www.google.com/maps?q=${event.lieu_lat},${event.lieu_lon}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(ev) => ev.stopPropagation()}
+                className="text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
+                title="Voir le lieu sur Google Maps"
+              >
+                📍 Carte
+              </a>
+            )}
           </div>
         )}
 
@@ -291,7 +338,8 @@ function EventCard({
           >
             {formatRelative(event.date_publication)}
           </time>
-          <ShareButton eventId={event.id} />
+          <ShareButton eventId={event.id} eventTitle={event.titre} />
+          <FavButton event={event} />
         </div>
       </div>
 
@@ -454,7 +502,14 @@ export default function EventFeed({
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [activeCategories, setActiveCategories] = useState<Set<Categorie>>(new Set());
   const [showFilters, setShowFilters] = useState(false);
+  const [compactMode, setCompactMode] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [suggestions, setSuggestions] = useState<{ type: string; label: string; count: number }[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [suggestionActive, setSuggestionActive] = useState(-1);
+  // Libellé que l'on vient de choisir : la recherche change, mais il ne faut
+  // pas relancer une suggestion qui proposerait… ce même libellé.
+  const suggestionChoisieRef = useRef<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -466,6 +521,8 @@ export default function EventFeed({
     if (stored === "gravite" || stored === "recent" || stored === "pertinence") {
       setSortMode(stored);
     }
+    const storedCompact = lireStockage("faire-info-compact");
+    if (storedCompact === "1") setCompactMode(true);
   }, []);
 
   const changeSortMode = (mode: SortMode) => {
@@ -490,6 +547,48 @@ export default function EventFeed({
     const t = setTimeout(() => onSearchChange(search.trim()), SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(t);
   }, [search, onSearchChange]);
+
+  // Autocomplétion : suggère les lieux fréquents correspondant au préfixe tapé.
+  // La liste ne s'ouvre que si le champ a le focus (une recherche venue de
+  // l'URL ne doit pas déplier une liste sous un champ inactif), et une réponse
+  // arrivée après une frappe plus récente est ignorée (requête annulée).
+  useEffect(() => {
+    const q = search.trim();
+    setSuggestionActive(-1);
+    if (q.length < 2 || q === suggestionChoisieRef.current) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+    suggestionChoisieRef.current = null;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => {
+      fetch(`${API_BASE_URL}/search/suggestions?q=${encodeURIComponent(q)}&limit=6`, { signal: ctrl.signal })
+        .then((r) => (r.ok ? r.json() : { suggestions: [] }))
+        .then((data: { suggestions?: { type: string; label: string; count: number }[] }) => {
+          // Proposer exactement ce qui est déjà tapé n'apporte rien.
+          const utiles = (data.suggestions ?? []).filter(
+            (x) => x.label.toLowerCase() !== q.toLowerCase(),
+          );
+          setSuggestions(utiles);
+          setShowSuggestions(document.activeElement === searchInputRef.current);
+        })
+        .catch(() => {});
+    }, 250);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [search]);
+
+  const choisirSuggestion = (label: string) => {
+    suggestionChoisieRef.current = label;
+    setSearch(label);
+    setShowSuggestions(false);
+    setSuggestionActive(-1);
+  };
+
+  const listeOuverte = showSuggestions && suggestions.length > 0;
 
   // ── Tirer pour rafraîchir (mobile) ──────────────────────────────────────
   // Ne s'arme qu'en haut de liste et sur un geste tactile franchement
@@ -530,11 +629,18 @@ export default function EventFeed({
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      const inInput = document.activeElement?.tagName === "INPUT";
-      if (e.key === "/" && !inInput) {
+      const inInput = frappeDansUnChamp();
+      if (e.key === "/" && !inInput && raccourcisActifs()) {
         e.preventDefault();
         searchInputRef.current?.focus();
-      } else if (e.key === "Escape" && document.activeElement === searchInputRef.current) {
+      } else if (
+        e.key === "Escape" &&
+        document.activeElement === searchInputRef.current &&
+        // Déjà traitée par le champ (fermeture de la liste de suggestions).
+        // stopPropagation n'y suffit pas : Next monte React sur `document`,
+        // le même nœud que cet écouteur.
+        !e.defaultPrevented
+      ) {
         setSearch("");
         searchInputRef.current?.blur();
       } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !inInput && onSelectEvent) {
@@ -675,6 +781,18 @@ export default function EventFeed({
                 </option>
               ))}
             </select>
+            <button
+              onClick={() => {
+                const next = !compactMode;
+                setCompactMode(next);
+                ecrireStockage("faire-info-compact", next ? "1" : "0");
+              }}
+              aria-label={compactMode ? "☰ Détaillé" : "☷ Compact"}
+              title={compactMode ? "Passer en vue détaillée" : "Passer en vue compacte"}
+              className="text-[10px] px-1 py-0.5 rounded-sm border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60 cursor-pointer"
+            >
+              {compactMode ? "☰ Détaillé" : "☷ Compact"}
+            </button>
           </div>
         </div>
         <div className="relative mb-1.5 md:mb-2">
@@ -686,9 +804,66 @@ export default function EventFeed({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            onFocus={() => { if (suggestions.length > 0) setShowSuggestions(true); }}
+            onBlur={() => setShowSuggestions(false)}
+            onKeyDown={(e) => {
+              // Combobox ARIA : le focus reste dans le champ, les flèches
+              // parcourent la liste, Entrée choisit, Échap ferme la liste
+              // (sans effacer la recherche, ce que fait Échap liste fermée).
+              if (e.key === "ArrowDown" && suggestions.length > 0) {
+                e.preventDefault();
+                setShowSuggestions(true);
+                setSuggestionActive((i) => (i + 1) % suggestions.length);
+              } else if (e.key === "ArrowUp" && listeOuverte) {
+                e.preventDefault();
+                setSuggestionActive((i) => (i <= 0 ? suggestions.length - 1 : i - 1));
+              } else if (e.key === "Enter" && listeOuverte && suggestionActive >= 0) {
+                e.preventDefault();
+                choisirSuggestion(suggestions[suggestionActive].label);
+              } else if (e.key === "Escape" && listeOuverte) {
+                e.preventDefault();
+                setShowSuggestions(false);
+                setSuggestionActive(-1);
+              }
+            }}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={listeOuverte}
+            aria-controls="suggestions-recherche"
+            aria-activedescendant={listeOuverte && suggestionActive >= 0 ? `suggestion-${suggestionActive}` : undefined}
             placeholder="Rechercher… (/)"
             className="w-full pl-6 pr-3 py-1 text-xs rounded-sm border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 focus:outline-hidden focus:border-blue-400 focus:bg-white dark:focus:bg-gray-800 transition-colors"
+            aria-label="Rechercher dans les événements"
           />
+          <ul
+            id="suggestions-recherche"
+            role="listbox"
+            aria-label="Lieux suggérés"
+            hidden={!listeOuverte}
+            className="absolute z-20 left-0 right-0 mt-0.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-sm shadow-lg text-xs max-h-48 overflow-y-auto"
+          >
+            {suggestions.map((s, i) => (
+              <li
+                key={`${s.type}-${s.label}`}
+                id={`suggestion-${i}`}
+                role="option"
+                aria-selected={i === suggestionActive}
+                // mousedown empêché : le champ garde le focus, la liste ne
+                // se ferme donc pas (blur) avant que le clic n'aboutisse.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => choisirSuggestion(s.label)}
+                className={`px-3 py-1.5 cursor-pointer text-gray-700 dark:text-gray-200 flex items-center gap-2 ${
+                  i === suggestionActive ? "bg-blue-50 dark:bg-blue-900/30" : "hover:bg-blue-50 dark:hover:bg-blue-900/30"
+                }`}
+              >
+                <svg className="w-3 h-3 shrink-0 text-gray-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                  <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                </svg>
+                <span className="flex-1 truncate">{s.label}</span>
+                <span className="text-[10px] text-gray-500 dark:text-gray-400">{s.count}</span>
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="flex gap-1 items-center">
           <button className={tabClass("all")} onClick={() => setTab("all")}>
@@ -812,6 +987,7 @@ export default function EventFeed({
             onSelect={onSelectEvent}
             activeTag={activeTag}
             onTagClick={(tag) => setActiveTag(activeTag === tag ? null : tag)}
+            compact={compactMode}
             duplicates={duplicates}
           />
         ))}

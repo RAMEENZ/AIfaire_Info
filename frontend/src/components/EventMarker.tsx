@@ -38,11 +38,20 @@ function createMarkerIcon(event: Event, isSelected?: boolean): DivIcon | null {
 
   return L.divIcon({
     className: "",
-    html: `<div class="faire-marker${extraClass}" title="${titre}" style="width:${size}px;height:${size}px;background:${color};font-size:${size <= 22 ? 11 : 14}px;--m:${color};">${icone}</div>`,
+    // Nom accessible porté par le contenu, pas par un second bouton : Leaflet
+    // rend DÉJÀ l'élément du marqueur focalisable (tabIndex 0, role="button",
+    // option `keyboard`). Un role/tabindex de plus ici imbriquait deux boutons
+    // et doublait chaque arrêt de tabulation. Le bouton de Leaflet tire son
+    // nom de ce contenu, donc de cet aria-label.
+    html: `<div class="faire-marker${extraClass}" title="${escapeAttr(titre)}" aria-label="${escapeAttr(event.titre)} — ${escapeAttr(titre)}" style="width:${size}px;height:${size}px;background:${color};font-size:${size <= 22 ? 11 : 14}px;--m:${color};">${icone}</div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     popupAnchor: [0, -(size / 2 + 4)],
   });
+}
+
+function escapeAttr(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 function formatDate(iso: string): string {
@@ -63,7 +72,7 @@ export default function EventMarker({ event, isSelected, onSelect }: EventMarker
   const icon = useMemo(
     () => createMarkerIcon(event, isSelected),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [event.gravite, event.categorie, isSelected]
+    [event.gravite, event.categorie, event.titre, isSelected]
   );
 
   // Les marqueurs viennent de /events/map, qui omet le résumé et les tags pour

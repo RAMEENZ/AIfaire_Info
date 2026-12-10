@@ -5,7 +5,7 @@ import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 
-import { CATEGORY_CONFIG, API_BASE_URL, varsCategorie } from "@/lib/constants";
+import { ALL_CATEGORIES, CATEGORY_CONFIG, API_BASE_URL, varsCategorie } from "@/lib/constants";
 import { DEPT_CODE_TO_NAME } from "@/lib/departments";
 import Wordmark from "@/components/Wordmark";
 
@@ -150,18 +150,20 @@ export default function TendancesPage() {
   const [days, setDays] = useState(90);
   const [rows, setRows] = useState<HistoryRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [catFilter, setCatFilter] = useState<string | null>(null);
 
   useEffect(() => {
     setRows(null);
     setError(null);
-    fetch(`${API_BASE_URL}/stats/history?days=${days}`)
+    const catParam = catFilter ? `&categorie=${encodeURIComponent(catFilter)}` : "";
+    fetch(`${API_BASE_URL}/stats/history?days=${days}${catParam}`)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json() as Promise<{ stats: HistoryRow[] }>;
       })
       .then((data) => setRows(data.stats))
       .catch((e: Error) => setError(e.message));
-  }, [days]);
+  }, [days, catFilter]);
 
   const totalByCat = useMemo(() => {
     const m = new Map<string, number>();
@@ -170,6 +172,7 @@ export default function TendancesPage() {
       .sort((a, b) => b[1] - a[1])
       .map(([key, count]) => ({ key, label: catLabel(key), count }));
   }, [rows]);
+
 
   const topDepts = useMemo(() => {
     const m = new Map<string, number>();
@@ -189,6 +192,31 @@ export default function TendancesPage() {
 
   const total = useMemo(() => (rows ?? []).reduce((a, r) => a + r.count, 0), [rows]);
   const dayCount = useMemo(() => new Set((rows ?? []).map((r) => r.jour)).size, [rows]);
+
+  // Comparaison : moitié récente vs moitié ancienne de la période affichée.
+  // Deux moitiés de MÊME longueur (jour médian écarté si leur nombre est
+  // impair : sinon 4 jours contre 3 affichaient +33 % à activité constante),
+  // et sans la journée en cours, incomplète, qui tirait la moitié récente
+  // vers le bas.
+  const comparison = useMemo(() => {
+    if (!rows || rows.length === 0) return null;
+    const aujourdhui = new Date().toISOString().slice(0, 10);
+    const jours = Array.from(new Set(rows.map((r) => r.jour)))
+      .filter((j) => j < aujourdhui)
+      .sort();
+    if (jours.length < 4) return null;
+    const n = Math.floor(jours.length / 2);
+    const anciens = new Set(jours.slice(0, n));
+    const recents = new Set(jours.slice(jours.length - n));
+    let old = 0;
+    let recent = 0;
+    for (const r of rows) {
+      if (anciens.has(r.jour)) old += r.count;
+      else if (recents.has(r.jour)) recent += r.count;
+    }
+    const pct = old > 0 ? Math.round(((recent - old) / old) * 100) : null;
+    return { recent, old, pct, nJours: n };
+  }, [rows]);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -211,7 +239,7 @@ export default function TendancesPage() {
 
       <main className="max-w-3xl mx-auto px-4 py-8 space-y-8">
         {/* Sélecteur de période */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs text-gray-500 dark:text-gray-400">Période :</span>
           {PERIODS.map((p) => (
             <button
@@ -226,6 +254,20 @@ export default function TendancesPage() {
               {p.label}
             </button>
           ))}
+          <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">Catégorie :</span>
+          <select
+            value={catFilter ?? ""}
+            onChange={(e) => setCatFilter(e.target.value || null)}
+            aria-label="Filtrer par catégorie"
+            className="text-xs px-2 py-1 rounded border bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 focus:outline-hidden focus:border-blue-400 cursor-pointer"
+          >
+            <option value="">Toutes</option>
+            {ALL_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {catLabel(c)}
+              </option>
+            ))}
+          </select>
         </div>
 
         {error && (
@@ -253,6 +295,21 @@ export default function TendancesPage() {
                 </div>
               ))}
             </div>
+
+            {comparison && comparison.pct !== null && (
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-xs flex items-center gap-3">
+                {/* Couleur neutre : plus d'événements n'est ni « bien » (vert) ni
+                    « mal » (rouge) — c'est un volume d'actualité. */}
+                <span className="text-2xl font-black text-gray-900 dark:text-gray-100 tabular-nums">
+                  {comparison.pct > 0 ? "▲" : comparison.pct < 0 ? "▼" : "="} {Math.abs(comparison.pct)} %
+                </span>
+                <p className="text-xs text-gray-600 dark:text-gray-300">
+                  {comparison.recent.toLocaleString("fr")} événements sur les {comparison.nJours} derniers jours
+                  complets, contre {comparison.old.toLocaleString("fr")} sur les {comparison.nJours} jours qui
+                  les précèdent
+                </p>
+              </div>
+            )}
 
             <section className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 shadow-xs">
               <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-4">

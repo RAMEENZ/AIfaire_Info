@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { API_BASE_URL } from "@/lib/constants";
+import WebVitals from "@/components/WebVitals";
 
 // Racine des URL absolues des métadonnées (og:image notamment). Sans elle,
 // Next retombe sur http://localhost:3000 : les robots d'aperçu de WhatsApp,
@@ -32,9 +33,20 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "(ai)Faire Info",
-    description: "Actualités et alertes géolocalisées en France en temps réel",
+    description: "Actualités et alertes géolocalisées en France en temps réel — météo, crues, séismes, transports, presse.",
     type: "website",
     locale: "fr_FR",
+    siteName: "(ai)Faire Info",
+    url: SITE_URL,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "(ai)Faire Info — Carte d'actualité géolocalisée",
+    description: "L'actualité publique française en temps réel sur une carte.",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
@@ -68,6 +80,7 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 antialiased">
+        <WebVitals />
         {children}
       </body>
     </html>

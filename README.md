@@ -125,6 +125,7 @@ privée ne doit jamais être commitée.
 - **Département épinglé** : un clic sur un département (carte) filtre le fil (événements du département + nationaux) ; l'épingle 📌 le mémorise entre les visites.
 - **Archive des briefs** : les briefs précédents (14 derniers) sont consultables depuis le panneau Brief (`GET /api/brief/history`).
 - **Bulles de la carte** : titre cliquable vers l'article d'origine, catégorie, gravité, lieu, résumé IA et tags. Le résumé est chargé à l'ouverture de la bulle ; en cas d'échec réseau, la bulle reste lisible et propose de réessayer plutôt que d'afficher un vide.
+- **Intégration embed** (`/embed`) : la carte en plein écran, intégrable dans n'importe quel site via une iframe — `https://<domaine>/embed?dept=75&categories=meteo,crue`. Le bouton « Embed » du header (ou le raccourci `e`) copie le lien directement.
 
 ### Données cartographiques et attributions
 

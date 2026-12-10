@@ -483,13 +483,20 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
       )
     : events;
 
+  // isolation: isolate — les calques Leaflet portent des z-index de 400 à
+  // 1000 qui, sans contexte d'empilement propre, rivalisaient avec le reste
+  // de la page : la carte recouvrait le panneau « Alertes » et le menu
+  // mobile, ouverts depuis l'en-tête (z-10), et en captait les clics.
   return (
-    <div style={{ width: "100%", height: "100%", position: "relative" }}>
+    <div style={{ width: "100%", height: "100%", position: "relative", isolation: "isolate" }}>
       <MapContainer
         center={FRANCE_CENTER}
         zoom={FRANCE_DEFAULT_ZOOM}
         minZoom={3}
         maxZoom={18}
+        zoomAnimation={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
+        fadeAnimation={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
+        markerZoomAnimation={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
         style={{ width: "100%", height: "100%", cursor: watchMode ? "crosshair" : undefined }}
         ref={(map) => { if (map) auChargementDeLaCarte(map); }}
       >

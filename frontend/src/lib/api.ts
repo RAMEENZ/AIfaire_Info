@@ -147,6 +147,21 @@ export async function fetchHealth(): Promise<HealthResponse> {
   return response.json() as Promise<HealthResponse>;
 }
 
+export interface VersionInfo {
+  service: string;
+  version: string;
+  commit: string | null;
+  env: string;
+  uptime_seconds: number;
+  started_at: string;
+}
+
+export async function fetchVersion(): Promise<VersionInfo> {
+  const response = await fetch(`${API_BASE_URL}/version`, { next: { revalidate: 0 } });
+  if (!response.ok) throw new Error(`Erreur API /version : ${response.status}`);
+  return response.json() as Promise<VersionInfo>;
+}
+
 export async function triggerIngest(): Promise<{ status: string; message: string }> {
   const response = await fetch(`${API_BASE_URL}/ingest/run`, { method: "POST" });
   if (!response.ok) {

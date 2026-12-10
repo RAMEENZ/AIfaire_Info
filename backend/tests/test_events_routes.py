@@ -22,6 +22,20 @@ def test_stream_route_declared_before_event_id():
     assert paths.index("/events/stream") < paths.index("/events/{event_id}")
 
 
+def test_toute_route_litterale_events_precede_event_id():
+    """Même piège pour toute route /events/<littéral> : /events/export.json,
+    déclarée après /events/{event_id}, répondait 422 à chaque appel."""
+    paths = _paths_in_order()
+    pivot = paths.index("/events/{event_id}")
+    litterales = [
+        p for p in paths
+        if p and p.startswith("/events/") and "{" not in p and p.count("/") == 2
+    ]
+    assert litterales, "aucune route /events/<littéral> trouvée"
+    for p in litterales:
+        assert paths.index(p) < pivot, f"{p} doit être déclarée avant /events/{{event_id}}"
+
+
 # ── Validation du code département ──────────────────────────────────────────
 
 def test_un_code_departement_a_un_chiffre_est_refuse():

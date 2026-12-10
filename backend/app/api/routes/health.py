@@ -346,3 +346,18 @@ async def metrics(db: AsyncSession = Depends(get_db)) -> dict:
         "next_ingest_at": next_ingest_at_iso(),
         "checked_at": now.isoformat(),
     }
+
+
+@router.get("/version")
+async def version() -> dict:
+    """Version du backend, commit déployé et uptime — pour le diagnostic rapide."""
+    import os
+    uptime_seconds = (datetime.now(timezone.utc) - STARTED_AT).total_seconds()
+    return {
+        "service": "(ai)Faire Info API",
+        "version": "1.0.0",
+        "commit": os.environ.get("GIT_SHA", "") or None,
+        "env": settings.APP_ENV,
+        "uptime_seconds": round(uptime_seconds),
+        "started_at": STARTED_AT.isoformat(),
+    }

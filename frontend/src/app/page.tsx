@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import TimelineBar from "@/components/TimelineBar";
 import DailyBrief from "@/components/DailyBrief";
@@ -28,7 +30,9 @@ import {
 import { fetchEvents, fetchHealth, fetchMapEvents, triggerIngest } from "@/lib/api";
 import { lireDept, lireFiltres, lireRecherche, serialiserEtat } from "@/lib/urlEtat";
 import { lireStockage, ecrireStockage, effacerStockage } from "@/lib/stockage";
+import { frappeDansUnChamp, raccourcisActifs } from "@/lib/raccourcis";
 import { toast } from "@/lib/toast";
+import { partager } from "@/lib/partage";
 import { API_BASE_URL, ALL_CATEGORIES, EVENTS_PAGE_SIZE, GRAVITE_CONFIG, REFRESH_INTERVAL, readableTextColor } from "@/lib/constants";
 import { exporterCSV } from "@/lib/exportCsv";
 import {
@@ -43,6 +47,7 @@ import {
 } from "@/lib/evenements";
 import { useEventStream } from "@/lib/useEventStream";
 import { useTheme } from "@/lib/useTheme";
+import { useContrasteEleve } from "@/lib/useContrasteEleve";
 import {
   AlertSettings as AlertSettingsType,
   loadAlertSettings,
@@ -237,6 +242,7 @@ export default function HomePage() {
   const ingestTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const { darkMode, toggleDark } = useTheme();
+  const { contrastHigh, toggleContrast } = useContrasteEleve();
 
   useEffect(() => {
     return () => { ingestTimersRef.current.forEach(clearTimeout); };
@@ -313,6 +319,41 @@ export default function HomePage() {
   useEffect(() => {
     setAlertSettings(loadAlertSettings());
   }, []);
+
+  // Raccourcis clavier globaux : t = tendances, s = stats, d = effacer le
+  // département sélectionné, e = lien d'intégration, f = favoris. Ignorés
+  // dans un champ de saisie, et désactivables (aide « ? », WCAG 2.1.4).
+  const router = useRouter();
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (frappeDansUnChamp() || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (!raccourcisActifs()) return;
+      if (e.key === "t") {
+        e.preventDefault();
+        router.push("/tendances");
+      } else if (e.key === "s") {
+        e.preventDefault();
+        router.push("/stats");
+      } else if (e.key === "d") {
+        e.preventDefault();
+        setSelectedDept(null);
+        setPinnedDept(null);
+        effacerStockage("pinnedDept");
+      } else if (e.key === "e") {
+        e.preventDefault();
+        const embedUrl = `${window.location.origin}/embed${selectedDept ? `?dept=${selectedDept}` : ""}`;
+        navigator.clipboard
+          .writeText(embedUrl)
+          .then(() => toast("Lien d'intégration (embed) copié ✓", "success"))
+          .catch(() => toast("Impossible de copier le lien", "error"));
+      } else if (e.key === "f") {
+        e.preventDefault();
+        router.push("/favoris");
+      }
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [router, selectedDept]);
 
   useEffect(() => {
     if (!alertSettings) return;
@@ -450,17 +491,57 @@ export default function HomePage() {
         <PushSettings pinnedDept={pinnedDept} />
         <button
           onClick={() => {
-            navigator.clipboard
-              .writeText(window.location.href)
-              .then(() => toast("Lien copié dans le presse-papiers ✓", "success"))
-              .catch(() => toast("Impossible de copier le lien", "error"));
+            partager({
+              title: "(ai)Faire Info — Carte d'actualité géolocalisée",
+              text: "L'actualité publique française en temps réel, géolocalisée.",
+              url: window.location.href,
+            }).then((result) => {
+              if (result === "copied") toast("Lien copié dans le presse-papiers ✓", "success");
+              else if (result === "failed") toast("Impossible de partager le lien", "error");
+            });
           }}
           aria-label="Partager : copier le lien avec les filtres actuels"
           className="hidden md:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-          title="Copier le lien avec les filtres actuels"
+          title="Partager le lien avec les filtres actuels"
         >
           <IconePartager />
           <span className="hidden lg:inline">Partager</span>
+        </button>
+        <Link
+          href="/favoris"
+          aria-label="Favoris — voir mes événements sauvegardés"
+          className="hidden md:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors relative"
+          title="Mes favoris (f)"
+        >
+          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+          </svg>
+          <span className="hidden lg:inline">Favoris</span>
+        </Link>
+        <Link
+          href="/a-propos"
+          aria-label="i — À propos du projet"
+          className="hidden md:flex items-center justify-center w-7 h-7 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors text-xs"
+          title="À propos"
+        >
+          i
+        </Link>
+        <button
+          onClick={() => {
+            const embedUrl = `${window.location.origin}/embed${selectedDept ? `?dept=${selectedDept}` : ""}`;
+            navigator.clipboard
+              .writeText(embedUrl)
+              .then(() => toast("Lien d'intégration (embed) copié ✓", "success"))
+              .catch(() => toast("Impossible de copier le lien", "error"));
+          }}
+          aria-label="Embed — copier le lien d'intégration iframe de la carte"
+          className="hidden lg:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          title="Copier le lien /embed pour intégrer la carte en iframe"
+        >
+          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          Embed
         </button>
         {allEvents.length > 0 && (
           <button
@@ -585,6 +666,21 @@ export default function HomePage() {
           )}
         </div>
         <ShortcutsHelp />
+        <button
+          onClick={toggleContrast}
+          aria-label={contrastHigh ? "Désactiver le contraste élevé" : "Activer le contraste élevé"}
+          aria-pressed={contrastHigh}
+          className={`flex items-center justify-center w-7 h-7 rounded-sm border transition-colors ${
+            contrastHigh
+              ? "border-black dark:border-white bg-black dark:bg-white text-white dark:text-black"
+              : "border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+          }`}
+          title={contrastHigh ? "Désactiver le contraste élevé" : "Activer le contraste élevé"}
+        >
+          <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M10 2a8 8 0 100 16 8 8 0 000-16zM10 14a4 4 0 110-8 4 4 0 010 8z" />
+          </svg>
+        </button>
         <button
           onClick={toggleDark}
           aria-label={darkMode ? "Passer en mode clair" : "Passer en mode sombre"}
