@@ -124,6 +124,8 @@ export default function AlertSettings({ onChange }: AlertSettingsProps) {
       {open && settings && (
         <div
           ref={panelRef}
+          role="dialog"
+          aria-label="Réglages des alertes"
           className="absolute right-0 top-9 z-2000 w-72 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl p-3 text-xs"
         >
           {!notificationsSupported() ? (

@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
+import { definirRaccourcisActifs, frappeDansUnChamp, raccourcisActifs } from "@/lib/raccourcis";
 
 const SHORTCUTS: { keys: string; action: string }[] = [
   { keys: "/", action: "Rechercher dans le fil" },
@@ -18,14 +21,26 @@ const SHORTCUTS: { keys: string; action: string }[] = [
  * bouton d'aide du header. Rendait les raccourcis existants découvrables. */
 export default function ShortcutsHelp() {
   const [open, setOpen] = useState(false);
+  const [actifs, setActifs] = useState(true);
+  const fermerRef = useRef<HTMLButtonElement>(null);
+  const retourFocusRef = useRef<Element | null>(null);
+
+  // À l'ouverture : relit la préférence et place le focus dans le dialogue ;
+  // à la fermeture : rend le focus à l'élément d'origine (bouton « ? »).
+  useEffect(() => {
+    if (open) {
+      setActifs(raccourcisActifs());
+      retourFocusRef.current = document.activeElement;
+      fermerRef.current?.focus();
+    } else if (retourFocusRef.current instanceof HTMLElement) {
+      retourFocusRef.current.focus();
+      retourFocusRef.current = null;
+    }
+  }, [open]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      const inInput =
-        document.activeElement?.tagName === "INPUT" ||
-        document.activeElement?.tagName === "TEXTAREA" ||
-        document.activeElement?.tagName === "SELECT";
-      if (e.key === "?" && !inInput) {
+      if (e.key === "?" && !frappeDansUnChamp() && raccourcisActifs()) {
         e.preventDefault();
         setOpen((v) => !v);
       } else if (e.key === "Escape") {
@@ -47,7 +62,10 @@ export default function ShortcutsHelp() {
         ?
       </button>
 
-      {open && (
+      {/* Portail vers <body> : un dialogue modal ne doit pas dépendre du
+          contexte d'empilement de l'en-tête (z-10) où se trouve le bouton.
+          Rendu dedans, il passait sous la carte, qui en captait les clics. */}
+      {open && createPortal(
         <div
           className="fixed inset-0 z-1500 flex items-center justify-center bg-black/40 p-4"
           onClick={() => setOpen(false)}
@@ -64,6 +82,7 @@ export default function ShortcutsHelp() {
                 Raccourcis clavier
               </h2>
               <button
+                ref={fermerRef}
                 onClick={() => setOpen(false)}
                 aria-label="Fermer"
                 className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
@@ -83,8 +102,26 @@ export default function ShortcutsHelp() {
                 </li>
               ))}
             </ul>
+            <label className="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700 flex items-start gap-2 text-xs text-gray-600 dark:text-gray-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={actifs}
+                onChange={(e) => {
+                  setActifs(e.target.checked);
+                  definirRaccourcisActifs(e.target.checked);
+                }}
+                className="mt-0.5"
+              />
+              <span>
+                Raccourcis à une touche (/, ?, t, s, d, e, f)
+                <span className="block text-[10px] text-gray-500 dark:text-gray-400">
+                  À couper si vous utilisez la commande vocale ou un lecteur d&apos;écran.
+                </span>
+              </span>
+            </label>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

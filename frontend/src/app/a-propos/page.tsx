@@ -40,7 +40,7 @@ export default function AProposPage() {
         <section>
           <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-2">Sources</h2>
           <p>
-            14 connecteurs alimentent la carte : météo, crues, séismes, 848 flux RSS de presse,
+            14 connecteurs alimentent la carte : météo, crues, séismes, plus de 800 flux RSS de presse,
             transports, alertes cyber et sanitaires, qualité de l'air, urgences aériennes, réseaux sociaux.
           </p>
         </section>

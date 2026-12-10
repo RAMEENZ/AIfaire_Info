@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * Ouvre la boîte de dialogue d'impression du navigateur, qui permet de
- * sauvegarder en PDF. Aucun contenu n'est modifié : on ajoute une classe
- * temporaire sur <body> pour que seules les zones `print:` soient visibles.
+ * Ouvre le brief dans une fenêtre dédiée, mise en page pour l'impression,
+ * puis la boîte de dialogue d'impression du navigateur (qui permet aussi
+ * d'enregistrer en PDF). La page principale n'est pas modifiée. Si le
+ * navigateur bloque la fenêtre, rien ne se passe.
  */
 export function imprimerBrief(titre: string, contenu: string): void {
   const printWindow = window.open("", "_blank", "width=800,height=600");

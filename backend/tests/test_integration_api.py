@@ -68,7 +68,7 @@ async def _insert_events(session_factory, count: int, **overrides):
                     date_publication=now - timedelta(minutes=i),
                     categorie=overrides.get("categorie", "actualite"),
                     gravite=overrides.get("gravite", 0),
-                    lieu_nom="Lyon",
+                    lieu_nom=overrides.get("lieu_nom", "Lyon"),
                     lieu_code_insee=overrides.get("insee", "69123"),
                     lieu_lat=45.75,
                     lieu_lon=4.85,
@@ -721,3 +721,33 @@ async def test_un_evenement_regional_suit_sa_region(client):
     geo = {d["code"]: d["event_count"]
            for d in (await client.get("/api/stats/geo")).json()["departments"]}
     assert geo == {"76": 1, "31": 1}
+
+
+async def test_export_json_repond_et_filtre(client):
+    """Déclarée après /events/{event_id}, la route lisait « export.json »
+    comme un UUID et répondait 422 à chaque appel."""
+    await _insert_events(client.session_factory, 3, categorie="meteo", gravite=2)
+    await _insert_events(client.session_factory, 2, categorie="sport")
+
+    r = await client.get("/api/events/export.json?categories=meteo")
+    assert r.status_code == 200
+    data = r.json()
+    assert data["count"] == 3
+    assert {e["categorie"] for e in data["events"]} == {"meteo"}
+
+
+async def test_suggestions_de_lieux_et_jokers_like(client):
+    await _insert_events(client.session_factory, 3, lieu_nom="Lyon")
+    await _insert_events(client.session_factory, 1, lieu_nom="Lys-lez-Lannoy")
+    await _insert_events(client.session_factory, 2, lieu_nom="Lambersart")
+
+    r = await client.get("/api/search/suggestions?q=ly")
+    assert r.status_code == 200
+    # Préfixe insensible à la casse, les lieux les plus fréquents d'abord.
+    assert [s["label"] for s in r.json()["suggestions"]] == ["Lyon", "Lys-lez-Lannoy"]
+
+    # « _ » et « % » sont cherchés tels quels : non échappés, « l_ » et « l% »
+    # remontaient Lyon, Lys-lez-Lannoy et Lambersart.
+    for q in ("l_", "l%25"):
+        r = await client.get(f"/api/search/suggestions?q={q}")
+        assert r.json()["suggestions"] == [], q

@@ -56,7 +56,7 @@ function EmbedContent() {
         </div>
       )}
       <a
-        href={typeof window !== "undefined" ? window.location.origin : "/"}
+        href="/"
         target="_blank"
         rel="noopener noreferrer"
         className="absolute bottom-1 right-1 text-[9px] text-gray-400 hover:text-blue-500 bg-white/80 dark:bg-gray-800/80 px-1 rounded"

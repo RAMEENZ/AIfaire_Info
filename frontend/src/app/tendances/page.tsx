@@ -5,7 +5,7 @@ import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 
-import { CATEGORY_CONFIG, API_BASE_URL, varsCategorie } from "@/lib/constants";
+import { ALL_CATEGORIES, CATEGORY_CONFIG, API_BASE_URL, varsCategorie } from "@/lib/constants";
 import { DEPT_CODE_TO_NAME } from "@/lib/departments";
 import Wordmark from "@/components/Wordmark";
 
@@ -155,7 +155,7 @@ export default function TendancesPage() {
   useEffect(() => {
     setRows(null);
     setError(null);
-    const catParam = catFilter ? `&categorie=${catFilter}` : "";
+    const catParam = catFilter ? `&categorie=${encodeURIComponent(catFilter)}` : "";
     fetch(`${API_BASE_URL}/stats/history?days=${days}${catParam}`)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -173,10 +173,6 @@ export default function TendancesPage() {
       .map(([key, count]) => ({ key, label: catLabel(key), count }));
   }, [rows]);
 
-  const allCats = useMemo(() => {
-    if (!rows) return [];
-    return Array.from(new Set(rows.map((r) => r.categorie))).sort();
-  }, [rows]);
 
   const topDepts = useMemo(() => {
     const m = new Map<string, number>();
@@ -198,17 +194,28 @@ export default function TendancesPage() {
   const dayCount = useMemo(() => new Set((rows ?? []).map((r) => r.jour)).size, [rows]);
 
   // Comparaison : moitié récente vs moitié ancienne de la période affichée.
+  // Deux moitiés de MÊME longueur (jour médian écarté si leur nombre est
+  // impair : sinon 4 jours contre 3 affichaient +33 % à activité constante),
+  // et sans la journée en cours, incomplète, qui tirait la moitié récente
+  // vers le bas.
   const comparison = useMemo(() => {
     if (!rows || rows.length === 0) return null;
-    const days = Array.from(new Set(rows.map((r) => r.jour))).sort();
-    if (days.length < 4) return null;
-    const mid = Math.floor(days.length / 2);
-    const recentDays = new Set(days.slice(mid));
-    const oldDays = new Set(days.slice(0, mid));
-    const recent = rows.filter((r) => recentDays.has(r.jour)).reduce((a, r) => a + r.count, 0);
-    const old = rows.filter((r) => oldDays.has(r.jour)).reduce((a, r) => a + r.count, 0);
+    const aujourdhui = new Date().toISOString().slice(0, 10);
+    const jours = Array.from(new Set(rows.map((r) => r.jour)))
+      .filter((j) => j < aujourdhui)
+      .sort();
+    if (jours.length < 4) return null;
+    const n = Math.floor(jours.length / 2);
+    const anciens = new Set(jours.slice(0, n));
+    const recents = new Set(jours.slice(jours.length - n));
+    let old = 0;
+    let recent = 0;
+    for (const r of rows) {
+      if (anciens.has(r.jour)) old += r.count;
+      else if (recents.has(r.jour)) recent += r.count;
+    }
     const pct = old > 0 ? Math.round(((recent - old) / old) * 100) : null;
-    return { recent, old, pct, recentDays: recentDays.size, oldDays: oldDays.size };
+    return { recent, old, pct, nJours: n };
   }, [rows]);
 
   return (
@@ -255,7 +262,7 @@ export default function TendancesPage() {
             className="text-xs px-2 py-1 rounded border bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 focus:outline-hidden focus:border-blue-400 cursor-pointer"
           >
             <option value="">Toutes</option>
-            {allCats.map((c) => (
+            {ALL_CATEGORIES.map((c) => (
               <option key={c} value={c}>
                 {catLabel(c)}
               </option>
@@ -291,12 +298,15 @@ export default function TendancesPage() {
 
             {comparison && comparison.pct !== null && (
               <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-xs flex items-center gap-3">
-                <span className={`text-2xl font-black ${comparison.pct >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
-                  {comparison.pct >= 0 ? "▲" : "▼"} {Math.abs(comparison.pct)} %
+                {/* Couleur neutre : plus d'événements n'est ni « bien » (vert) ni
+                    « mal » (rouge) — c'est un volume d'actualité. */}
+                <span className="text-2xl font-black text-gray-900 dark:text-gray-100 tabular-nums">
+                  {comparison.pct > 0 ? "▲" : comparison.pct < 0 ? "▼" : "="} {Math.abs(comparison.pct)} %
                 </span>
                 <p className="text-xs text-gray-600 dark:text-gray-300">
-                  entre la seconde moitié ({comparison.recent.toLocaleString("fr")} év. sur {comparison.recentDays} j)
-                  et la première moitié ({comparison.old.toLocaleString("fr")} év. sur {comparison.oldDays} j) de la période
+                  {comparison.recent.toLocaleString("fr")} événements sur les {comparison.nJours} derniers jours
+                  complets, contre {comparison.old.toLocaleString("fr")} sur les {comparison.nJours} jours qui
+                  les précèdent
                 </p>
               </div>
             )}

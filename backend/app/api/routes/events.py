@@ -647,6 +647,37 @@ async def stream_events(
     )
 
 
+# NB : déclarée AVANT /events/{event_id}. Starlette essaie les routes dans
+# l'ordre : placée après, « export.json » serait lu comme un UUID -> 422.
+@router.get("/events/export.json")
+async def export_events_json(
+    categories: Optional[list[str]] = Query(None),
+    gravite_min: Optional[int] = Query(None, ge=0, le=3),
+    dept: Optional[str] = Query(None, max_length=3),
+    depuis_heures: int = Query(default=48, ge=1, le=720),
+    limit: int = Query(default=500, ge=1, le=5000),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Export JSON des événements filtrés — alternative machine au CSV côté client."""
+    since_dt = datetime.now(timezone.utc) - timedelta(hours=depuis_heures)
+    stmt = select(Event).where(Event.date_publication >= since_dt)
+    if categories:
+        stmt = stmt.where(Event.categorie.in_(categories))
+    if gravite_min is not None:
+        stmt = stmt.where(Event.gravite >= gravite_min)
+    dept = _validate_dept(dept)
+    if dept:
+        stmt = stmt.where(filtre_departement(dept))
+    stmt = stmt.order_by(Event.date_publication.desc()).limit(limit)
+    rows = await db.execute(stmt)
+    events = rows.scalars().all()
+    return {
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "count": len(events),
+        "events": [_event_to_dict(e) for e in events],
+    }
+
+
 @router.get("/events/{event_id}", response_model=EventDetail)
 async def get_event(
     event_id: uuid.UUID,
@@ -1000,10 +1031,10 @@ async def search_suggestions(
     limit: int = Query(default=8, ge=1, le=20),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    """Suggestions d'autocomplétion pour la recherche : lieux et tags fréquents.
+    """Suggestions d'autocomplétion pour la recherche : lieux fréquents.
 
-    Cherche dans les 7 derniers jours : lieux (lieu_nom) et tags les plus
-    fréquents correspondant au préfixe `q`. Utilisé par le champ de recherche
+    Cherche dans les 7 derniers jours les lieux (lieu_nom) les plus fréquents
+    commençant par `q`. Utilisé par le champ de recherche
     du frontend pour proposer des termes cliquables.
     """
     from sqlalchemy import func as sa_func
@@ -1012,7 +1043,10 @@ async def search_suggestions(
     if len(q_clean) < 2:
         return {"suggestions": []}
     since = datetime.now(timezone.utc) - timedelta(days=7)
-    pattern = f"{q_clean}%"
+    # « % » et « _ » sont des jokers LIKE : échappés, sinon « a_ » ou « %% »
+    # élargiraient la recherche au lieu de chercher ces caractères.
+    echappe = q_clean.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    pattern = f"{echappe}%"
 
     lieux_stmt = (
         select(Event.lieu_nom, sa_func.count().label("n"))
@@ -1020,7 +1054,7 @@ async def search_suggestions(
             Event.date_publication >= since,
             Event.lieu_nom.isnot(None),
             Event.lieu_nom != "national",
-            sa_func.lower(Event.lieu_nom).like(pattern),
+            sa_func.lower(Event.lieu_nom).like(pattern, escape="\\"),
         )
         .group_by(Event.lieu_nom)
         .order_by(sa_func.count().desc())
@@ -1032,32 +1066,3 @@ async def search_suggestions(
         for r in rows
     ]
     return {"suggestions": suggestions}
-
-
-@router.get("/events/export.json")
-async def export_events_json(
-    categories: Optional[list[str]] = Query(None),
-    gravite_min: Optional[int] = Query(None, ge=0, le=3),
-    dept: Optional[str] = Query(None, max_length=3),
-    depuis_heures: int = Query(default=48, ge=1, le=720),
-    limit: int = Query(default=500, ge=1, le=5000),
-    db: AsyncSession = Depends(get_db),
-) -> dict:
-    """Export JSON des événements filtrés — alternative machine au CSV côté client."""
-    since_dt = datetime.now(timezone.utc) - timedelta(hours=depuis_heures)
-    stmt = select(Event).where(Event.date_publication >= since_dt)
-    if categories:
-        stmt = stmt.where(Event.categorie.in_(categories))
-    if gravite_min is not None:
-        stmt = stmt.where(Event.gravite >= gravite_min)
-    dept = _validate_dept(dept)
-    if dept:
-        stmt = stmt.where(filtre_departement(dept))
-    stmt = stmt.order_by(Event.date_publication.desc()).limit(limit)
-    rows = await db.execute(stmt)
-    events = rows.scalars().all()
-    return {
-        "exported_at": datetime.now(timezone.utc).isoformat(),
-        "count": len(events),
-        "events": [_event_to_dict(e) for e in events],
-    }

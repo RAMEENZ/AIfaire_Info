@@ -30,6 +30,7 @@ import {
 import { fetchEvents, fetchHealth, fetchMapEvents, triggerIngest } from "@/lib/api";
 import { lireDept, lireFiltres, lireRecherche, serialiserEtat } from "@/lib/urlEtat";
 import { lireStockage, ecrireStockage, effacerStockage } from "@/lib/stockage";
+import { frappeDansUnChamp, raccourcisActifs } from "@/lib/raccourcis";
 import { toast } from "@/lib/toast";
 import { partager } from "@/lib/partage";
 import { API_BASE_URL, ALL_CATEGORIES, EVENTS_PAGE_SIZE, GRAVITE_CONFIG, REFRESH_INTERVAL, readableTextColor } from "@/lib/constants";
@@ -320,14 +321,13 @@ export default function HomePage() {
   }, []);
 
   // Raccourcis clavier globaux : t = tendances, s = stats, d = effacer le
-  // département sélectionné. Ignorés quand on est dans un champ de saisie.
+  // département sélectionné, e = lien d'intégration, f = favoris. Ignorés
+  // dans un champ de saisie, et désactivables (aide « ? », WCAG 2.1.4).
   const router = useRouter();
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      const el = document.activeElement;
-      const inInput =
-        el?.tagName === "INPUT" || el?.tagName === "TEXTAREA" || el?.tagName === "SELECT";
-      if (inInput || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (frappeDansUnChamp() || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (!raccourcisActifs()) return;
       if (e.key === "t") {
         e.preventDefault();
         router.push("/tendances");

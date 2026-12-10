@@ -7,6 +7,7 @@ import { fr } from "date-fns/locale";
 import { ALL_CATEGORIES, API_BASE_URL, CATEGORY_CONFIG, GRAVITE_CONFIG, SOURCE_LABELS, permalienEvenement, readableTextColor, varsCategorie } from "@/lib/constants";
 import { SORT_OPTIONS, SortMode, sortComparator } from "@/lib/sortEvents";
 import { ecrireStockage, lireStockage } from "@/lib/stockage";
+import { frappeDansUnChamp, raccourcisActifs } from "@/lib/raccourcis";
 import { partager } from "@/lib/partage";
 import { toast } from "@/lib/toast";
 import { basculerFavori, estFavori } from "@/lib/favoris";
@@ -505,6 +506,10 @@ export default function EventFeed({
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [suggestions, setSuggestions] = useState<{ type: string; label: string; count: number }[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [suggestionActive, setSuggestionActive] = useState(-1);
+  // Libellé que l'on vient de choisir : la recherche change, mais il ne faut
+  // pas relancer une suggestion qui proposerait… ce même libellé.
+  const suggestionChoisieRef = useRef<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -544,24 +549,46 @@ export default function EventFeed({
   }, [search, onSearchChange]);
 
   // Autocomplétion : suggère les lieux fréquents correspondant au préfixe tapé.
+  // La liste ne s'ouvre que si le champ a le focus (une recherche venue de
+  // l'URL ne doit pas déplier une liste sous un champ inactif), et une réponse
+  // arrivée après une frappe plus récente est ignorée (requête annulée).
   useEffect(() => {
     const q = search.trim();
-    if (q.length < 2) {
+    setSuggestionActive(-1);
+    if (q.length < 2 || q === suggestionChoisieRef.current) {
       setSuggestions([]);
       setShowSuggestions(false);
       return;
     }
+    suggestionChoisieRef.current = null;
+    const ctrl = new AbortController();
     const t = setTimeout(() => {
-      fetch(`${API_BASE_URL}/search/suggestions?q=${encodeURIComponent(q)}&limit=6`)
+      fetch(`${API_BASE_URL}/search/suggestions?q=${encodeURIComponent(q)}&limit=6`, { signal: ctrl.signal })
         .then((r) => (r.ok ? r.json() : { suggestions: [] }))
-        .then((data) => {
-          setSuggestions(data.suggestions ?? []);
-          setShowSuggestions(true);
+        .then((data: { suggestions?: { type: string; label: string; count: number }[] }) => {
+          // Proposer exactement ce qui est déjà tapé n'apporte rien.
+          const utiles = (data.suggestions ?? []).filter(
+            (x) => x.label.toLowerCase() !== q.toLowerCase(),
+          );
+          setSuggestions(utiles);
+          setShowSuggestions(document.activeElement === searchInputRef.current);
         })
         .catch(() => {});
     }, 250);
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
   }, [search]);
+
+  const choisirSuggestion = (label: string) => {
+    suggestionChoisieRef.current = label;
+    setSearch(label);
+    setShowSuggestions(false);
+    setSuggestionActive(-1);
+  };
+
+  const listeOuverte = showSuggestions && suggestions.length > 0;
 
   // ── Tirer pour rafraîchir (mobile) ──────────────────────────────────────
   // Ne s'arme qu'en haut de liste et sur un geste tactile franchement
@@ -602,11 +629,18 @@ export default function EventFeed({
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      const inInput = document.activeElement?.tagName === "INPUT";
-      if (e.key === "/" && !inInput) {
+      const inInput = frappeDansUnChamp();
+      if (e.key === "/" && !inInput && raccourcisActifs()) {
         e.preventDefault();
         searchInputRef.current?.focus();
-      } else if (e.key === "Escape" && document.activeElement === searchInputRef.current) {
+      } else if (
+        e.key === "Escape" &&
+        document.activeElement === searchInputRef.current &&
+        // Déjà traitée par le champ (fermeture de la liste de suggestions).
+        // stopPropagation n'y suffit pas : Next monte React sur `document`,
+        // le même nœud que cet écouteur.
+        !e.defaultPrevented
+      ) {
         setSearch("");
         searchInputRef.current?.blur();
       } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !inInput && onSelectEvent) {
@@ -770,36 +804,66 @@ export default function EventFeed({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            onFocus={() => { if (search.trim().length >= 2) setShowSuggestions(true); }}
-            onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+            onFocus={() => { if (suggestions.length > 0) setShowSuggestions(true); }}
+            onBlur={() => setShowSuggestions(false)}
+            onKeyDown={(e) => {
+              // Combobox ARIA : le focus reste dans le champ, les flèches
+              // parcourent la liste, Entrée choisit, Échap ferme la liste
+              // (sans effacer la recherche, ce que fait Échap liste fermée).
+              if (e.key === "ArrowDown" && suggestions.length > 0) {
+                e.preventDefault();
+                setShowSuggestions(true);
+                setSuggestionActive((i) => (i + 1) % suggestions.length);
+              } else if (e.key === "ArrowUp" && listeOuverte) {
+                e.preventDefault();
+                setSuggestionActive((i) => (i <= 0 ? suggestions.length - 1 : i - 1));
+              } else if (e.key === "Enter" && listeOuverte && suggestionActive >= 0) {
+                e.preventDefault();
+                choisirSuggestion(suggestions[suggestionActive].label);
+              } else if (e.key === "Escape" && listeOuverte) {
+                e.preventDefault();
+                setShowSuggestions(false);
+                setSuggestionActive(-1);
+              }
+            }}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={listeOuverte}
+            aria-controls="suggestions-recherche"
+            aria-activedescendant={listeOuverte && suggestionActive >= 0 ? `suggestion-${suggestionActive}` : undefined}
             placeholder="Rechercher… (/)"
             className="w-full pl-6 pr-3 py-1 text-xs rounded-sm border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 focus:outline-hidden focus:border-blue-400 focus:bg-white dark:focus:bg-gray-800 transition-colors"
             aria-label="Rechercher dans les événements"
           />
-          {showSuggestions && suggestions.length > 0 && (
-            <ul
-              role="listbox"
-              className="absolute z-20 left-0 right-0 mt-0.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-sm shadow-lg text-xs max-h-48 overflow-y-auto"
-            >
-              {suggestions.map((s) => (
-                <li key={`${s.type}-${s.label}`}>
-                  <button
-                    type="button"
-                    className="w-full text-left px-3 py-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 text-gray-700 dark:text-gray-200 flex items-center gap-2"
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      setSearch(s.label);
-                      setShowSuggestions(false);
-                    }}
-                  >
-                    <span className="text-gray-400">📍</span>
-                    <span className="flex-1 truncate">{s.label}</span>
-                    <span className="text-[10px] text-gray-400">{s.count}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          <ul
+            id="suggestions-recherche"
+            role="listbox"
+            aria-label="Lieux suggérés"
+            hidden={!listeOuverte}
+            className="absolute z-20 left-0 right-0 mt-0.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-sm shadow-lg text-xs max-h-48 overflow-y-auto"
+          >
+            {suggestions.map((s, i) => (
+              <li
+                key={`${s.type}-${s.label}`}
+                id={`suggestion-${i}`}
+                role="option"
+                aria-selected={i === suggestionActive}
+                // mousedown empêché : le champ garde le focus, la liste ne
+                // se ferme donc pas (blur) avant que le clic n'aboutisse.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => choisirSuggestion(s.label)}
+                className={`px-3 py-1.5 cursor-pointer text-gray-700 dark:text-gray-200 flex items-center gap-2 ${
+                  i === suggestionActive ? "bg-blue-50 dark:bg-blue-900/30" : "hover:bg-blue-50 dark:hover:bg-blue-900/30"
+                }`}
+              >
+                <svg className="w-3 h-3 shrink-0 text-gray-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                  <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                </svg>
+                <span className="flex-1 truncate">{s.label}</span>
+                <span className="text-[10px] text-gray-500 dark:text-gray-400">{s.count}</span>
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="flex gap-1 items-center">
           <button className={tabClass("all")} onClick={() => setTab("all")}>
