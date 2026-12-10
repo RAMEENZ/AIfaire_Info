@@ -1,6 +1,6 @@
-fastapi==0.165.1
+fastapi==0.165.2
 uvicorn[standard]==0.55.0
-sqlalchemy==2.1.9
+sqlalchemy==2.1.10
 geoalchemy2==0.21.0
 asyncpg==0.32.0
 apscheduler==3.11.3
