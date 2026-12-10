@@ -61,12 +61,15 @@ test("le bandeau de statistiques accorde « national » correctement", async ({ 
   // affichait « 0 nationalaux » (relevé sur capture le 12/08/2026). Assertion
   // sur le RENDU, et non sur une copie de la logique : c'est le texte que le
   // lecteur voit qui doit être juste.
-  await mockApi(page, { total: 60 });
+  // Trois événements nationaux : le PLURIEL doit vraiment s'afficher. Avec
+  // des données toutes localisées, seul « 0 nationaux » était vérifié, et la
+  // copie fautive du compteur d'en-tête n'apparaissait jamais.
+  await mockApi(page, { total: 60, nationaux: 3 });
   await page.goto("/");
   await page.waitForSelector(".leaflet-container");
   await page.waitForTimeout(800);
 
   const texte = await page.locator("body").innerText();
   expect(texte, "faute d'accord visible à l'écran").not.toContain("nationalaux");
-  expect(texte).toMatch(/\d+\s+(nationaux|national)\b/);
+  expect(texte).toMatch(/\b3\s+nationaux\b/);
 });

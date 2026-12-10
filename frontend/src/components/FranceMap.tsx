@@ -7,7 +7,8 @@ import type { Map as LeafletMap, Layer } from "leaflet";
 import type { GeoJsonObject, Feature, Geometry } from "geojson";
 
 import EventMarker from "./EventMarker";
-import { CATEGORY_CONFIG, GRAVITE_CONFIG, FRANCE_CENTER, FRANCE_DEFAULT_ZOOM } from "@/lib/constants";
+import { IconeDensite, IconeLoupe, IconeRepere } from "./Icones";
+import { CATEGORY_CONFIG, GRAVITE_CONFIG, FRANCE_BOUNDS, FRANCE_CENTER, FRANCE_DEFAULT_ZOOM } from "@/lib/constants";
 import { deptDeLEvenement } from "@/lib/departments";
 import { Event } from "@/lib/types";
 
@@ -96,6 +97,17 @@ function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): num
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+/**
+ * Carte trop étroite pour la vue nationale par défaut (mobile, fenêtre
+ * réduite). Une carte masquée (largeur nulle : onglet « Actualités » sur
+ * mobile) n'est pas étroite — l'ajuster aux limites dans un cadre de 0 px la
+ * ramènerait au zoom minimal, le monde entier.
+ */
+function carteEtroite(map: LeafletMap | null): boolean {
+  const largeur = map?.getContainer().offsetWidth ?? 0;
+  return largeur > 0 && largeur < 640;
+}
+
 function MapLegend() {
   const [open, setOpen] = useState(false);
   return (
@@ -114,17 +126,14 @@ function MapLegend() {
           <div className="grid grid-cols-2 gap-x-2 gap-y-1 mb-3">
             {(Object.entries(CATEGORY_CONFIG) as [string, typeof CATEGORY_CONFIG[keyof typeof CATEGORY_CONFIG]][]).map(([key, cfg]) => (
               <div key={key} className="flex items-center gap-1.5">
-                <span
-                  className="w-5 h-5 rounded-full flex items-center justify-center text-white font-bold shrink-0"
-                  style={{ backgroundColor: cfg.color, fontSize: 8 }}
-                >
-                  {cfg.letter}
+                <span className="w-5 h-5 flex items-center justify-center shrink-0 text-sm leading-none" aria-hidden="true">
+                  {cfg.icon}
                 </span>
                 <span className="text-gray-600 dark:text-gray-300 truncate">{cfg.label}</span>
               </div>
             ))}
           </div>
-          <p className="font-semibold text-gray-600 dark:text-gray-300 mb-2 uppercase tracking-wide text-[10px]">Gravité</p>
+          <p className="font-semibold text-gray-600 dark:text-gray-300 mb-2 uppercase tracking-wide text-[10px]">Gravité (fond du marqueur)</p>
           <div className="space-y-1">
             {([0, 1, 2, 3] as const).map((g) => (
               <div key={g} className="flex items-center gap-1.5">
@@ -137,7 +146,7 @@ function MapLegend() {
             ))}
           </div>
           <p className="mt-2 text-gray-500 dark:text-gray-400 text-[10px]">
-            Cercle bleu = cluster (cliquez pour dézoomer)
+            Disque bleu numéroté : plusieurs événements proches (cliquez pour zoomer)
           </p>
         </div>
       )}
@@ -315,7 +324,7 @@ function GeoSearch() {
         title="Rechercher"
         aria-label="Rechercher une ville sur la carte"
       >
-        {loading ? "…" : "🔍"}
+        {loading ? "…" : <IconeLoupe className="w-3.5 h-3.5" />}
       </button>
     </form>
   );
@@ -328,6 +337,11 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
 
   // Feature 2: heatmap toggle
   const [showHeatmap, setShowHeatmap] = useState(false);
+
+  // Panneau Outre-mer : replié par défaut. Ouvert en permanence, il couvrait
+  // le tiers de la carte sur mobile, et les mentions de licence avec.
+  const [outreMerOuvert, setOutreMerOuvert] = useState(false);
+  const [horsMetropole, setHorsMetropole] = useState(false);
 
   // Feature 4: watch zone
   const [watchMode, setWatchMode] = useState(false);
@@ -387,6 +401,24 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
     mapRef.current?.flyTo(center, zoom, { duration: 1.2 });
   };
 
+  // Vue nationale. Le zoom 6 par défaut coupe l'Hexagone sur un écran étroit :
+  // sur téléphone, la Bretagne et l'Alsace sortaient du cadre, marqueurs
+  // compris. On y cadre alors sur les limites du territoire. Le bureau garde
+  // son zoom 6, que l'ajustement aux limites ramènerait à 5 sur un portable.
+  const vueMetropole = () => {
+    const map = mapRef.current;
+    if (carteEtroite(map)) map?.flyToBounds(FRANCE_BOUNDS, { duration: 1.2 });
+    else flyTo(FRANCE_CENTER, FRANCE_DEFAULT_ZOOM);
+    setHorsMetropole(false);
+  };
+
+  const cadrageInitialFait = useRef(false);
+  const auChargementDeLaCarte = (map: LeafletMap) => {
+    mapRef.current = map;
+    if (!cadrageInitialFait.current && carteEtroite(map)) map.fitBounds(FRANCE_BOUNDS);
+    cadrageInitialFait.current = true;
+  };
+
   const styleFeature = (feature?: Feature<Geometry, { code: string }>) => {
     if (!feature) return {};
     const code = feature.properties?.code ?? "";
@@ -426,6 +458,16 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onSelectDept, deptMaxGravite, showRiskLayer]);
 
+  const territoires = DOM_TOM.map((t) => {
+    const evts = events.filter((e) => e.lieu_code_insee?.startsWith(t.code) ?? false);
+    const maxG = evts.reduce((m, e) => Math.max(m, e.gravite), 0);
+    const alertColor = maxG >= 3 ? "#EF4444" : maxG >= 2 ? "#F97316" : maxG >= 1 ? "#F59E0B" : null;
+    return { t, nb: evts.length, maxG, alertColor };
+  });
+  const maxOutreMer = territoires.reduce((m, x) => Math.max(m, x.maxG), 0);
+  // Le panneau replié ne doit pas cacher une alerte : sa pastille la reprend.
+  const alerteOutreMer = territoires.find((x) => x.maxG === maxOutreMer && x.alertColor)?.alertColor ?? null;
+
   const handleMapClick = (lat: number, lon: number) => {
     if (!watchMode) return;
     setWatchZone((prev) => ({ lat, lon, radius: prev?.radius ?? 50 }));
@@ -449,7 +491,7 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
         minZoom={3}
         maxZoom={18}
         style={{ width: "100%", height: "100%", cursor: watchMode ? "crosshair" : undefined }}
-        ref={mapRef}
+        ref={(map) => { if (map) auChargementDeLaCarte(map); }}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &middot; contours <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">IGN Admin Express (Licence Ouverte)</a>'
@@ -505,8 +547,10 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
               : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 hover:text-blue-700"
           }`}
           title="Afficher/masquer la couche de risque par département"
+          aria-pressed={showRiskLayer}
         >
-          Risque depts
+          <span className="hidden sm:inline">Risque par département</span>
+          <span className="sm:hidden">Risque</span>
         </button>
       </div>
 
@@ -514,14 +558,16 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
       <div className="absolute bottom-16 right-2 z-1000">
         <button
           onClick={() => setShowHeatmap((v) => !v)}
-          className={`px-2 py-1 rounded text-xs font-medium border shadow-md transition-colors ${
+          className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border shadow-md transition-colors ${
             showHeatmap
               ? "bg-orange-500 text-white border-orange-600"
               : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:text-orange-500"
           }`}
-          title="Basculer la heatmap"
+          title="Carte de densité des événements"
+          aria-pressed={showHeatmap}
         >
-          🔥 Heatmap
+          <IconeDensite />
+          Densité
         </button>
       </div>
 
@@ -537,14 +583,16 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
               return !v;
             });
           }}
-          className={`px-2 py-1 rounded text-xs font-medium border shadow-md transition-colors ${
+          className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border shadow-md transition-colors ${
             watchMode
               ? "bg-indigo-600 text-white border-indigo-700"
               : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:text-indigo-600"
           }`}
           title="Activer la zone de surveillance (cliquez sur la carte pour définir le centre)"
+          aria-pressed={watchMode}
         >
-          📍 Zone
+          <IconeRepere />
+          Zone
         </button>
         {watchZone && (
           <div className="bg-white dark:bg-gray-800 border border-indigo-200 rounded-sm shadow-md px-2 py-1.5 flex flex-col gap-1 text-[10px] text-gray-700 dark:text-gray-200 w-36">
@@ -581,21 +629,24 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
         )}
       </div>
 
-      {/* Panneau de navigation DOM-TOM */}
-      <div className="absolute bottom-7 left-2 z-1000">
-        <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-xs border border-gray-200 dark:border-gray-700 rounded-lg shadow-md px-2 py-1.5">
-          <p className="text-[9px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">DOM-TOM</p>
-          <div className="flex flex-wrap gap-1 max-w-[200px]">
-            {DOM_TOM.map((t) => {
-              const territoryEvents = events.filter((e) => e.lieu_code_insee?.startsWith(t.code) ?? false);
-              const maxG = territoryEvents.reduce((m, e) => Math.max(m, e.gravite), 0);
-              const alertColor = maxG >= 3 ? "#EF4444" : maxG >= 2 ? "#F97316" : maxG >= 1 ? "#F59E0B" : null;
-              return (
+      {/* Panneau de navigation outre-mer */}
+      <div className="absolute bottom-7 left-2 z-1000 flex flex-col items-start gap-1">
+        {outreMerOuvert && (
+          <div
+            id="panneau-outre-mer"
+            className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-xs border border-gray-200 dark:border-gray-700 rounded-lg shadow-md px-2 py-1.5"
+          >
+            <div className="flex flex-wrap gap-1 max-w-[200px]">
+              {territoires.map(({ t, nb, alertColor }) => (
                 <button
                   key={t.code}
-                  onClick={() => flyTo(t.center, t.zoom)}
+                  onClick={() => {
+                    flyTo(t.center, t.zoom);
+                    setHorsMetropole(true);
+                    setOutreMerOuvert(false);
+                  }}
                   className="relative px-1.5 py-0.5 text-[10px] font-medium bg-gray-50 dark:bg-gray-900/40 hover:bg-blue-50 dark:hover:bg-blue-900/30 border border-gray-200 dark:border-gray-700 rounded-sm text-gray-600 dark:text-gray-300 hover:text-blue-700 transition-colors"
-                  title={alertColor ? `${t.name} — ${territoryEvents.length} alerte(s)` : `Aller sur ${t.name}`}
+                  title={alertColor ? `${t.name} — ${nb} alerte(s)` : `Aller sur ${t.name}`}
                 >
                   {t.name}
                   {alertColor && (
@@ -605,16 +656,39 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
                     />
                   )}
                 </button>
-              );
-            })}
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="flex gap-1">
+          <button
+            onClick={() => setOutreMerOuvert((v) => !v)}
+            aria-expanded={outreMerOuvert}
+            aria-controls="panneau-outre-mer"
+            className="relative flex items-center gap-1 px-2 py-1 text-xs font-medium rounded border shadow-md bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:text-blue-700 transition-colors"
+            title="Aller sur un territoire d'outre-mer"
+          >
+            Outre-mer
+            <svg className={`w-3 h-3 transition-transform ${outreMerOuvert ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
+            </svg>
+            {alerteOutreMer && (
+              <span
+                className="absolute -top-1 -right-1 w-2 h-2 rounded-full border border-white"
+                style={{ backgroundColor: alerteOutreMer }}
+                aria-label="Alerte en outre-mer"
+              />
+            )}
+          </button>
+          {horsMetropole && (
             <button
-              onClick={() => flyTo(FRANCE_CENTER, FRANCE_DEFAULT_ZOOM)}
-              className="px-1.5 py-0.5 text-[10px] font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-sm transition-colors"
+              onClick={vueMetropole}
+              className="px-2 py-1 text-xs font-medium rounded shadow-md bg-blue-600 hover:bg-blue-700 text-white transition-colors"
               title="Retour France métropolitaine"
             >
               ← Métropole
             </button>
-          </div>
+          )}
         </div>
       </div>
 
@@ -623,12 +697,12 @@ export default function FranceMap({ events, selectedEvent, onSelectEvent, onSele
       {events.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
           <div className="bg-white/80 backdrop-blur-xs rounded-xl px-6 py-5 text-center shadow-md max-w-xs">
-            <div className="text-3xl mb-2">📍</div>
+            <IconeRepere className="w-8 h-8 mx-auto mb-2 text-gray-400" />
             <p className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1">
               Aucun événement localisé
             </p>
             <p className="text-xs text-gray-500 dark:text-gray-400 leading-snug">
-              Les actualités nationales sont affichées dans le feed →
+              Les actualités nationales sont affichées dans le fil →
             </p>
           </div>
         </div>

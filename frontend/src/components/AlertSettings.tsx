@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { ALL_CATEGORIES, CATEGORY_CONFIG } from "@/lib/constants";
+import { ALL_CATEGORIES, CATEGORY_CONFIG, GRAVITE_CONFIG } from "@/lib/constants";
 import { DEPT_LIST } from "@/lib/departments";
 import {
   AlertSettings as Settings,
@@ -171,7 +171,8 @@ export default function AlertSettings({ onChange }: AlertSettingsProps) {
                       : "border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700/50"
                   }`}
                 >
-                  🟠 Alerte & +
+                  <span className="inline-block w-2 h-2 rounded-full mr-1 align-middle" style={{ backgroundColor: GRAVITE_CONFIG[2].color }} aria-hidden="true" />
+                  Alerte et +
                 </button>
                 <button
                   onClick={() => update({ minGravite: 3 })}
@@ -181,7 +182,8 @@ export default function AlertSettings({ onChange }: AlertSettingsProps) {
                       : "border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700/50"
                   }`}
                 >
-                  🔴 Urgence
+                  <span className="inline-block w-2 h-2 rounded-full mr-1 align-middle" style={{ backgroundColor: GRAVITE_CONFIG[3].color }} aria-hidden="true" />
+                  Urgence
                 </button>
               </div>
 

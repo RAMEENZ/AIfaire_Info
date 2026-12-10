@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import useSWR from "swr";
-import { ALL_CATEGORIES, API_BASE_URL, CATEGORY_CONFIG, readableTextColor } from "@/lib/constants";
+import { ALL_CATEGORIES, API_BASE_URL, CATEGORY_CONFIG, varsCategorie } from "@/lib/constants";
 import { Categorie, EventFilters } from "@/lib/types";
 import { urlFlux } from "@/lib/urlEtat";
 import type { TrendItem } from "@/lib/api";
+import { IconeCalendrier, IconeTendances } from "./Icones";
 
 const DEFAULT_FILTERS: EventFilters = {
   categories: ALL_CATEGORIES,
@@ -143,38 +144,37 @@ export default function FilterBar({
           const config = CATEGORY_CONFIG[cat];
           const active = filters.categories.includes(cat);
           return (
+            // Teinte légère quand la catégorie est affichée, neutre et icône
+            // éteinte quand elle est masquée : l'état se lit d'un coup d'œil,
+            // là où seize fonds saturés ne laissaient rien ressortir.
             <button
               key={cat}
               onClick={() => toggleCategory(cat)}
-              title={trendingCats.has(cat) ? `${config.label} — En tendance 🔥` : config.label}
+              aria-pressed={active}
+              title={trendingCats.has(cat) ? `${config.label} — en hausse` : config.label}
+              data-cat={cat}
               className={`relative text-xs px-2.5 py-1.5 md:px-2 md:py-1 rounded border transition-colors flex items-center gap-1 ${
                 active
-                  ? "text-white border-transparent"
+                  ? "cat-teinte text-gray-800 dark:text-gray-100 font-medium hover:brightness-95 dark:hover:brightness-125"
                   : "bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:border-gray-400"
               }`}
-              style={
-                active
-                  ? {
-                      backgroundColor: config.color,
-                      borderColor: config.color,
-                      color: readableTextColor(config.color),
-                    }
-                  : undefined
-              }
+              style={varsCategorie(cat)}
             >
-              <span>{config.icon}</span>
-              <span className="hidden lg:inline">{config.label}</span>
+              <span className={active ? "" : "grayscale opacity-50"} aria-hidden="true">{config.icon}</span>
+              {/* Libellé lu par les lecteurs d'écran à toutes les largeurs —
+                  l'icône seule ne nommait pas le bouton —, affiché dès lg. */}
+              <span className="sr-only lg:not-sr-only">{config.label}</span>
               {eventCounts?.[cat] !== undefined && eventCounts[cat]! > 0 && (
-                <span className={`text-[10px] font-semibold ${active ? "opacity-80" : "text-gray-500 dark:text-gray-400"}`}>
+                <span className="text-[10px] font-semibold text-gray-500 dark:text-gray-400">
                   {eventCounts[cat]}
                 </span>
               )}
               {trendingCats.has(cat) && (
                 <span
-                  className="absolute -top-1 -right-1 text-[8px] leading-none"
-                  aria-label="En tendance"
+                  className="absolute -top-1.5 -right-1.5 flex items-center justify-center w-3.5 h-3.5 rounded-full bg-orange-500 text-white ring-2 ring-white dark:ring-gray-800"
+                  aria-label="En hausse"
                 >
-                  🔥
+                  <IconeTendances className="w-2.5 h-2.5" />
                 </span>
               )}
             </button>
@@ -238,8 +238,10 @@ export default function FilterBar({
               : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-indigo-400"
           }`}
           title="Intervalle personnalisé"
+          aria-label="Intervalle personnalisé"
+          aria-pressed={showDateRange}
         >
-          📅
+          <IconeCalendrier className="w-4 h-4 block" />
         </button>
 
         {/* Feature 3: Date range inputs */}
@@ -254,10 +256,10 @@ export default function FilterBar({
               title="Début de la période"
             />
             {dateFrom && !matchesPreset && (
-              <span className="text-[10px] text-indigo-600 font-medium whitespace-nowrap">
-                ≈ {filters.depuis_heures >= 168
-                  ? `${Math.round(filters.depuis_heures / 24)}j`
-                  : `${filters.depuis_heures}h`} ago
+              <span className="text-[10px] text-indigo-600 dark:text-indigo-300 font-medium whitespace-nowrap">
+                soit {filters.depuis_heures >= 168
+                  ? `${Math.round(filters.depuis_heures / 24)} j`
+                  : `${filters.depuis_heures} h`}
               </span>
             )}
           </div>

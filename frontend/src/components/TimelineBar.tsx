@@ -4,6 +4,7 @@ import { useState } from "react";
 import useSWR from "swr";
 import { API_BASE_URL } from "@/lib/constants";
 import { Categorie } from "@/lib/types";
+import { IconeHistorique } from "./Icones";
 
 interface TimelineBucket {
   time: string;
@@ -73,23 +74,27 @@ export default function TimelineBar({
       <div className="flex items-center gap-2 mb-1.5">
         <button
           onClick={switchToLive}
-          className={`text-[10px] font-semibold px-2 py-0.5 rounded transition-colors ${
+          aria-pressed={mode === "live"}
+          className={`flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded transition-colors ${
             mode === "live"
               ? "bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300"
-              : "text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:text-gray-500"
+              : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
           }`}
         >
-          ● Live
+          <span className={`w-1.5 h-1.5 rounded-full ${mode === "live" ? "bg-green-500" : "bg-gray-400"}`} aria-hidden="true" />
+          En direct
         </button>
         <button
           onClick={() => switchToHistory(inputDate || today)}
-          className={`text-[10px] font-semibold px-2 py-0.5 rounded transition-colors ${
+          aria-pressed={mode === "history"}
+          className={`flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded transition-colors ${
             mode === "history"
               ? "bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300"
-              : "text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:text-gray-500"
+              : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
           }`}
         >
-          ⏪ Historique
+          <IconeHistorique />
+          Historique
         </button>
 
         {mode === "history" && (

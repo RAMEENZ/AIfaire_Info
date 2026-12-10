@@ -128,7 +128,7 @@ test.describe("carte de chaleur", () => {
     await page.goto("/");
     await page.waitForSelector(".leaflet-container");
 
-    await page.getByRole("button", { name: /heatmap/i }).click();
+    await page.getByRole("button", { name: /densité/i }).click();
 
     // leaflet.heat dessine dans un <canvas> ajouté au panneau de calques.
     await expect(page.locator(".leaflet-pane canvas")).toBeVisible({ timeout: 10_000 });
@@ -149,7 +149,7 @@ test.describe("carte de chaleur", () => {
     await page.goto("/");
     await page.waitForSelector(".leaflet-container");
 
-    const bouton = page.getByRole("button", { name: /heatmap/i });
+    const bouton = page.getByRole("button", { name: /densité/i });
     for (let i = 0; i < 3; i++) {
       await bouton.click();
       await expect(page.locator(".leaflet-pane canvas")).toBeVisible({ timeout: 10_000 });
