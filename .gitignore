@@ -44,3 +44,6 @@ backend/scripts/communes_api.json
 /frontend/playwright-report/
 /frontend/blob-report/
 /frontend/.playwright/
+
+# Pause du watchdog (security/watchdog.sh), état local du serveur
+.watchdog-pause

@@ -79,8 +79,9 @@ Résultat : ces chemins exigent une connexion Google. Gratuit jusqu'à 50 users.
 
 ## 5. Vérifier que l'origine n'est pas joignable en direct
 
-Avec le tunnel, le serveur n'expose aucun port web : c'est déjà le cas après
-avoir bindé les ports Docker sur `127.0.0.1` (fait dans `docker-compose.yml`).
+Avec le tunnel, le serveur n'expose aucun port web : le frontend et le backend
+ne publient aucun port sur l'hôte, et nginx seul est publié, sur `127.0.0.1`
+(fait dans `docker-compose.yml`).
 Pour confirmer depuis l'extérieur, qu'aucun `http://IP_DU_SERVEUR:3000` ou
 `:8000` ne réponde :
 
@@ -91,7 +92,8 @@ curl -m 5 http://IP_PUBLIQUE:8000/   # idem
 ```
 
 Si ça répond → un port est encore exposé : vérifier `docker-compose.yml`
-(bind `127.0.0.1:`) et le pare-feu UFW (`security/harden-server.sh`).
+(aucun `ports:` sur frontend et backend, `127.0.0.1:` sur nginx) et le
+pare-feu UFW (`security/harden-server.sh`).
 
 ---
 
@@ -107,7 +109,7 @@ Cloudflare edge ──→ [Always HTTPS · HSTS · WAF · Rate limit · Access]
 cloudflared (Docker) ──→ nginx:80 [headers sécurité · /docs fermé]
    │  réseau Docker interne
    ▼
-frontend:3000 / backend:8000   (bindés 127.0.0.1, invisibles d'Internet)
+frontend:3000 / backend:8000   (aucun port publié, invisibles d'Internet)
    ▼
 PostgreSQL   (jamais exposé · mot de passe fort · backups chiffrés)
 
