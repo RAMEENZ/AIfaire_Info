@@ -3,7 +3,7 @@
 import { parseISO, format, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 
-import { CATEGORY_CONFIG } from "@/lib/constants";
+import { CATEGORY_CONFIG, varsCategorie } from "@/lib/constants";
 import { Categorie, Event } from "@/lib/types";
 
 interface StatsBarProps {
@@ -40,11 +40,16 @@ export default function StatsBar({ localCount, nationalCount, newestEventDate, e
 
   return (
     <div className="px-4 py-1.5 bg-gray-50 dark:bg-gray-900/40 border-b border-gray-200 dark:border-gray-700 shrink-0">
-      <div className="flex items-center gap-2 text-xs">
-        <span className="font-semibold text-gray-700 dark:text-gray-200">{total}</span>
-        <span className="text-gray-500 dark:text-gray-400">événements</span>
+      {/* Une seule ligne, jamais coupée : dans une colonne de 360 px, le
+          retour à la ligne scindait « 25 / localisés » et « Dernier article à
+          / l'instant ». La fraîcheur, à droite, s'abrège en dernier. */}
+      <div className="flex items-center gap-1.5 text-xs whitespace-nowrap min-w-0">
+        <span>
+          <span className="font-semibold text-gray-700 dark:text-gray-200">{total}</span>{" "}
+          <span className="text-gray-500 dark:text-gray-400">événement{total !== 1 ? "s" : ""}</span>
+        </span>
 
-        <span className="text-gray-200 dark:text-gray-700 mx-1">|</span>
+        <span className="text-gray-300 dark:text-gray-600" aria-hidden="true">·</span>
 
         <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-medium">
           <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
@@ -61,7 +66,7 @@ export default function StatsBar({ localCount, nationalCount, newestEventDate, e
         </span>
 
         {time && (
-          <span className="ml-auto text-gray-500 dark:text-gray-400" title="Date du dernier article reçu">
+          <span className="ml-auto pl-2 min-w-0 truncate text-gray-500 dark:text-gray-400" title={`Dernier article reçu ${time}`}>
             Dernier article {time}
           </span>
         )}
@@ -74,16 +79,21 @@ export default function StatsBar({ localCount, nationalCount, newestEventDate, e
             if (!cfg) return null;
             const isActive = activeCategoryFilter === cat;
             return (
+              // Raccourci « cette catégorie seulement » : même teinte que les
+              // pastilles de filtre, pour ne pas refaire un second arc-en-ciel.
               <button
                 key={cat}
                 onClick={() => onCategorySelect?.(cat)}
-                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-white text-[10px] font-medium transition-opacity ${
-                  onCategorySelect ? "cursor-pointer hover:opacity-80" : "cursor-default"
-                } ${isActive ? "ring-2 ring-white ring-offset-1" : ""}`}
-                style={{ backgroundColor: cfg.color }}
-                title={isActive ? `Afficher toutes les catégories` : `Filtrer : ${cfg.label}`}
+                data-cat={cat}
+                aria-pressed={isActive}
+                aria-label={`${cfg.label} : ${count}`}
+                className={`cat-teinte inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium text-gray-700 dark:text-gray-200 transition ${
+                  onCategorySelect ? "cursor-pointer hover:brightness-95 dark:hover:brightness-125" : "cursor-default"
+                } ${isActive ? "ring-2 ring-blue-500 ring-offset-1 dark:ring-offset-gray-800" : ""}`}
+                style={varsCategorie(cat)}
+                title={isActive ? `Afficher toutes les catégories` : `${cfg.label} seulement`}
               >
-                {cfg.icon} {count}
+                <span aria-hidden="true">{cfg.icon}</span> {count}
               </button>
             );
           })}

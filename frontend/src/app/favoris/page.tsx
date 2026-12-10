@@ -5,7 +5,7 @@ import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 
-import { CATEGORY_CONFIG, GRAVITE_CONFIG, readableTextColor } from "@/lib/constants";
+import { CATEGORY_CONFIG, GRAVITE_CONFIG, readableTextColor, varsCategorie } from "@/lib/constants";
 import { lireFavoris, retirerFavori, type Favori } from "@/lib/favoris";
 import Wordmark from "@/components/Wordmark";
 
@@ -59,11 +59,16 @@ export default function FavorisPage() {
                   key={f.id}
                   className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 flex items-start gap-3 shadow-xs"
                 >
+                  {/* Icône de la catégorie (le champ `letter` a disparu avec #126 :
+                      les initiales « Po », « Cu »… étaient ambiguës). */}
                   <span
-                    className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0 mt-0.5"
-                    style={{ backgroundColor: cat?.color ?? "#6B7280" }}
+                    data-cat={f.categorie}
+                    className="cat-teinte w-7 h-7 rounded-full border flex items-center justify-center text-sm shrink-0 mt-0.5"
+                    style={varsCategorie(f.categorie)}
+                    title={cat?.label ?? f.categorie}
+                    aria-label={cat?.label ?? f.categorie}
                   >
-                    {cat?.letter ?? "?"}
+                    <span aria-hidden="true">{cat?.icon ?? "•"}</span>
                   </span>
                   <div className="flex-1 min-w-0">
                     <a

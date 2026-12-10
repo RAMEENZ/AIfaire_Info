@@ -77,6 +77,35 @@ main {
   font-family: inherit;
 }
 
+/* ── Couleurs de catégorie ───────────────────────────────────────────────── */
+
+/* Consommées avec varsCategorie() (lib/constants.ts) et l'attribut data-cat.
+   En couche « components » : une classe utilitaire posée à côté l'emporte. */
+@layer components {
+  /* Badge plein : la couleur en fond, un texte choisi pour être lisible. */
+  .cat-plein {
+    background-color: var(--c);
+    color: var(--c-txt);
+  }
+  /* Pastille teintée : un voile de la couleur, bordure plus soutenue, texte
+     neutre. Seize couleurs pleines côte à côte faisaient un arc-en-ciel où
+     rien ne ressortait — pas même la différence entre actif et inactif. */
+  .cat-teinte {
+    background-color: color-mix(in srgb, var(--c) 14%, transparent);
+    border-color: color-mix(in srgb, var(--c) 60%, transparent);
+  }
+}
+
+/* « Actualité » est gris anthracite : sobre sur fond clair, mais de la couleur
+   exacte des panneaux en thème sombre. On l'y éclaircit. `!important` est
+   nécessaire : la variable est posée en ligne (style), qui sinon l'emporte. */
+.dark [data-cat="actualite"] {
+  --c: #9ca3af !important;
+  --c-txt: #111827 !important;
+}
+
+/* ── Marqueurs ───────────────────────────────────────────────────────────── */
+
 .faire-marker {
   display: flex;
   align-items: center;
@@ -84,7 +113,10 @@ main {
   border-radius: 50%;
   color: #fff;
   font-weight: 700;
-  font-size: 10px;
+  font-size: 12px;
+  /* L'icône de catégorie est un emoji : sans interligne fixe, il se
+     décentre verticalement dans le disque. */
+  line-height: 1;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   border: 2px solid rgba(255, 255, 255, 0.8);
   cursor: pointer;

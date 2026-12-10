@@ -18,6 +18,15 @@ import Toaster from "@/components/Toaster";
 import OfflineIndicator from "@/components/OfflineIndicator";
 import PushSettings from "@/components/PushSettings";
 import Wordmark from "@/components/Wordmark";
+import {
+  IconeEpingle,
+  IconeHistorique,
+  IconePartager,
+  IconeRss,
+  IconeStats,
+  IconeTelecharger,
+  IconeTendances,
+} from "@/components/Icones";
 import { fetchEvents, fetchHealth, fetchMapEvents, triggerIngest } from "@/lib/api";
 import { lireDept, lireFiltres, lireRecherche, serialiserEtat } from "@/lib/urlEtat";
 import { lireStockage, ecrireStockage, effacerStockage } from "@/lib/stockage";
@@ -466,12 +475,16 @@ export default function HomePage() {
               backgroundColor: GRAVITE_CONFIG[maxGravite]?.color,
               color: readableTextColor(GRAVITE_CONFIG[maxGravite]?.color ?? "#6B7280"),
             }}
-            title={GRAVITE_CONFIG[maxGravite]?.label}
+            // « Alerte » seul, à côté du bouton « Alertes » (réglages), se lisait
+            // comme un second bouton. C'est un état : le niveau le plus grave
+            // parmi les événements affichés.
+            title="Niveau le plus grave parmi les événements affichés"
+            role="status"
           >
             <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
             </svg>
-            {GRAVITE_CONFIG[maxGravite]?.label}
+            {GRAVITE_CONFIG[maxGravite]?.label} en cours
           </span>
         )}
         <AlertSettings onChange={setAlertSettings} />
@@ -491,9 +504,7 @@ export default function HomePage() {
           className="hidden md:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
           title="Partager le lien avec les filtres actuels"
         >
-          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
+          <IconePartager />
           <span className="hidden lg:inline">Partager</span>
         </button>
         <Link
@@ -542,9 +553,7 @@ export default function HomePage() {
             className="hidden lg:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
             title={`Télécharger ${allEvents.length} événements en CSV`}
           >
-            <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
+            <IconeTelecharger />
             CSV
           </button>
         )}
@@ -563,11 +572,7 @@ export default function HomePage() {
           className="hidden md:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           title="Flux RSS Atom (filtre catégories actuel)"
         >
-          <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M5 3a1 1 0 000 2c5.523 0 10 4.477 10 10a1 1 0 102 0C17 8.373 11.627 3 5 3z" />
-            <path d="M4 9a1 1 0 000 2 7 7 0 017 7 1 1 0 102 0A9 9 0 004 9z" />
-            <path d="M3 15a2 2 0 114 0 2 2 0 01-4 0z" />
-          </svg>
+          <IconeRss />
           <span className="hidden lg:inline">RSS</span>
         </a>
         <a
@@ -575,9 +580,7 @@ export default function HomePage() {
           className="hidden md:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           title="Statistiques"
         >
-          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
+          <IconeStats />
           <span className="hidden lg:inline">Stats</span>
         </a>
         <a
@@ -585,9 +588,7 @@ export default function HomePage() {
           className="hidden md:flex items-center gap-1 text-xs px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           title="Tendances (historique quotidien)"
         >
-          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-          </svg>
+          <IconeTendances />
           <span className="hidden lg:inline">Tendances</span>
         </a>
         {/* Menu mobile ⋯ : donne accès aux liens masqués sur petit écran */}
@@ -609,15 +610,17 @@ export default function HomePage() {
               <div className="absolute right-0 top-9 z-50 w-48 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg py-1">
                 <a
                   href="/stats"
-                  className="block px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                  className="flex items-center gap-2 w-full text-left px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
                 >
-                  📊 Statistiques
+                  <IconeStats className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                  Statistiques
                 </a>
                 <a
                   href="/tendances"
-                  className="block px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                  className="flex items-center gap-2 w-full text-left px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
                 >
-                  📈 Tendances
+                  <IconeTendances className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                  Tendances
                 </a>
                 <a
                   href={`${API_BASE_URL}/feed.rss${
@@ -627,9 +630,10 @@ export default function HomePage() {
                   }`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                  className="flex items-center gap-2 w-full text-left px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
                 >
-                  📡 Flux RSS
+                  <IconeRss className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                  Flux RSS
                 </a>
                 <button
                   onClick={() => {
@@ -639,9 +643,10 @@ export default function HomePage() {
                       .then(() => toast("Lien copié dans le presse-papiers ✓", "success"))
                       .catch(() => toast("Impossible de copier le lien", "error"));
                   }}
-                  className="block w-full text-left px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                  className="flex items-center gap-2 w-full text-left px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
                 >
-                  🔗 Partager le lien
+                  <IconePartager className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                  Partager le lien
                 </button>
                 {allEvents.length > 0 && (
                   <button
@@ -650,9 +655,10 @@ export default function HomePage() {
                       exporterCSV(allEvents);
                       toast(`${allEvents.length} événement${allEvents.length > 1 ? "s" : ""} exporté${allEvents.length > 1 ? "s" : ""} en CSV`, "success");
                     }}
-                    className="block w-full text-left px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                    className="flex items-center gap-2 w-full text-left px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50"
                   >
-                    ⬇️ Export CSV
+                    <IconeTelecharger className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                    Export CSV
                   </button>
                 )}
               </div>
@@ -706,15 +712,11 @@ export default function HomePage() {
               Données possiblement périmées
             </span>
           )}
-          <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
-            {eventsData
-              ? localEvents.length > 0
-                ? `${eventsData.total} événement${eventsData.total > 1 ? "s" : ""} (${localEvents.length} localisé${localEvents.length > 1 ? "s" : ""} · ${nationalEvents.length} national${nationalEvents.length > 1 ? "aux" : ""})`
-                : `${eventsData.total} événement${eventsData.total > 1 ? "s" : ""} · tout national`
-              : eventsLoading
-              ? "Chargement…"
-              : ""}
-          </span>
+          {/* Le compte des événements n'est plus répété ici : la colonne de
+              droite le donne déjà (bandeau et onglets du fil). */}
+          {!eventsData && eventsLoading && (
+            <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">Chargement…</span>
+          )}
         </div>
         </div>
 
@@ -776,8 +778,9 @@ export default function HomePage() {
           {/* Dept banner */}
           {historyDate && (
             <div className="flex items-center justify-between px-3 py-1.5 bg-amber-50 dark:bg-amber-900/30 border-b border-amber-200 dark:border-amber-800 shrink-0">
-              <span className="text-xs text-amber-700 dark:text-amber-300 font-medium">
-                ⏪ {historyDate.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })} — {new Date(historyDate.getTime() + 2 * 86400000).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}
+              <span className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-300 font-medium">
+                <IconeHistorique className="w-3.5 h-3.5 shrink-0" />
+                {historyDate.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })} — {new Date(historyDate.getTime() + 2 * 86400000).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}
               </span>
               <button
                 onClick={() => setHistoryDate(null)}
@@ -810,8 +813,9 @@ export default function HomePage() {
                       : "Épingler ce département (retrouvé à chaque visite)"
                   }
                   aria-pressed={pinnedDept === selectedDept}
+                  aria-label={pinnedDept === selectedDept ? "Désépingler le département" : "Épingler le département"}
                 >
-                  📌
+                  <IconeEpingle plein={pinnedDept === selectedDept} />
                 </button>
                 <button
                   onClick={clearDept}

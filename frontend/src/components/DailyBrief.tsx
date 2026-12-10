@@ -4,6 +4,7 @@ import useSWR from "swr";
 import { API_BASE_URL, GRAVITE_CONFIG } from "@/lib/constants";
 import { DEPT_CODE_TO_NAME } from "@/lib/departments";
 import { imprimerBrief } from "@/lib/exportPdf";
+import { IconeJournal } from "./Icones";
 
 interface BriefData {
   date: string;
@@ -163,7 +164,7 @@ export default function DailyBrief({ pinnedDept }: { pinnedDept?: string | null 
         className={`w-full flex items-center gap-2 px-3 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors ${hasBrief ? "text-blue-700 dark:text-blue-300" : "text-gray-500 dark:text-gray-400"}`}
         disabled={!hasBrief && !isLoading}
       >
-        <span className="text-base">📰</span>
+        <IconeJournal className="w-4 h-4 shrink-0" />
         <span className="flex-1">
           {isLoading
             ? "Chargement du brief..."

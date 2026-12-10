@@ -11,6 +11,7 @@ aucun port web entrant), stack Docker, base PostgreSQL/PostGIS.
 | `harden-server.sh` | UFW, fail2ban, durcissement SSH, MAJ auto, arrêt Apache2 | Serveur (root, SSH) |
 | `backup-postgres.sh` | Sauvegarde chiffrée + **vérifiée** (intégrité avant publication) + rétention | Serveur (cron 02h30) |
 | `backup-verify.sh` | Contrôle quotidien : dernier backup récent + déchiffrable + valide (alerte webhook sinon) | Serveur (cron 08h00) |
+| `watchdog.sh` | Relance un service du stack resté arrêté (absent, `exited`, `created`) et **alerte** (webhook) | Serveur (cron toutes les 5 min) |
 | `restore-drill.sh` | Exercice de restauration : restaure vraiment la dernière sauvegarde dans un conteneur jetable et contrôle la base obtenue | Serveur (à la main ou cron trimestriel) |
 | `cloudflare-setup.md` | WAF, Rate Limiting, Access, HSTS via le dashboard CF | Dashboard Cloudflare |
 
@@ -33,9 +34,33 @@ crontab -e   # puis :
 Restauration : voir l'en-tête de `backup-postgres.sh`. Vérifier qu'elle marche
 vraiment : `restore-drill.sh` (§ exercice de restauration).
 
+### Watchdog : un service arrêté ne reste plus arrêté en silence
+
+Le 10/12/2026, le serveur s'est figé 3 à 4 minutes (healthchecks expirés sur
+tous les conteneurs à la fois). autoheal a voulu redémarrer le frontend, le
+redémarrage a échoué, et le conteneur est resté arrêté **cinq heures** :
+`restart: unless-stopped` ignore un conteneur arrêté par l'API, et autoheal ne
+surveille que les conteneurs en marche. Personne n'a été prévenu.
+
+`watchdog.sh` démarre ce qui devrait tourner et ne tourne pas, sans jamais
+reconstruire ni recréer (`--no-build --no-recreate`), et alerte à chaque
+intervention — une fois par heure au plus tant qu'une relance échoue. Il laisse
+3 minutes de grâce à un conteneur fraîchement arrêté (déploiement en cours).
+Silencieux quand tout va bien : le journal ne grossit qu'en cas d'incident.
+
+Activation (en root, même `WEBHOOK_URL` que les sauvegardes) :
+```bash
+crontab -e   # puis :
+#   */5 * * * *  WEBHOOK_URL=https://ntfy.sh/ton-topic /opt/aifaire/security/watchdog.sh >> /var/log/aifaire-watchdog.log 2>&1
+```
+
+**Maintenance** : avant d'arrêter volontairement un service
+(`docker compose stop …`, `down`), créer `.watchdog-pause` à la racine du dépôt,
+et le supprimer après — sinon il est relancé au passage suivant.
+
 ### L'alerte : configurée n'est pas fonctionnelle
 
-Les trois scripts alertent par la même fonction :
+Les scripts alertent par la même fonction :
 
 ```bash
 curl -fsS -m 15 ... "${WEBHOOK_URL}" >/dev/null 2>&1 || true
@@ -83,10 +108,10 @@ Deux détails qui se découvrent sinon à la première vraie alerte :
 
 Ces correctifs sont **dans le repo** (commités), pas à refaire :
 
-- **Ports Docker bindés sur `127.0.0.1`** (`docker-compose.yml`) — le backend,
-  le frontend et nginx ne sont plus joignables en direct depuis Internet. Le
-  tunnel les atteint par le réseau Docker interne. ⚠️ C'était la faille #1
-  (accès brut `http://IP:3000`).
+- **Aucun accès direct aux services** (`docker-compose.yml`) — le backend et
+  le frontend ne publient plus aucun port sur l'hôte, nginx seul est publié,
+  sur `127.0.0.1`. Le tunnel les atteint par le réseau Docker interne.
+  ⚠️ C'était la faille #1 (accès brut `http://IP:3000`).
 - **Doc API fermée par défaut** (`ENABLE_DOCS=false`) — Swagger `/docs`, ReDoc
   et `/openapi.json` ne sont plus exposés publiquement (`backend/app/config.py`,
   `backend/app/main.py`, `nginx/nginx.conf`).

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { format, formatDistanceToNow, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 
-import { ALL_CATEGORIES, API_BASE_URL, CATEGORY_CONFIG, GRAVITE_CONFIG, SOURCE_LABELS, permalienEvenement, readableTextColor } from "@/lib/constants";
+import { ALL_CATEGORIES, API_BASE_URL, CATEGORY_CONFIG, GRAVITE_CONFIG, SOURCE_LABELS, permalienEvenement, readableTextColor, varsCategorie } from "@/lib/constants";
 import { SORT_OPTIONS, SortMode, sortComparator } from "@/lib/sortEvents";
 import { ecrireStockage, lireStockage } from "@/lib/stockage";
 import { partager } from "@/lib/partage";
@@ -213,8 +213,9 @@ function EventCard({
           </span>
         )}
         <span
-          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-xs font-medium"
-          style={{ backgroundColor: catConfig?.color ?? "#6B7280", color: readableTextColor(catConfig?.color ?? "#6B7280") }}
+          data-cat={event.categorie}
+          className="cat-plein inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-xs font-medium"
+          style={varsCategorie(event.categorie)}
         >
           {catConfig?.icon}{" "}
           <span className="hidden sm:inline">{catConfig?.label ?? event.categorie}</span>
@@ -451,20 +452,24 @@ function CategoryFilterBar({
           const count = eventCounts[cat] ?? 0;
           if (count === 0 && !active) return null;
           return (
+            // Même style que les pastilles de l'en-tête : teinte = retenue.
+            // (Le blanc sur fond plein tombait à 2,1:1 sur l'ambre d'Énergie.)
             <button
               key={cat}
               onClick={() => onToggle(cat)}
               title={cfg.label}
-              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium transition-colors ${
+              aria-pressed={active}
+              data-cat={cat}
+              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-xs font-medium transition-colors ${
                 active
-                  ? "text-white"
-                  : "bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:border-gray-300"
+                  ? "cat-teinte text-gray-800 dark:text-gray-100"
+                  : "bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:border-gray-300"
               }`}
-              style={active ? { backgroundColor: cfg.color } : undefined}
+              style={varsCategorie(cat)}
             >
-              <span>{cfg.icon}</span>
-              <span className="hidden sm:inline">{cfg.label}</span>
-              {count > 0 && <span className={active ? "opacity-80" : "opacity-60"}>{count}</span>}
+              <span className={active ? "" : "grayscale opacity-60"} aria-hidden="true">{cfg.icon}</span>
+              <span className="sr-only sm:not-sr-only">{cfg.label}</span>
+              {count > 0 && <span className={active ? "text-gray-500 dark:text-gray-400" : "opacity-60"}>{count}</span>}
             </button>
           );
         })}
@@ -957,12 +962,18 @@ export default function EventFeed({
         )}
 
         {collapsed.length > 8 && !hasMoreLocal && !hasMore && (
-          <div className="sticky bottom-2 flex justify-center pb-2 pointer-events-none">
+          // Dans le coin, en pastille ronde : centré et accompagné de son
+          // libellé, il recouvrait le résumé de la carte qui passait dessous.
+          <div className="sticky bottom-2 flex justify-end pr-2 pb-2 pointer-events-none">
             <button
               onClick={() => listRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
-              className="pointer-events-auto bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-xs rounded-full px-3 py-1 text-xs text-gray-500 dark:text-gray-400 hover:text-blue-600 hover:border-blue-300 transition-colors"
+              aria-label="Revenir en haut du fil"
+              title="Revenir en haut du fil"
+              className="pointer-events-auto flex items-center justify-center w-8 h-8 bg-white/95 dark:bg-gray-800/95 border border-gray-200 dark:border-gray-700 shadow-md rounded-full text-gray-500 dark:text-gray-400 hover:text-blue-600 hover:border-blue-300 transition-colors"
             >
-              ↑ Haut
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
+              </svg>
             </button>
           </div>
         )}

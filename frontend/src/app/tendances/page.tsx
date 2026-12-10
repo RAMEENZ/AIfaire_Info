@@ -5,7 +5,7 @@ import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 
-import { CATEGORY_CONFIG, API_BASE_URL, readableTextColor } from "@/lib/constants";
+import { CATEGORY_CONFIG, API_BASE_URL, varsCategorie } from "@/lib/constants";
 import { DEPT_CODE_TO_NAME } from "@/lib/departments";
 import Wordmark from "@/components/Wordmark";
 
@@ -24,10 +24,6 @@ const PERIODS = [
   { days: 90, label: "90 jours" },
   { days: 365, label: "1 an" },
 ];
-
-function catColor(cat: string): string {
-  return CATEGORY_CONFIG[cat as keyof typeof CATEGORY_CONFIG]?.color ?? "#6B7280";
-}
 
 function catLabel(cat: string): string {
   return CATEGORY_CONFIG[cat as keyof typeof CATEGORY_CONFIG]?.label ?? cat;
@@ -66,10 +62,15 @@ function StackedDailyChart({ rows }: { rows: HistoryRow[] }) {
   return (
     <div>
       <div className="overflow-x-auto">
+        {/* Le SVG occupe toute la largeur du cadre (étiré : `none`), et ne
+            défile que lorsque les jours ne tiennent plus. Avec le rapport
+            d'aspect conservé, quelques semaines d'historique donnaient un
+            histogramme étroit, centré dans un grand vide. */}
         <svg
           viewBox={`0 0 ${width} ${H}`}
-          className="h-40"
-          style={{ minWidth: "100%", width: Math.max(width, 300) }}
+          preserveAspectRatio="none"
+          className="h-40 w-full"
+          style={{ minWidth: width }}
           role="img"
           aria-label="Événements par jour, empilés par catégorie"
         >
@@ -90,7 +91,8 @@ function StackedDailyChart({ rows }: { rows: HistoryRow[] }) {
                       y={y}
                       width={BAR_W}
                       height={Math.max(h, 0.5)}
-                      fill={catColor(cat)}
+                      data-cat={cat}
+                      style={{ ...varsCategorie(cat), fill: "var(--c)" }}
                       rx={1}
                     />
                   );
@@ -110,10 +112,11 @@ function StackedDailyChart({ rows }: { rows: HistoryRow[] }) {
 
 function HorizontalBars({
   data,
-  colorFn,
+  categories = false,
 }: {
   data: { key: string; label: string; count: number }[];
-  colorFn?: (key: string) => string;
+  /** Barres aux couleurs des catégories (variables CSS, voir `cat-plein`). */
+  categories?: boolean;
 }) {
   const max = Math.max(...data.map((d) => d.count), 1);
   return (
@@ -125,13 +128,16 @@ function HorizontalBars({
           </span>
           <div className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-full h-4 overflow-hidden">
             <div
-              className="h-full rounded-full flex items-center justify-end pr-1.5 transition-all duration-500"
+              data-cat={categories ? key : undefined}
+              className={`h-full rounded-full flex items-center justify-end pr-1.5 transition-all duration-500 ${
+                categories ? "cat-plein" : "bg-blue-500 text-white"
+              }`}
               style={{
                 width: `${Math.max(Math.round((count / max) * 100), 2)}%`,
-                backgroundColor: colorFn?.(key) ?? "#3B82F6",
+                ...(categories ? varsCategorie(key) : {}),
               }}
             >
-              <span className="text-[9px] font-semibold whitespace-nowrap" style={{ color: readableTextColor(colorFn?.(key) ?? "#3B82F6") }}>{count}</span>
+              <span className="text-[9px] font-semibold whitespace-nowrap">{count}</span>
             </div>
           </div>
         </div>
@@ -217,7 +223,7 @@ export default function TendancesPage() {
           </svg>
           Retour
         </Link>
-        <Wordmark taille="sm" avecInfo={false} />
+        <Wordmark taille="sm" />
         <h1 className="text-sm font-semibold text-gray-700 dark:text-gray-200">Tendances</h1>
         <Link href="/stats" className="ml-auto text-xs text-gray-500 hover:text-blue-600 transition-colors">
           Statistiques →
@@ -304,7 +310,7 @@ export default function TendancesPage() {
               <div className="flex flex-wrap gap-x-3 gap-y-1 mt-3">
                 {totalByCat.map(({ key, label }) => (
                   <span key={key} className="flex items-center gap-1 text-[10px] text-gray-500 dark:text-gray-400">
-                    <span className="w-2 h-2 rounded-xs inline-block" style={{ backgroundColor: catColor(key) }} />
+                    <span data-cat={key} className="w-2 h-2 rounded-xs inline-block cat-plein" style={varsCategorie(key)} aria-hidden="true" />
                     {label}
                   </span>
                 ))}
@@ -315,7 +321,7 @@ export default function TendancesPage() {
               <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-4">
                 Par catégorie <span className="font-normal text-gray-500 dark:text-gray-400">(cumul sur la période)</span>
               </h2>
-              <HorizontalBars data={totalByCat} colorFn={catColor} />
+              <HorizontalBars data={totalByCat} categories />
             </section>
 
             <section className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 shadow-xs">

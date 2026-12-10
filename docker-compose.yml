@@ -41,10 +41,11 @@ services:
   backend:
     logging: *default-logging
     build: ./backend
-    # Bind sur localhost uniquement : le backend n'est PAS exposé sur Internet.
-    # cloudflared et nginx le joignent par le réseau Docker interne (backend:8000).
-    ports:
-      - "127.0.0.1:8000:8000"
+    # AUCUN port publié sur l'hôte : nginx et cloudflared joignent ce service
+    # par le réseau Docker interne (backend:8000). Même raison que pour le
+    # frontend, plus bas : un port publié peut empêcher autoheal de redémarrer
+    # le conteneur. Depuis l'hôte : `docker compose exec backend …`, ou l'API
+    # via nginx (http://127.0.0.1:8088/api/…).
     # Transmet le .env au conteneur. Sans cela, seules les variables listées
     # sous `environment:` parvenaient au backend : dix-huit réglages présentés
     # comme configurables dans le README — INGEST_HOURS, BRIEF_HOURS,
@@ -117,10 +118,16 @@ services:
         # l'extérieur, sinon les aperçus de partage restent vides. À adapter
         # si le domaine change (NEXT_PUBLIC_SITE_URL dans .env).
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://aifaire.ramenz.qzz.io}
-    # Bind sur localhost uniquement : le front passe par nginx (réseau interne),
-    # jamais en direct depuis Internet. Ferme l'accès brut http://IP:3000.
-    ports:
-      - "127.0.0.1:3000:3000"
+    # AUCUN port publié sur l'hôte : nginx et cloudflared joignent ce service
+    # par le réseau Docker interne (frontend:3000). Le mapping 127.0.0.1:3000
+    # ne servait qu'au diagnostic, et il a prolongé la panne du 10/12/2026 :
+    # un ancien `docker-proxy` resté orphelin occupait encore ce port, le
+    # redémarrage par autoheal a échoué faute de pouvoir le lier, et le
+    # conteneur est resté arrêté des heures — ni la politique `restart` ni
+    # autoheal (qui ne surveille que les conteneurs en marche) ne l'ont relancé.
+    # Sans port publié, Docker ne lance aucun docker-proxy pour ce service :
+    # ce redémarrage ne peut plus échouer ainsi. Depuis l'hôte, passer par
+    # nginx (http://127.0.0.1:8088) ou `docker compose exec frontend …`.
     depends_on:
       backend:
         condition: service_healthy
@@ -171,6 +178,9 @@ services:
   # au démon, limité ici à un conteneur sans port exposé qui ne surveille que
   # les conteneurs étiquetés. Sans cette brique, un backend zombie (API vive,
   # scheduler mort) resterait en panne jusqu'à une intervention manuelle.
+  # Limite : si SON redémarrage échoue, le conteneur reste arrêté et autoheal
+  # ne le regarde plus (10/12/2026 : cinq heures de panne). C'est le rôle de
+  # security/watchdog.sh, en cron sur l'hôte.
   autoheal:
     logging: *default-logging
     image: willfarrell/autoheal:1.2.0
