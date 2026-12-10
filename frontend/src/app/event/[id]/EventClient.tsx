@@ -7,7 +7,7 @@ import useSWR from "swr";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 
-import { API_BASE_URL, CATEGORY_CONFIG, GRAVITE_CONFIG } from "@/lib/constants";
+import { API_BASE_URL, CATEGORY_CONFIG, GRAVITE_CONFIG, readableTextColor, varsCategorie } from "@/lib/constants";
 import Wordmark from "@/components/Wordmark";
 import { Event } from "@/lib/types";
 
@@ -80,15 +80,20 @@ export default function EventClient() {
           <article className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs p-6">
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
               <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-white text-xs font-medium"
-                style={{ backgroundColor: catConfig?.color ?? "#6B7280" }}
+                data-cat={event.categorie}
+                className="cat-plein inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium"
+                style={varsCategorie(event.categorie)}
               >
                 {catConfig?.icon} {catConfig?.label ?? event.categorie}
               </span>
               {event.gravite >= 1 && (
                 <span
-                  className="inline-flex items-center px-2 py-0.5 rounded-sm text-white text-xs font-medium"
-                  style={{ backgroundColor: GRAVITE_CONFIG[event.gravite]?.color ?? "#6B7280" }}
+                  className="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium"
+                  style={{
+                    backgroundColor: GRAVITE_CONFIG[event.gravite]?.color ?? "#6B7280",
+                    // Blanc sur l'ambre de « Vigilance » : contraste insuffisant.
+                    color: readableTextColor(GRAVITE_CONFIG[event.gravite]?.color ?? "#6B7280"),
+                  }}
                 >
                   {GRAVITE_CONFIG[event.gravite]?.label}
                 </span>

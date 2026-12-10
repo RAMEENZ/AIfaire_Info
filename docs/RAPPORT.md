@@ -307,9 +307,10 @@ Swagger/ReDoc est **désactivée** par défaut.
 
 ## 11. Frontend (Next.js 14 + Leaflet)
 
-- **Carte de France** : marqueurs par catégorie, **clustering** (regroupement
-  au dézoom, déclustérisé au zoom 12), couche de risque par département,
-  heatmap, panneau DOM-TOM, recherche de ville. Les contours départementaux
+- **Carte de France** : marqueurs par catégorie (icône de la catégorie sur un
+  fond à la couleur de la gravité), **clustering** (regroupement au dézoom,
+  déclustérisé au zoom 12), couche de risque par département, carte de
+  densité, menu « Outre-mer » repliable, recherche de ville. Les contours départementaux
   viennent d'un fond GeoJSON. Les marqueurs sont alimentés par `/events/map`,
   distinct du fil : la carte reste complète quelle que soit la page affichée.
 - **Bulle d'un marqueur** : titre cliquable vers l'article d'origine, badges

@@ -1,30 +1,32 @@
+import type { CSSProperties } from "react";
+
 import { Categorie } from "./types";
 
 export const CATEGORY_CONFIG: Record<
   Categorie,
-  { label: string; color: string; icon: string; letter: string }
+  { label: string; color: string; icon: string }
 > = {
-  meteo: { label: "Météo", color: "#3B82F6", icon: "⛈", letter: "M" },
-  crue: { label: "Crue", color: "#06B6D4", icon: "🌊", letter: "C" },
+  meteo: { label: "Météo", color: "#3B82F6", icon: "⛈" },
+  crue: { label: "Crue", color: "#06B6D4", icon: "🌊" },
   // Violet clair volontairement : #8B5CF6 tombait pile au point de bascule
   // (4,19 avec le texte sombre, 4,23 avec le blanc) — les deux sous le seuil
   // WCAG AA de 4,5 pour du texte de 12 px. Le violet foncé étant déjà pris par
   // « Nucléaire », on éclaircit : 6,5 avec le texte sombre, et les deux
   // catégories restent distinguables au premier coup d'œil.
-  seisme: { label: "Séisme", color: "#A78BFA", icon: "🌍", letter: "S" },
-  energie: { label: "Énergie", color: "#F59E0B", icon: "⚡", letter: "E" },
-  sante: { label: "Santé", color: "#10B981", icon: "🏥", letter: "Sa" },
-  transport: { label: "Transport", color: "#6B7280", icon: "🚆", letter: "T" },
-  ordre_public: { label: "Ordre public", color: "#EF4444", icon: "🚨", letter: "O" },
-  actualite: { label: "Actualité", color: "#1F2937", icon: "📰", letter: "A" },
-  incendie:    { label: "Incendie",   color: "#DC2626", icon: "🔥", letter: "I"  },
-  nucleaire:   { label: "Nucléaire",  color: "#7C3AED", icon: "☢️", letter: "N"  },
-  pollution:   { label: "Pollution",  color: "#65A30D", icon: "🌫", letter: "P"  },
-  cyber:       { label: "Cyber",      color: "#0EA5E9", icon: "🔐", letter: "Cy" },
-  sport:       { label: "Sport",      color: "#DB2777", icon: "⚽", letter: "Sp" },
-  economie:    { label: "Économie",   color: "#0D9488", icon: "💶", letter: "Éc" },
-  politique:   { label: "Politique",  color: "#4338CA", icon: "🏛️", letter: "Po" },
-  culture:     { label: "Culture",    color: "#C026D3", icon: "🎭", letter: "Cu" },
+  seisme: { label: "Séisme", color: "#A78BFA", icon: "🌍" },
+  energie: { label: "Énergie", color: "#F59E0B", icon: "⚡" },
+  sante: { label: "Santé", color: "#10B981", icon: "🏥" },
+  transport: { label: "Transport", color: "#6B7280", icon: "🚆" },
+  ordre_public: { label: "Ordre public", color: "#EF4444", icon: "🚨" },
+  actualite: { label: "Actualité", color: "#1F2937", icon: "📰" },
+  incendie:    { label: "Incendie",   color: "#DC2626", icon: "🔥" },
+  nucleaire:   { label: "Nucléaire",  color: "#7C3AED", icon: "☢️" },
+  pollution:   { label: "Pollution",  color: "#65A30D", icon: "🌫" },
+  cyber:       { label: "Cyber",      color: "#0EA5E9", icon: "🔐" },
+  sport:       { label: "Sport",      color: "#DB2777", icon: "⚽" },
+  economie:    { label: "Économie",   color: "#0D9488", icon: "💶" },
+  politique:   { label: "Politique",  color: "#4338CA", icon: "🏛️" },
+  culture:     { label: "Culture",    color: "#C026D3", icon: "🎭" },
 };
 
 export const GRAVITE_CONFIG: Record<
@@ -59,6 +61,21 @@ export function readableTextColor(hexBackground: string): string {
   const contrastWhite = 1.05 / (luminance + 0.05);
   const contrastBlack = (luminance + 0.05) / 0.05;
   return contrastWhite >= contrastBlack ? "#FFFFFF" : "#111827";
+}
+
+/**
+ * Variables CSS d'un élément aux couleurs de sa catégorie : `--c` (la couleur)
+ * et `--c-txt` (un texte lisible dessus), consommées par les classes
+ * `cat-plein` et `cat-teinte` de globals.css. À poser avec `data-cat={cat}`.
+ *
+ * Passer par des variables plutôt que par une couleur en ligne laisse la
+ * feuille de style corriger le thème sombre : « Actualité », gris anthracite
+ * (#1F2937), y prenait exactement la couleur des panneaux — pastille de filtre,
+ * badge et barre de statistiques disparaissaient.
+ */
+export function varsCategorie(cat: string): CSSProperties {
+  const color = CATEGORY_CONFIG[cat as Categorie]?.color ?? "#6B7280";
+  return { "--c": color, "--c-txt": readableTextColor(color) } as CSSProperties;
 }
 
 export const SOURCE_LABELS: Record<string, string> = {

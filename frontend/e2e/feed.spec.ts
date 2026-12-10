@@ -85,14 +85,16 @@ test("le bouton Actualiser ne casse pas le fil", async ({ page }) => {
   await expect(page.locator("article").first()).toBeVisible();
   expect(erreurs).toEqual([]);
 
-  // Le compteur de l'en-tête ne doit jamais afficher « undefined » : c'est ce
-  // que donnait un `total` absent. (SWR revalide dans la foulée, si bien que ce
+  // Les compteurs ne doivent jamais afficher « undefined » : c'est ce que
+  // donnait un `total` absent. (SWR revalide dans la foulée, si bien que ce
   // test seul ne distingue pas le correctif de fond des garde-fous défensifs —
   // c'est le test suivant, sur une réponse malformée, qui épingle la cause.)
-  const entete = await page.locator("header").innerText();
-  expect(entete).not.toContain("undefined");
-  expect(entete).not.toContain("NaN");
-  await expect(page.locator("header")).toContainText(/\d+ événements/);
+  // Le compte n'est plus répété dans l'en-tête : il est lu dans le bandeau de
+  // statistiques, au-dessus du fil.
+  const texte = await page.locator("body").innerText();
+  expect(texte).not.toContain("undefined");
+  expect(texte).not.toContain("NaN");
+  await expect(page.getByText(/^\d+ événements?$/).first()).toBeVisible();
 });
 
 test("une réponse sans champ « events » est rejetée au lieu de casser le rendu", async ({ page }) => {

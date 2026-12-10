@@ -70,6 +70,25 @@ export interface MockOptions {
    * pour un département parmi cent.
    */
   deptEvents?: Record<string, number>;
+  /**
+   * Les N premiers événements du fil sont nationaux (sans coordonnées), et
+   * absents de /events/map comme en production. Sans cette option, tous les
+   * événements simulés sont localisés : le pluriel « nationaux » n'était
+   * alors jamais exercé (« 0 nationaux » passait pour un accord juste).
+   */
+  nationaux?: number;
+}
+
+/** Événement national : aucun point sur la carte. */
+export function makeNationalEvent(i: number) {
+  return {
+    ...makeEvent(i),
+    lieu_nom: "national",
+    lieu_code_insee: null,
+    lieu_lat: null,
+    lieu_lon: null,
+    lieu_niveau: "national",
+  };
 }
 
 /** Événement d'un département, absent du fil général simulé. */
@@ -92,6 +111,8 @@ export interface ApiCalls {
 
 export async function mockApi(page: Page, options: MockOptions = {}): Promise<ApiCalls> {
   const total = options.total ?? 250;
+  const nationaux = options.nationaux ?? 0;
+  const evenement = (i: number) => (i < nationaux ? makeNationalEvent(i) : makeEvent(i));
   const calls: ApiCalls = { events: [], map: 0, detail: [] };
 
   await page.route("**/api/**", (route) => {
@@ -104,9 +125,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
 
     if (url.pathname.endsWith("/events/map")) {
       calls.map += 1;
+      const localises = Array.from({ length: Math.min(total, 300) }, (_, i) => i).filter((i) => i >= nationaux);
       return json({
-        events: Array.from({ length: Math.min(total, 300) }, (_, i) => makeMapEvent(i)),
-        total: Math.min(total, 300),
+        events: localises.map((i) => makeMapEvent(i)),
+        total: localises.length,
         generated_at: now.toISOString(),
       });
     }
@@ -116,7 +138,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (detail) {
       calls.detail.push(detail[1]);
       if (options.failEventDetail) return route.fulfill({ status: 500, body: "boom" });
-      return json(makeEvent(Number(detail[1].slice(4))));
+      return json(evenement(Number(detail[1].slice(4))));
     }
 
     if (url.pathname.endsWith("/events")) {
@@ -138,7 +160,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       const count = Math.max(0, Math.min(limit, total - offset));
       return json({
-        events: Array.from({ length: count }, (_, i) => makeEvent(offset + i)),
+        events: Array.from({ length: count }, (_, i) => evenement(offset + i)),
         total,
         generated_at: now.toISOString(),
         offset,
@@ -178,7 +200,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (url.pathname.includes("/stats")) {
       return json({
         total_events: total, by_source: {}, by_categorie: {},
-        localized: total, national: 0, oldest_event: null, newest_event: null,
+        localized: total - nationaux, national: nationaux, oldest_event: null, newest_event: null,
       });
     }
     return json({});

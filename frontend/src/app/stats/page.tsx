@@ -5,17 +5,19 @@ import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 
-import { CATEGORY_CONFIG, SOURCE_LABELS, API_BASE_URL, readableTextColor } from "@/lib/constants";
+import { CATEGORY_CONFIG, SOURCE_LABELS, API_BASE_URL, varsCategorie } from "@/lib/constants";
 import type { StatsData } from "@/lib/api";
 import Wordmark from "@/components/Wordmark";
 
-function BarChart({ data, colorFn }: { data: [string, number][]; colorFn?: (key: string) => string }) {
+// `categories` : barres aux couleurs des catégories, posées en variables CSS
+// (`cat-plein`) pour que le thème sombre puisse les corriger — « Actualité »,
+// gris très foncé, disparaissait sur le fond sombre. Sinon, barres bleues.
+function BarChart({ data, categories = false }: { data: [string, number][]; categories?: boolean }) {
   const max = Math.max(...data.map(([, v]) => v), 1);
   return (
     <div className="space-y-2">
       {data.map(([key, count]) => {
         const pct = Math.round((count / max) * 100);
-        const color = colorFn?.(key) ?? "#3B82F6";
         return (
           <div key={key} className="flex items-center gap-2 text-xs">
             <span className="w-28 shrink-0 text-gray-600 dark:text-gray-300 truncate text-right pr-1">
@@ -23,10 +25,13 @@ function BarChart({ data, colorFn }: { data: [string, number][]; colorFn?: (key:
             </span>
             <div className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-full h-4 overflow-hidden">
               <div
-                className="h-full rounded-full flex items-center justify-end pr-1.5 transition-all duration-500"
-                style={{ width: `${Math.max(pct, 2)}%`, backgroundColor: color }}
+                data-cat={categories ? key : undefined}
+                className={`h-full rounded-full flex items-center justify-end pr-1.5 transition-all duration-500 ${
+                  categories ? "cat-plein" : "bg-blue-500 text-white"
+                }`}
+                style={{ width: `${Math.max(pct, 2)}%`, ...(categories ? varsCategorie(key) : {}) }}
               >
-                <span className="text-[9px] font-semibold whitespace-nowrap" style={{ color: readableTextColor(color) }}>
+                <span className="text-[9px] font-semibold whitespace-nowrap">
                   {count}
                 </span>
               </div>
@@ -88,7 +93,7 @@ export default function StatsPage() {
           </svg>
           Retour
         </Link>
-        <Wordmark taille="sm" avecInfo={false} />
+        <Wordmark taille="sm" />
         <h1 className="text-sm font-semibold text-gray-700 dark:text-gray-200">Statistiques</h1>
         <Link href="/tendances" className="ml-auto text-xs text-gray-500 hover:text-blue-600 transition-colors">
           Tendances →
@@ -148,10 +153,7 @@ export default function StatsPage() {
             {/* By category */}
             <section className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 shadow-xs">
               <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-4">Par catégorie</h2>
-              <BarChart
-                data={catEntries}
-                colorFn={(k) => CATEGORY_CONFIG[k as keyof typeof CATEGORY_CONFIG]?.color ?? "#6B7280"}
-              />
+              <BarChart data={catEntries} categories />
             </section>
 
             {/* By source */}

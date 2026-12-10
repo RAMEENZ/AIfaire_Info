@@ -4,6 +4,8 @@ import {
   CATEGORY_CONFIG,
   SOURCE_LABELS,
   permalienEvenement,
+  readableTextColor,
+  varsCategorie,
 } from "./constants";
 
 // Noms canoniques des connecteurs backend (app/pipeline/ingestor.py::CONNECTORS).
@@ -24,14 +26,29 @@ describe("constants", () => {
     expect([...ALL_CATEGORIES].sort()).toEqual(Object.keys(CATEGORY_CONFIG).sort());
   });
 
-  it("chaque catégorie a un label, une couleur, une icône et une lettre", () => {
+  it("chaque catégorie a un label, une couleur et une icône", () => {
     for (const cat of ALL_CATEGORIES) {
       const cfg = CATEGORY_CONFIG[cat];
       expect(cfg.label).toBeTruthy();
       expect(cfg.color).toMatch(/^#[0-9A-Fa-f]{6}$/);
       expect(cfg.icon).toBeTruthy();
-      expect(cfg.letter).toBeTruthy();
     }
+  });
+
+  it("les icônes sont toutes distinctes", () => {
+    // Elles identifient seules la catégorie d'un marqueur sur la carte : les
+    // lettres qu'elles remplacent faisaient se côtoyer « P » (Pollution) et
+    // « Po » (Politique), « C », « Cu » et « Cy ».
+    const icones = ALL_CATEGORIES.map((c) => CATEGORY_CONFIG[c].icon);
+    expect(new Set(icones).size).toBe(icones.length);
+  });
+
+  it("varsCategorie expose la couleur et un texte lisible dessus", () => {
+    const vars = varsCategorie("meteo") as Record<string, string>;
+    expect(vars["--c"]).toBe(CATEGORY_CONFIG.meteo.color);
+    expect(vars["--c-txt"]).toBe(readableTextColor(CATEGORY_CONFIG.meteo.color));
+    // Catégorie inconnue (donnée plus récente que le front) : gris neutre.
+    expect((varsCategorie("inconnue") as Record<string, string>)["--c"]).toBe("#6B7280");
   });
 });
 
