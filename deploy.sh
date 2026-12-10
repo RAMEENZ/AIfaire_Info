@@ -180,9 +180,9 @@ verifier_nginx() {
   # VALIDER AVANT DE TOUCHER au conteneur qui sert. Une configuration invalide
   # ferait tomber le site entier ; ici, l'échec laisse nginx intact et servant
   # l'ancienne configuration. `compose run` monte le fichier à neuf (donc la
-  # bonne version) et rejoint le réseau du projet — sans quoi `nginx -t`
-  # échouerait à résoudre backend:8000 et frontend:3000, qui tournent déjà
-  # puisque l'étape 4 les a validés.
+  # bonne version) et rejoint le réseau du projet, comme le vrai conteneur.
+  # (Les services sont désormais résolus à chaque requête, et non au
+  # chargement : `nginx -t` ne dépend plus de leur présence.)
   local sortie_test
   if ! sortie_test="$(docker compose run --rm --no-deps nginx nginx -t 2>&1)"; then
     err "nginx : la configuration du dépôt est INVALIDE — conteneur laissé intact"

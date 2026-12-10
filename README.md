@@ -210,7 +210,7 @@ Architecture : tout le trafic entre via Cloudflare Tunnel — aucun port web exp
 - Ports Docker bindés sur `127.0.0.1` (pas d'accès direct IP:port depuis Internet)
 - Doc API fermée par défaut (`ENABLE_DOCS=false`)
 - Headers de sécurité nginx (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, HSTS)
-- Résolution DNS Docker dynamique (`resolver 127.0.0.11 valid=30s`) — évite les 502 après restart
+- Résolution DNS Docker dynamique (`resolver 127.0.0.11` **et** `proxy_pass` par variable — le `resolver` seul ne sert à rien avec un nom écrit en dur) : un conteneur recréé à une autre IP est retrouvé seul, et nginx démarre même si un service manque
 
 Voir [`security/README.md`](security/README.md) pour les scripts de durcissement, backups chiffrés et config Cloudflare WAF.
 
