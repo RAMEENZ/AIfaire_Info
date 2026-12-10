@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 
 import { ALL_CATEGORIES, CATEGORY_CONFIG, API_BASE_URL, varsCategorie } from "@/lib/constants";
 import { DEPT_CODE_TO_NAME } from "@/lib/departments";
-import Wordmark from "@/components/Wordmark";
+import EnTetePage from "@/components/EnTetePage";
 
 // Ligne brute de /api/stats/history : agrégat jour × catégorie × département
 // (département "" = national/non localisé). Alimenté chaque nuit avant la
@@ -220,22 +219,7 @@ export default function TendancesPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <header className="flex items-center gap-4 px-4 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-xs">
-        <Link
-          href="/"
-          className="flex items-center gap-1 text-xs text-gray-500 hover:text-blue-600 transition-colors"
-        >
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          Retour
-        </Link>
-        <Wordmark taille="sm" />
-        <h1 className="text-sm font-semibold text-gray-700 dark:text-gray-200">Tendances</h1>
-        <Link href="/stats" className="ml-auto text-xs text-gray-500 hover:text-blue-600 transition-colors">
-          Statistiques →
-        </Link>
-      </header>
+      <EnTetePage titre="Tendances" courant="/tendances" />
 
       <main className="max-w-3xl mx-auto px-4 py-8 space-y-8">
         {/* Sélecteur de période */}

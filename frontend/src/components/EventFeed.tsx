@@ -12,6 +12,7 @@ import { partager } from "@/lib/partage";
 import { toast } from "@/lib/toast";
 import { basculerFavori, estFavori } from "@/lib/favoris";
 import { Categorie, Event } from "@/lib/types";
+import { IconeRepere } from "./Icones";
 
 type Tab = "all" | "local" | "national";
 
@@ -284,9 +285,10 @@ function EventCard({
                 rel="noopener noreferrer"
                 onClick={(ev) => ev.stopPropagation()}
                 className="text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
-                title="Voir le lieu sur Google Maps"
+                title="Voir le lieu sur Google Maps (nouvel onglet)"
               >
-                📍 Carte
+                <IconeRepere className="w-2.5 h-2.5 inline -mt-0.5 mr-0.5" />
+                Google Maps
               </a>
             )}
           </div>
@@ -732,7 +734,9 @@ export default function EventFeed({
   };
 
   const tabClass = (t: Tab) =>
-    `px-2 py-1 text-xs rounded transition-colors ${
+    // whitespace-nowrap : vers 1100 px de large, « Tous (28) » se coupait
+    // en deux lignes et la barre d'onglets doublait de hauteur.
+    `px-2 py-1 text-xs rounded transition-colors whitespace-nowrap ${
       tab === t
         ? "bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-medium"
         : "text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
@@ -787,11 +791,22 @@ export default function EventFeed({
                 setCompactMode(next);
                 ecrireStockage("faire-info-compact", next ? "1" : "0");
               }}
-              aria-label={compactMode ? "☰ Détaillé" : "☷ Compact"}
-              title={compactMode ? "Passer en vue détaillée" : "Passer en vue compacte"}
-              className="text-[10px] px-1 py-0.5 rounded-[var(--radius)] border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60 cursor-pointer"
+              // Interrupteur : libellé fixe, état porté par aria-pressed (un
+              // libellé qui change ET un état se contredisaient à l'oral).
+              aria-pressed={compactMode}
+              title={compactMode ? "Revenir à la vue détaillée" : "Passer en vue compacte"}
+              className={`text-[10px] px-1 py-0.5 rounded-[var(--radius)] border cursor-pointer transition-colors ${
+                compactMode
+                  ? "border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300"
+                  : "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60"
+              }`}
             >
-              {compactMode ? "☰ Détaillé" : "☷ Compact"}
+              <span className="inline-flex items-center gap-1">
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+                Compact
+              </span>
             </button>
           </div>
         </div>
@@ -866,10 +881,10 @@ export default function EventFeed({
           </ul>
         </div>
         <div className="flex gap-1 items-center">
-          <button className={tabClass("all")} onClick={() => setTab("all")}>
+          <button className={tabClass("all")} aria-pressed={tab === "all"} onClick={() => setTab("all")}>
             Tous ({searchFiltered.length})
           </button>
-          <button className={tabClass("local")} onClick={() => setTab("local")}>
+          <button className={tabClass("local")} aria-pressed={tab === "local"} onClick={() => setTab("local")}>
             <span className="inline-flex items-center gap-0.5">
               <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
@@ -877,7 +892,7 @@ export default function EventFeed({
               Carte ({localCount})
             </span>
           </button>
-          <button className={tabClass("national")} onClick={() => setTab("national")}>
+          <button className={tabClass("national")} aria-pressed={tab === "national"} onClick={() => setTab("national")}>
             National ({nationalCount})
           </button>
           <button

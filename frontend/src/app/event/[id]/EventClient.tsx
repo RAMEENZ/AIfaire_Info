@@ -8,7 +8,7 @@ import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 
 import { API_BASE_URL, CATEGORY_CONFIG, GRAVITE_CONFIG, readableTextColor, varsCategorie } from "@/lib/constants";
-import Wordmark from "@/components/Wordmark";
+import EnTetePage from "@/components/EnTetePage";
 import { Event } from "@/lib/types";
 
 const fetcher = async (url: string): Promise<Event> => {
@@ -41,18 +41,10 @@ export default function EventClient() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <header className="flex items-center gap-4 px-4 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-xs">
-        <a
-          href={event ? `/?event=${event.id}` : "/"}
-          className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-        >
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          Voir sur la carte
-        </a>
-        <Wordmark taille="sm" />
-      </header>
+      <EnTetePage
+        retourHref={event ? `/?event=${event.id}` : "/"}
+        retourLibelle="Voir sur la carte"
+      />
 
       <main className="max-w-2xl mx-auto px-4 py-8">
         {isLoading && (

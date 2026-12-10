@@ -271,9 +271,17 @@ export default function StatusBar({
           />
           <span className="hidden sm:inline">{STATUS_LABEL[globalStatus]}</span>
         </div>
+        {/* « À propos » vit ici plutôt que dans l'en-tête, où un bouton « i »
+            sans libellé s'ajoutait à treize autres contrôles. */}
+        <a
+          href="/a-propos"
+          className="hidden md:inline text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
+        >
+          À propos
+        </a>
         {versionInfo && (
           <span
-            className="hidden xl:inline text-[10px] text-gray-400 dark:text-gray-500 font-mono"
+            className="hidden xl:inline text-[10px] text-gray-500 dark:text-gray-400 font-mono"
             title={`v${versionInfo.version} · commit ${versionInfo.commit?.slice(0, 8) ?? "?"} · uptime ${Math.floor(versionInfo.uptime_seconds / 3600)}h${String(Math.floor((versionInfo.uptime_seconds % 3600) / 60)).padStart(2, "0")} · env ${versionInfo.env}`}
           >
             v{versionInfo.version}{versionInfo.commit ? ` · ${versionInfo.commit.slice(0, 7)}` : ""}

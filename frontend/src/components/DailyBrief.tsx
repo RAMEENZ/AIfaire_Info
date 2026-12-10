@@ -4,7 +4,7 @@ import useSWR from "swr";
 import { API_BASE_URL, GRAVITE_CONFIG } from "@/lib/constants";
 import { DEPT_CODE_TO_NAME } from "@/lib/departments";
 import { imprimerBrief } from "@/lib/exportPdf";
-import { IconeJournal } from "./Icones";
+import { IconeImprimer, IconeJournal } from "./Icones";
 
 interface BriefData {
   date: string;
@@ -188,9 +188,10 @@ export default function DailyBrief({ pinnedDept }: { pinnedDept?: string | null 
           </p>
           <button
             onClick={() => imprimerBrief(`Brief du ${new Date(data.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}`, data.content)}
-            className="mt-1.5 text-[10px] font-medium text-blue-600 dark:text-blue-300 hover:underline"
+            className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-medium text-blue-600 dark:text-blue-300 hover:underline"
           >
-            🖨 Imprimer / Exporter en PDF
+            <IconeImprimer className="w-3 h-3" />
+            Imprimer ou enregistrer en PDF
           </button>
           {pinnedDept && <LocalBriefPanel dept={pinnedDept} />}
           <BriefArchive latestGeneratedAt={data.generated_at} />

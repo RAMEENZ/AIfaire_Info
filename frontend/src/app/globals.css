@@ -11,7 +11,7 @@
   /*
     Pass 2026-12 — thème visuel unifié.
 
-    Avant : coins à 2 px sur les boutons de filtres (rounded-[var(--radius)]) contre
+    Avant : coins à 2 px sur les boutons de filtres (rounded-sm) contre
     6 px sur les popups et le menu (rounded-md/lg), ombres quasi absentes,
     badges de gravité en pastilles colorées disparates. Résultat : chaque
     composant semblait venu d'une autre application.
@@ -114,21 +114,6 @@ main {
   .btn-filtre:active {
     transform: translateY(0);
     box-shadow: var(--shadow-soft);
-  }
-
-  /* Carte d'événement : panneau blanc/sombre avec ombre douce et coins
-     uniformes, séparée du fil par un filet au lieu d'une simple bordure. */
-  .carte-event {
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-soft);
-    border: 1px solid var(--color-gray-200, #e5e7eb);
-    transition: box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-  }
-  .carte-event:hover {
-    box-shadow: var(--shadow-pop);
-  }
-  .dark .carte-event {
-    border-color: var(--color-gray-700, #374151);
   }
 
   /* Badge plein : la couleur en fond, un texte choisi pour être lisible. */

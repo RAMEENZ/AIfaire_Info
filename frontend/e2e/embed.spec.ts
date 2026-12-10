@@ -9,7 +9,7 @@ test.describe("Page /embed", () => {
       })
     );
     await page.goto("/embed");
-    await expect(page.getByText("(ai)Faire Info")).toBeVisible();
+    await expect(page.getByRole("link", { name: /\(ai\)Faire Info/ })).toBeVisible();
     // La carte Leaflet doit se monter (conteneur leaflet présent)
     await expect(page.locator(".leaflet-container").first()).toBeVisible({ timeout: 10_000 });
   });

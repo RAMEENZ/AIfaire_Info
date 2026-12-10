@@ -32,3 +32,19 @@ export function frappeDansUnChamp(): boolean {
     (el as HTMLElement).isContentEditable === true
   );
 }
+
+/**
+ * Liste unique des raccourcis, affichée par l'aide « ? » et par la page
+ * À propos (qui en tenait une copie, déjà désynchronisée).
+ */
+export const RACCOURCIS: { touches: string; action: string }[] = [
+  { touches: "/", action: "Rechercher dans le fil" },
+  { touches: "↑ / ↓", action: "Naviguer entre les événements" },
+  { touches: "Échap", action: "Effacer la recherche / fermer" },
+  { touches: "t", action: "Aller aux tendances" },
+  { touches: "s", action: "Aller aux statistiques" },
+  { touches: "d", action: "Effacer le département sélectionné" },
+  { touches: "e", action: "Copier le code d'intégration (iframe)" },
+  { touches: "f", action: "Aller aux favoris" },
+  { touches: "?", action: "Afficher l'aide des raccourcis" },
+];

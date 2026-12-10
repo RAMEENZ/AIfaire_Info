@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 
 import { API_BASE_URL } from "@/lib/constants";
 import type { Event } from "@/lib/types";
+import Wordmark from "@/components/Wordmark";
 
 const MapWrapper = dynamic(() => import("@/components/MapWrapper"), {
   ssr: false,
@@ -43,26 +44,37 @@ function EmbedContent() {
           onSelectEvent={setSelected}
         />
       </div>
-      {selected && (
-        <div className="border-t border-gray-200 dark:border-gray-700 px-3 py-2 text-xs bg-white dark:bg-gray-800">
+      {/* Bandeau sous la carte, et non par-dessus : la signature posée en
+          absolu chevauchait l'attribution OpenStreetMap / IGN (obligatoire)
+          dans le coin inférieur droit. */}
+      <div className="flex items-center gap-3 border-t border-gray-200 dark:border-gray-700 px-3 py-1.5 text-xs bg-white dark:bg-gray-800 min-h-8">
+        {selected ? (
           <a
             href={selected.source_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-gray-900 dark:text-gray-100 hover:text-blue-700 dark:hover:text-blue-400"
+            className="flex-1 min-w-0 truncate font-medium text-gray-900 dark:text-gray-100 hover:text-blue-700 dark:hover:text-blue-400"
           >
             {selected.titre}
           </a>
-        </div>
-      )}
-      <a
-        href="/"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="absolute bottom-1 right-1 text-[9px] text-gray-400 hover:text-blue-500 bg-white/80 dark:bg-gray-800/80 px-1 rounded"
-      >
-        (ai)Faire Info
-      </a>
+        ) : (
+          <span className="flex-1 min-w-0 truncate text-gray-500 dark:text-gray-400">
+            {events.length > 0
+              ? "Touchez un marqueur pour afficher l'événement."
+              : "Actualité géolocalisée des dernières 48 h."}
+          </span>
+        )}
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 inline-flex items-center gap-1 text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400"
+          aria-label="(ai)Faire Info — ouvrir le site dans un nouvel onglet"
+        >
+          <Wordmark taille="sm" />
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
     </div>
   );
 }

@@ -7,10 +7,13 @@ import { fr } from "date-fns/locale";
 
 import { CATEGORY_CONFIG, GRAVITE_CONFIG, readableTextColor, varsCategorie } from "@/lib/constants";
 import { lireFavoris, retirerFavori, type Favori } from "@/lib/favoris";
-import Wordmark from "@/components/Wordmark";
+import EnTetePage from "@/components/EnTetePage";
+import { IconeRepere } from "@/components/Icones";
 
 export default function FavorisPage() {
-  const [favoris, setFavoris] = useState<Favori[]>([]);
+  // null tant que le stockage n'est pas lu : sinon l'état « aucun favori »
+  // s'affichait un instant avant la liste à chaque visite.
+  const [favoris, setFavoris] = useState<Favori[] | null>(null);
 
   useEffect(() => {
     setFavoris(lireFavoris());
@@ -18,38 +21,30 @@ export default function FavorisPage() {
 
   const supprimer = (id: string) => {
     retirerFavori(id);
-    setFavoris((prev) => prev.filter((f) => f.id !== id));
+    setFavoris((prev) => (prev ?? []).filter((f) => f.id !== id));
   };
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <header className="flex items-center gap-4 px-4 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-xs">
-        <Link
-          href="/"
-          className="flex items-center gap-1 text-xs text-gray-500 hover:text-blue-600 transition-colors"
-        >
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          Retour
-        </Link>
-        <Wordmark taille="sm" avecInfo={false} />
-        <h1 className="text-sm font-semibold text-gray-700 dark:text-gray-200">★ Favoris ({favoris.length})</h1>
-      </header>
+      <EnTetePage titre={favoris ? `Favoris (${favoris.length})` : "Favoris"} courant="/favoris" />
 
       <main className="max-w-2xl mx-auto px-4 py-8">
-        {favoris.length === 0 ? (
+        {favoris === null ? null : favoris.length === 0 ? (
           <div className="text-center py-16">
-            <p className="text-4xl mb-3">★</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">Aucun favori pour le moment</p>
-            <p className="text-xs text-gray-400 dark:text-gray-500">
-              Cliquez sur l'étoile d'un événement pour le retrouver ici.
+            <p className="text-4xl mb-3 text-gray-300 dark:text-gray-600" aria-hidden="true">★</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">Aucun favori pour le moment</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              Cliquez sur l&apos;étoile d&apos;un événement pour le retrouver ici.
             </p>
             <Link href="/" className="inline-block mt-4 text-xs text-blue-600 dark:text-blue-400 hover:underline">
               ← Retour à la carte
             </Link>
           </div>
         ) : (
+          <>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+            Enregistrés dans ce navigateur uniquement. Le lien ouvre l&apos;article d&apos;origine.
+          </p>
           <ul className="space-y-2">
             {favoris.map((f) => {
               const cat = CATEGORY_CONFIG[f.categorie as keyof typeof CATEGORY_CONFIG];
@@ -66,6 +61,7 @@ export default function FavorisPage() {
                     className="cat-teinte w-7 h-7 rounded-full border flex items-center justify-center text-sm shrink-0 mt-0.5"
                     style={varsCategorie(f.categorie)}
                     title={cat?.label ?? f.categorie}
+                    role="img"
                     aria-label={cat?.label ?? f.categorie}
                   >
                     <span aria-hidden="true">{cat?.icon ?? "•"}</span>
@@ -86,7 +82,12 @@ export default function FavorisPage() {
                       >
                         {grav.label}
                       </span>
-                      {f.lieu_nom && <span>📍 {f.lieu_nom}</span>}
+                      {f.lieu_nom && (
+                        <span className="inline-flex items-center gap-0.5">
+                          <IconeRepere className="w-2.5 h-2.5" />
+                          {f.lieu_nom}
+                        </span>
+                      )}
                       <span>
                         {(() => {
                           try {
@@ -100,11 +101,11 @@ export default function FavorisPage() {
                   </div>
                   <button
                     onClick={() => supprimer(f.id)}
-                    className="text-gray-400 hover:text-red-500 transition-colors shrink-0"
+                    className="p-1 -m-1 rounded-[var(--radius)] text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors shrink-0"
                     title="Retirer des favoris"
                     aria-label={`Retirer « ${f.titre} » des favoris`}
                   >
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                       <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
                     </svg>
                   </button>
@@ -112,6 +113,7 @@ export default function FavorisPage() {
               );
             })}
           </ul>
+          </>
         )}
       </main>
     </div>
