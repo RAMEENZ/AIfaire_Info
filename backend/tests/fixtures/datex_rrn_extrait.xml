@@ -1,0 +1,1808 @@
+<soap:Envelope xmlns:ns2="http://datex2.eu/schema/2/2_0" xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <soap:Body>
+    <ns2:d2LogicalModel modelBaseVersion="2">
+      <ns2:payloadPublication xsi:type="ns2:SituationPublication" lang="fr">
+        <ns2:publicationTime>2026-12-16T14:24:34.400+01:00</ns2:publicationTime>
+        <ns2:situation id="SIT-01" version="1">
+          <ns2:situationRecord xsi:type="ns2:Accident" id="261216-001051-1" version="1">
+            <ns2:situationRecordCreationReference>frosi-S-261216-0009-frosi-SR-261216-000006</ns2:situationRecordCreationReference>
+            <ns2:situationRecordCreationTime>2026-12-16T10:50:59.140+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-12-16T10:50:59.950+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-12-16T10:51:00.838+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-12-16T10:50:59.140+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes/DIR Centre-Est</ns2:sourceIdentification>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-12-16T10:50:59.030+01:00</ns2:overallStartTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:impact>
+              <ns2:numberOfLanesRestricted>0</ns2:numberOfLanesRestricted>
+            </ns2:impact>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Accident impliquant un véhicule léger sur le toit, au niveau de Sollières.</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>description</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Point">
+              <ns2:tpegPointLocation xsi:type="ns2:TpegSimplePoint">
+                <ns2:tpegDirection>bothWays</ns2:tpegDirection>
+                <ns2:tpegSimplePointLocationType>nonLinkedPoint</ns2:tpegSimplePointLocationType>
+                <ns2:point xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>45.25272</ns2:latitude>
+                    <ns2:longitude>6.7966967</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Sollières-Sardières</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">D1006</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:point>
+              </ns2:tpegPointLocation>
+            </ns2:groupOfLocations>
+            <ns2:accidentType>accident</ns2:accidentType>
+            <ns2:groupOfVehiclesInvolved>
+              <ns2:numberOfVehicles>1</ns2:numberOfVehicles>
+              <ns2:vehicleCharacteristics>
+                <ns2:vehicleType>car</ns2:vehicleType>
+              </ns2:vehicleCharacteristics>
+            </ns2:groupOfVehiclesInvolved>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-02" version="1">
+          <ns2:situationRecord xsi:type="ns2:Accident" id="261214-002546-1" version="13">
+            <ns2:situationRecordCreationTime>2026-12-14T21:29:10.908+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-12-15T17:58:13.195+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-12-15T17:58:16.042+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-12-14T21:29:10.908+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Gendarmerie/CORG</ns2:sourceIdentification>
+              <ns2:sourceName>
+                <ns2:values>
+                  <ns2:value lang="fr">CORG 18 (Cher)</ns2:value>
+                </ns2:values>
+              </ns2:sourceName>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-12-14T21:29:10.908+01:00</ns2:overallStartTime>
+                <ns2:overallEndTime>2026-12-17T12:00:00.000+01:00</ns2:overallEndTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:impact>
+              <ns2:originalNumberOfLanes>2</ns2:originalNumberOfLanes>
+            </ns2:impact>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">situé 141 m au sud de Vierzon-Bourgneuf</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">De Toulouse vers Paris</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Point">
+              <ns2:tpegPointLocation xsi:type="ns2:TpegSimplePoint">
+                <ns2:tpegDirection>northBound</ns2:tpegDirection>
+                <ns2:tpegSimplePointLocationType>nonLinkedPoint</ns2:tpegSimplePointLocationType>
+                <ns2:point xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>47.202957</ns2:latitude>
+                    <ns2:longitude>2.0343504</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Méreau</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">A20</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:point>
+              </ns2:tpegPointLocation>
+              <ns2:pointAlongLinearElement>
+                <ns2:directionRelativeAtPoint>opposite</ns2:directionRelativeAtPoint>
+                <ns2:linearElement>
+                  <ns2:roadNumber>A0020</ns2:roadNumber>
+                </ns2:linearElement>
+                <ns2:distanceAlongLinearElement xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>0.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>18PR6G</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:distanceAlongLinearElement>
+              </ns2:pointAlongLinearElement>
+            </ns2:groupOfLocations>
+            <ns2:accidentType>accident</ns2:accidentType>
+            <ns2:groupOfVehiclesInvolved>
+              <ns2:numberOfVehicles>2</ns2:numberOfVehicles>
+              <ns2:vehicleCharacteristics>
+                <ns2:vehicleType>lorry</ns2:vehicleType>
+              </ns2:vehicleCharacteristics>
+            </ns2:groupOfVehiclesInvolved>
+            <ns2:groupOfPeopleInvolved>
+              <ns2:injuryStatus>dead</ns2:injuryStatus>
+            </ns2:groupOfPeopleInvolved>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-03" version="1">
+          <ns2:situationRecord xsi:type="ns2:RoadOrCarriagewayOrLaneManagement" id="261216-001118-104" version="1">
+            <ns2:situationRecordCreationReference>EVE_DIRCE-S-261216-0038-EVE_DIRCE-SR-261216-000046</ns2:situationRecordCreationReference>
+            <ns2:situationRecordCreationTime>2026-12-16T11:15:02.533+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-12-16T11:15:05.646+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-12-16T11:15:07.459+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-12-16T11:15:02.533+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes/DIR Centre-Est</ns2:sourceIdentification>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-12-16T11:15:02.232+01:00</ns2:overallStartTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:impact>
+              <ns2:numberOfLanesRestricted>0</ns2:numberOfLanesRestricted>
+              <ns2:originalNumberOfLanes>3</ns2:originalNumberOfLanes>
+            </ns2:impact>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">La mesure est obligatoire</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>description</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Point particulier : début : situé 146 m à l'est de Andrézieux-Bouthéon sud, fin : situé 1 m à l'ouest de La Fouillouse</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">DIR Centre-Est/District Saint-Étienne/CEI Varizelle</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">De Clermont-Ferrand vers Saint-Étienne</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Linear">
+              <ns2:tpegLinearLocation>
+                <ns2:tpegDirection>eastBound</ns2:tpegDirection>
+                <ns2:tpegLinearLocationType>segment</ns2:tpegLinearLocationType>
+                <ns2:to xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>45.522125</ns2:latitude>
+                    <ns2:longitude>4.291267</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">La Fouillouse</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">A72</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:to>
+                <ns2:from xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>45.52324</ns2:latitude>
+                    <ns2:longitude>4.289977</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">La Fouillouse</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">A72</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:from>
+              </ns2:tpegLinearLocation>
+              <ns2:linearWithinLinearElement>
+                <ns2:directionRelativeOnLinearSection>opposite</ns2:directionRelativeOnLinearSection>
+                <ns2:linearElement>
+                  <ns2:roadNumber>A0072</ns2:roadNumber>
+                </ns2:linearElement>
+                <ns2:fromPoint xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>27.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>42PR16G</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:fromPoint>
+                <ns2:toPoint xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>187.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>42PR16G</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:toPoint>
+              </ns2:linearWithinLinearElement>
+            </ns2:groupOfLocations>
+            <ns2:complianceOption>mandatory</ns2:complianceOption>
+            <ns2:roadOrCarriagewayOrLaneManagementType>roadClosed</ns2:roadOrCarriagewayOrLaneManagementType>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-04" version="1">
+          <ns2:situationRecord xsi:type="ns2:RoadOrCarriagewayOrLaneManagement" id="261216-001453-102" version="1">
+            <ns2:situationRecordCreationReference>Sirius_500575119-500575119_2</ns2:situationRecordCreationReference>
+            <ns2:situationRecordCreationTime>2026-12-16T14:04:09.000+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-12-16T14:04:09.000+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-12-16T14:05:04.492+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-12-16T14:04:09.000+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes/DIR Île-de-France</ns2:sourceIdentification>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-12-16T14:04:09.000+01:00</ns2:overallStartTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:impact>
+              <ns2:originalNumberOfLanes>5</ns2:originalNumberOfLanes>
+            </ns2:impact>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">La mesure est obligatoire</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>description</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Point particulier : début : situé 273 m à l'est de Ivry-sur-Seine, fin : situé 815 m à l'ouest de Charenton centre</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Hors voie de circulation</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">DIR Île-de-France</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">sur bretelle d'entrée</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">De Paris vers Strasbourg</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Point">
+              <ns2:externalReferencing>
+                <ns2:externalLocationCode>94A900401_1D-D243-243</ns2:externalLocationCode>
+                <ns2:externalReferencingSystem>TipiBretelle</ns2:externalReferencingSystem>
+              </ns2:externalReferencing>
+              <ns2:supplementaryPositionalDescription>
+                <ns2:affectedCarriagewayAndLanes>
+                  <ns2:carriageway>entrySlipRoad</ns2:carriageway>
+                  <ns2:lane>lane1</ns2:lane>
+                  <ns2:lengthAffected>243.0</ns2:lengthAffected>
+                </ns2:affectedCarriagewayAndLanes>
+              </ns2:supplementaryPositionalDescription>
+              <ns2:tpegPointLocation xsi:type="ns2:TpegSimplePoint">
+                <ns2:tpegDirection>eastBound</ns2:tpegDirection>
+                <ns2:tpegSimplePointLocationType>nonLinkedPoint</ns2:tpegSimplePointLocationType>
+                <ns2:point xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>48.819584</ns2:latitude>
+                    <ns2:longitude>2.4040263</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Charenton-le-Pont</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">A4</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:point>
+              </ns2:tpegPointLocation>
+              <ns2:pointAlongLinearElement>
+                <ns2:directionRelativeAtPoint>aligned</ns2:directionRelativeAtPoint>
+                <ns2:linearElement>
+                  <ns2:roadName>
+                    <ns2:values>
+                      <ns2:value lang="fr">A4</ns2:value>
+                    </ns2:values>
+                  </ns2:roadName>
+                </ns2:linearElement>
+                <ns2:distanceAlongLinearElement xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>82.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>94PR1D</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:distanceAlongLinearElement>
+              </ns2:pointAlongLinearElement>
+            </ns2:groupOfLocations>
+            <ns2:complianceOption>mandatory</ns2:complianceOption>
+            <ns2:roadOrCarriagewayOrLaneManagementType>roadClosed</ns2:roadOrCarriagewayOrLaneManagementType>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-05" version="1">
+          <ns2:situationRecord xsi:type="ns2:MaintenanceWorks" id="261216-001453-1" version="2">
+            <ns2:situationRecordCreationReference>Sirius_500575119-Sirius_500575119_1</ns2:situationRecordCreationReference>
+            <ns2:situationRecordCreationTime>2026-12-16T13:57:51.000+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-12-16T14:04:09.000+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-12-16T14:05:04.492+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-12-16T13:57:51.000+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes/DIR Île-de-France</ns2:sourceIdentification>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-12-16T13:57:51.000+01:00</ns2:overallStartTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:impact>
+              <ns2:originalNumberOfLanes>1</ns2:originalNumberOfLanes>
+              <ns2:trafficConstrictionType>carriagewayBlocked</ns2:trafficConstrictionType>
+            </ns2:impact>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Point particulier : début : situé 273 m à l'est de Ivry-sur-Seine, fin : situé 815 m à l'ouest de Charenton centre</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Hors voie de circulation</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">DIR Île-de-France</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">sur bretelle d'entrée</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">De Paris vers Strasbourg</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Point">
+              <ns2:externalReferencing>
+                <ns2:externalLocationCode>94A900401_1D-D243-243</ns2:externalLocationCode>
+                <ns2:externalReferencingSystem>TipiBretelle</ns2:externalReferencingSystem>
+              </ns2:externalReferencing>
+              <ns2:supplementaryPositionalDescription>
+                <ns2:affectedCarriagewayAndLanes>
+                  <ns2:carriageway>entrySlipRoad</ns2:carriageway>
+                  <ns2:lane>allLanesCompleteCarriageway</ns2:lane>
+                  <ns2:lengthAffected>243.0</ns2:lengthAffected>
+                </ns2:affectedCarriagewayAndLanes>
+              </ns2:supplementaryPositionalDescription>
+              <ns2:tpegPointLocation xsi:type="ns2:TpegSimplePoint">
+                <ns2:tpegDirection>eastBound</ns2:tpegDirection>
+                <ns2:tpegSimplePointLocationType>nonLinkedPoint</ns2:tpegSimplePointLocationType>
+                <ns2:point xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>48.819584</ns2:latitude>
+                    <ns2:longitude>2.4040263</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Charenton-le-Pont</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">A4</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:point>
+              </ns2:tpegPointLocation>
+              <ns2:pointAlongLinearElement>
+                <ns2:directionRelativeAtPoint>aligned</ns2:directionRelativeAtPoint>
+                <ns2:linearElement>
+                  <ns2:roadName>
+                    <ns2:values>
+                      <ns2:value lang="fr">A4</ns2:value>
+                    </ns2:values>
+                  </ns2:roadName>
+                </ns2:linearElement>
+                <ns2:distanceAlongLinearElement xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>82.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>94PR1D</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:distanceAlongLinearElement>
+              </ns2:pointAlongLinearElement>
+            </ns2:groupOfLocations>
+            <ns2:mobility>
+              <ns2:mobilityType>stationary</ns2:mobilityType>
+            </ns2:mobility>
+            <ns2:roadMaintenanceType>roadworks</ns2:roadMaintenanceType>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-06" version="1">
+          <ns2:situationRecord xsi:type="ns2:WeatherRelatedRoadConditions" id="261105-001175-1" version="2">
+            <ns2:situationRecordCreationTime>2026-11-05T10:48:34.126+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-11-05T13:35:42.007+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-11-05T13:37:13.455+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-11-05T10:48:34.126+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes/DIR Centre-Est</ns2:sourceIdentification>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-11-05T10:48:34.126+01:00</ns2:overallStartTime>
+                <ns2:overallEndTime>2027-05-28T10:00:00.000+02:00</ns2:overallEndTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Fermeture hivernale du col du Mont-Cenis.
+
+Habituellement le col est fermé pour la saison hivernale du 2ème lundi de novembre jusqu'au 2ème vendredi de mai</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>description</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">situé 13236 m à l'ouest de Frontière - Italie</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Point">
+              <ns2:tpegPointLocation xsi:type="ns2:TpegSimplePoint">
+                <ns2:tpegDirection>eastBound</ns2:tpegDirection>
+                <ns2:tpegSimplePointLocationType>nonLinkedPoint</ns2:tpegSimplePointLocationType>
+                <ns2:point xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>45.25961</ns2:latitude>
+                    <ns2:longitude>6.901247</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Lanslebourg-Mont-Cenis</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">D1006</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:point>
+              </ns2:tpegPointLocation>
+            </ns2:groupOfLocations>
+            <ns2:drivingConditionType>impossible</ns2:drivingConditionType>
+            <ns2:weatherRelatedRoadConditionType>snowOnTheRoad</ns2:weatherRelatedRoadConditionType>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-07" version="1">
+          <ns2:situationRecord xsi:type="ns2:GeneralObstruction" id="261216-001472-1" version="1">
+            <ns2:situationRecordCreationReference>Sirius_500575121-Sirius_500575121_1</ns2:situationRecordCreationReference>
+            <ns2:situationRecordCreationTime>2026-12-16T14:05:09.000+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-12-16T14:05:09.000+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-12-16T14:06:03.491+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-12-16T14:05:09.000+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes/DIR Île-de-France</ns2:sourceIdentification>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-12-16T14:05:09.000+01:00</ns2:overallStartTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:impact>
+              <ns2:originalNumberOfLanes>3</ns2:originalNumberOfLanes>
+            </ns2:impact>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Sur 400 m 
+</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>description</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">situé 478 m à l'est de A86 / A14</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">DIR Île-de-France</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">De Versailles vers Rueil-Malmaison</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Point">
+              <ns2:tpegPointLocation xsi:type="ns2:TpegSimplePoint">
+                <ns2:tpegDirection>outerRing</ns2:tpegDirection>
+                <ns2:tpegSimplePointLocationType>nonLinkedPoint</ns2:tpegSimplePointLocationType>
+                <ns2:point xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>48.90453</ns2:latitude>
+                    <ns2:longitude>2.2076225</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Nanterre</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">A86</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:point>
+              </ns2:tpegPointLocation>
+              <ns2:pointAlongLinearElement>
+                <ns2:directionRelativeAtPoint>opposite</ns2:directionRelativeAtPoint>
+                <ns2:linearElement>
+                  <ns2:roadNumber>A0086</ns2:roadNumber>
+                </ns2:linearElement>
+                <ns2:distanceAlongLinearElement xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>500.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>92PR0G</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:distanceAlongLinearElement>
+              </ns2:pointAlongLinearElement>
+            </ns2:groupOfLocations>
+            <ns2:obstructionType>obstructionOnTheRoad</ns2:obstructionType>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-08" version="1">
+          <ns2:situationRecord xsi:type="ns2:GeneralObstruction" id="261207-000888-1" version="2">
+            <ns2:situationRecordCreationReference>EVE_DIRSO-S-261207-0060-EVE_DIRSO-SR-261207-000023</ns2:situationRecordCreationReference>
+            <ns2:situationRecordCreationTime>2026-12-07T09:17:13.092+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-12-07T09:17:15.400+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-12-07T09:17:22.350+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-12-07T09:17:13.092+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes/DIR Sud-Ouest</ns2:sourceIdentification>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-12-07T09:17:12.875+01:00</ns2:overallStartTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:impact>
+              <ns2:numberOfLanesRestricted>0</ns2:numberOfLanesRestricted>
+            </ns2:impact>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Hors voie de circulation</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">DIR Sud-Ouest</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">sur bretelle d'entrée</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Point">
+              <ns2:externalReferencing>
+                <ns2:externalLocationCode>ID--0</ns2:externalLocationCode>
+                <ns2:externalReferencingSystem>TipiBretelle</ns2:externalReferencingSystem>
+              </ns2:externalReferencing>
+              <ns2:supplementaryPositionalDescription>
+                <ns2:locationDescriptor>onConnector</ns2:locationDescriptor>
+                <ns2:affectedCarriagewayAndLanes>
+                  <ns2:carriageway>entrySlipRoad</ns2:carriageway>
+                  <ns2:lengthAffected>0.0</ns2:lengthAffected>
+                </ns2:affectedCarriagewayAndLanes>
+              </ns2:supplementaryPositionalDescription>
+              <ns2:tpegPointLocation xsi:type="ns2:TpegSimplePoint">
+                <ns2:tpegDirection>southBound</ns2:tpegDirection>
+                <ns2:tpegSimplePointLocationType>nonLinkedPoint</ns2:tpegSimplePointLocationType>
+                <ns2:point xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>44.282536</ns2:latitude>
+                    <ns2:longitude>2.4254751</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Baraqueville</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">N88</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:point>
+              </ns2:tpegPointLocation>
+            </ns2:groupOfLocations>
+            <ns2:mobilityOfObstruction>
+              <ns2:mobilityType>stationary</ns2:mobilityType>
+            </ns2:mobilityOfObstruction>
+            <ns2:obstructionType>obstructionOnTheRoad</ns2:obstructionType>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-09" version="1">
+          <ns2:situationRecord xsi:type="ns2:VehicleObstruction" id="261216-001511-1" version="1">
+            <ns2:situationRecordCreationReference>Allegro-Evt-261216-000041-Allegro-Evt-261216-000041-000001</ns2:situationRecordCreationReference>
+            <ns2:situationRecordCreationTime>2026-12-16T14:16:26.000+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-12-16T14:17:37.000+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-12-16T14:17:55.220+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-12-16T14:16:26.000+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes/DIR Nord</ns2:sourceIdentification>
+              <ns2:sourceName>
+                <ns2:values>
+                  <ns2:value lang="fr">CIGT Lille</ns2:value>
+                </ns2:values>
+              </ns2:sourceName>
+              <ns2:sourceType>roadOperatorPatrol</ns2:sourceType>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-12-16T14:16:26.000+01:00</ns2:overallStartTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:impact>
+              <ns2:numberOfLanesRestricted>1</ns2:numberOfLanesRestricted>
+              <ns2:originalNumberOfLanes>2</ns2:originalNumberOfLanes>
+              <ns2:trafficConstrictionType>lanesBlocked</ns2:trafficConstrictionType>
+            </ns2:impact>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">situé 5450 m à l'ouest de Dunkerque - Port est</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">DIR Nord/District Littoral/CEI de Coudekerque</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">De Paris vers Belgique - Oostende</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Point">
+              <ns2:supplementaryPositionalDescription>
+                <ns2:affectedCarriagewayAndLanes>
+                  <ns2:carriageway>mainCarriageway</ns2:carriageway>
+                  <ns2:lane>lane1</ns2:lane>
+                </ns2:affectedCarriagewayAndLanes>
+              </ns2:supplementaryPositionalDescription>
+              <ns2:tpegPointLocation xsi:type="ns2:TpegSimplePoint">
+                <ns2:tpegDirection>eastBound</ns2:tpegDirection>
+                <ns2:tpegSimplePointLocationType>nonLinkedPoint</ns2:tpegSimplePointLocationType>
+                <ns2:point xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>50.978832</ns2:latitude>
+                    <ns2:longitude>2.224774</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Craywick</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">A16</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:point>
+              </ns2:tpegPointLocation>
+              <ns2:pointAlongLinearElement>
+                <ns2:directionRelativeAtPoint>aligned</ns2:directionRelativeAtPoint>
+                <ns2:linearElement>
+                  <ns2:roadNumber>A0016</ns2:roadNumber>
+                </ns2:linearElement>
+                <ns2:distanceAlongLinearElement xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>500.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>59PR111D</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:distanceAlongLinearElement>
+              </ns2:pointAlongLinearElement>
+            </ns2:groupOfLocations>
+            <ns2:mobilityOfObstruction>
+              <ns2:mobilityType>stationary</ns2:mobilityType>
+            </ns2:mobilityOfObstruction>
+            <ns2:vehicleObstructionType>brokenDownVehicle</ns2:vehicleObstructionType>
+            <ns2:obstructingVehicle>
+              <ns2:vehicleCharacteristics>
+                <ns2:vehicleType>lorry</ns2:vehicleType>
+              </ns2:vehicleCharacteristics>
+            </ns2:obstructingVehicle>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-10" version="1">
+          <ns2:situationRecord xsi:type="ns2:VehicleObstruction" id="261215-001669-1" version="5">
+            <ns2:situationRecordCreationTime>2026-12-15T14:14:58.893+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-12-15T16:49:26.829+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-12-15T16:49:42.023+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-12-15T14:14:58.893+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes/DIR Centre-Ouest</ns2:sourceIdentification>
+              <ns2:sourceName>
+                <ns2:values>
+                  <ns2:value lang="fr">CEI Périgueux</ns2:value>
+                </ns2:values>
+              </ns2:sourceName>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-12-15T14:14:58.893+01:00</ns2:overallStartTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">situé 7768 m au nord de Thiviers</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">DIR Centre-Ouest/District Périgueux/CEI Périgueux/PA Thiviers</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">De Limoges vers Lectoure – Agen</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Point">
+              <ns2:tpegPointLocation xsi:type="ns2:TpegSimplePoint">
+                <ns2:tpegDirection>southBound</ns2:tpegDirection>
+                <ns2:tpegSimplePointLocationType>nonLinkedPoint</ns2:tpegSimplePointLocationType>
+                <ns2:point xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>45.48415</ns2:latitude>
+                    <ns2:longitude>0.94272405</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Chaleix</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">N21</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:point>
+              </ns2:tpegPointLocation>
+              <ns2:pointAlongLinearElement>
+                <ns2:directionRelativeAtPoint>aligned</ns2:directionRelativeAtPoint>
+                <ns2:linearElement>
+                  <ns2:roadNumber>N0021</ns2:roadNumber>
+                </ns2:linearElement>
+                <ns2:distanceAlongLinearElement xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>340.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>24PR14U</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:distanceAlongLinearElement>
+              </ns2:pointAlongLinearElement>
+            </ns2:groupOfLocations>
+            <ns2:vehicleObstructionType>abandonedVehicle</ns2:vehicleObstructionType>
+            <ns2:obstructingVehicle>
+              <ns2:vehicleCharacteristics>
+                <ns2:vehicleType>car</ns2:vehicleType>
+              </ns2:vehicleCharacteristics>
+            </ns2:obstructingVehicle>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-11" version="1">
+          <ns2:situationRecord xsi:type="ns2:EnvironmentalObstruction" id="260131-000090-1" version="42">
+            <ns2:situationRecordCreationTime>2026-01-31T02:22:31.507+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-03-09T08:10:05.189+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-03-09T08:10:44.099+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-01-31T02:22:31.507+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Gendarmerie/CORG</ns2:sourceIdentification>
+              <ns2:sourceName>
+                <ns2:values>
+                  <ns2:value lang="fr">CORG 09 (Ariège)</ns2:value>
+                </ns2:values>
+              </ns2:sourceName>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-01-31T02:22:31.507+01:00</ns2:overallStartTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:impact>
+              <ns2:originalNumberOfLanes>2</ns2:originalNumberOfLanes>
+            </ns2:impact>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">A-016-RN20-2026 ( Annule et replace A-010(TER)-RN20-2026)
+tous les usagers (véhicules, cycliste et piétons)</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>description</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">situé 11935 m au nord de L'Hospitalet-près-l'Andorre</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">DIR Sud-Ouest/District Sud (Foix)/CEI L'Hospitalet</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Point">
+              <ns2:tpegPointLocation xsi:type="ns2:TpegSimplePoint">
+                <ns2:tpegDirection>bothWays</ns2:tpegDirection>
+                <ns2:tpegSimplePointLocationType>nonLinkedPoint</ns2:tpegSimplePointLocationType>
+                <ns2:point xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>42.674904</ns2:latitude>
+                    <ns2:longitude>1.8350875</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Mérens-les-Vals</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">N20</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:point>
+              </ns2:tpegPointLocation>
+              <ns2:pointAlongLinearElement>
+                <ns2:directionRelativeAtPoint>both</ns2:directionRelativeAtPoint>
+                <ns2:linearElement>
+                  <ns2:roadNumber>N0020</ns2:roadNumber>
+                </ns2:linearElement>
+                <ns2:distanceAlongLinearElement xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>0.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>09PR86U</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:distanceAlongLinearElement>
+              </ns2:pointAlongLinearElement>
+            </ns2:groupOfLocations>
+            <ns2:management>
+              <ns2:lifeCycleManagement>
+                <ns2:end>true</ns2:end>
+              </ns2:lifeCycleManagement>
+            </ns2:management>
+            <ns2:environmentalObstructionType>rockfalls</ns2:environmentalObstructionType>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-12" version="1">
+          <ns2:situationRecord xsi:type="ns2:RoadOrCarriagewayOrLaneManagement" id="260722-001601-1" version="8">
+            <ns2:situationRecordCreationTime>2026-07-22T13:44:56.743+02:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-11-13T17:51:47.887+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-11-13T17:52:42.129+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-07-22T13:44:56.743+02:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes</ns2:sourceIdentification>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-11-16T01:00:00.000+01:00</ns2:overallStartTime>
+                <ns2:overallEndTime>2027-09-01T05:00:00.000+02:00</ns2:overallEndTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Ville de Paris</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Point">
+              <ns2:externalReferencing>
+                <ns2:externalLocationCode>75A9013B1_2D--395</ns2:externalLocationCode>
+                <ns2:externalReferencingSystem>TipiBretelle</ns2:externalReferencingSystem>
+              </ns2:externalReferencing>
+              <ns2:supplementaryPositionalDescription>
+                <ns2:affectedCarriagewayAndLanes>
+                  <ns2:carriageway>slipRoads</ns2:carriageway>
+                  <ns2:lengthAffected>395.0</ns2:lengthAffected>
+                </ns2:affectedCarriagewayAndLanes>
+              </ns2:supplementaryPositionalDescription>
+              <ns2:tpegPointLocation xsi:type="ns2:TpegSimplePoint">
+                <ns2:tpegDirection>outerRing</ns2:tpegDirection>
+                <ns2:tpegSimplePointLocationType>nonLinkedPoint</ns2:tpegSimplePointLocationType>
+                <ns2:point xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>48.848366</ns2:latitude>
+                    <ns2:longitude>2.2491663</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Paris - 16ème arrondissement</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">75000C02</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:point>
+              </ns2:tpegPointLocation>
+              <ns2:pointAlongLinearElement>
+                <ns2:directionRelativeAtPoint>aligned</ns2:directionRelativeAtPoint>
+                <ns2:linearElement>
+                  <ns2:roadName>
+                    <ns2:values>
+                      <ns2:value lang="fr">75000C02</ns2:value>
+                    </ns2:values>
+                  </ns2:roadName>
+                </ns2:linearElement>
+                <ns2:distanceAlongLinearElement xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>476.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>75PR12U</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:distanceAlongLinearElement>
+              </ns2:pointAlongLinearElement>
+            </ns2:groupOfLocations>
+            <ns2:complianceOption>mandatory</ns2:complianceOption>
+            <ns2:roadOrCarriagewayOrLaneManagementType>roadClosed</ns2:roadOrCarriagewayOrLaneManagementType>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-13" version="1">
+          <ns2:situationRecord xsi:type="ns2:RoadOrCarriagewayOrLaneManagement" id="260722-001613-1" version="6">
+            <ns2:situationRecordCreationTime>2026-07-22T13:48:37.104+02:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-11-16T15:00:54.503+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-11-16T15:01:23.860+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-07-22T13:48:37.104+02:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes</ns2:sourceIdentification>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-11-16T04:00:00.000+01:00</ns2:overallStartTime>
+                <ns2:overallEndTime>2027-08-31T10:00:00.000+02:00</ns2:overallEndTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:impact>
+              <ns2:originalNumberOfLanes>3</ns2:originalNumberOfLanes>
+            </ns2:impact>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Point particulier : début : situé 0 m au nord de Paris - Porte d'Auteuil, fin : situé 2646 m au sud de Marly-le-Roi - Le Chesnay</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">DIR Île-de-France</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">De Paris vers Cherbourg</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Linear">
+              <ns2:tpegLinearLocation>
+                <ns2:tpegDirection>westBound</ns2:tpegDirection>
+                <ns2:tpegLinearLocationType>segment</ns2:tpegLinearLocationType>
+                <ns2:to xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>48.831676</ns2:latitude>
+                    <ns2:longitude>2.1437304</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Le Chesnay</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">A13</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:to>
+                <ns2:from xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>48.846977</ns2:latitude>
+                    <ns2:longitude>2.254674</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Paris - 16ème arrondissement</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">A13</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:from>
+              </ns2:tpegLinearLocation>
+              <ns2:linearWithinLinearElement>
+                <ns2:directionRelativeOnLinearSection>aligned</ns2:directionRelativeOnLinearSection>
+                <ns2:linearElement>
+                  <ns2:roadNumber>A0013</ns2:roadNumber>
+                </ns2:linearElement>
+                <ns2:fromPoint xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>70.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>78PR9D</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:fromPoint>
+                <ns2:toPoint xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>0.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>75PR0D</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:toPoint>
+              </ns2:linearWithinLinearElement>
+            </ns2:groupOfLocations>
+            <ns2:complianceOption>mandatory</ns2:complianceOption>
+            <ns2:roadOrCarriagewayOrLaneManagementType>roadClosed</ns2:roadOrCarriagewayOrLaneManagementType>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-14" version="1">
+          <ns2:situationRecord xsi:type="ns2:AnimalPresenceObstruction" id="261216-001244-1" version="1">
+            <ns2:situationRecordCreationReference>frmar-261216-253186-frmar-261216-290818</ns2:situationRecordCreationReference>
+            <ns2:situationRecordCreationTime>2026-12-16T12:20:01.909+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-12-16T12:20:01.909+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-12-16T12:20:03.938+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-12-16T12:20:01.909+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes/DIR Méditerranée</ns2:sourceIdentification>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-12-16T12:19:15.650+01:00</ns2:overallStartTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:impact>
+              <ns2:numberOfLanesRestricted>0</ns2:numberOfLanesRestricted>
+              <ns2:originalNumberOfLanes>2</ns2:originalNumberOfLanes>
+            </ns2:impact>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">situé 1678 m à l'ouest de Pont-Florian</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">DIR Méditerranée/District Urbain/CAM</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">De Marseille vers Toulon</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Point">
+              <ns2:tpegPointLocation xsi:type="ns2:TpegSimplePoint">
+                <ns2:tpegDirection>eastBound</ns2:tpegDirection>
+                <ns2:tpegSimplePointLocationType>nonLinkedPoint</ns2:tpegSimplePointLocationType>
+                <ns2:point xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>43.28473</ns2:latitude>
+                    <ns2:longitude>5.4114013</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Marseille</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">A50</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:point>
+              </ns2:tpegPointLocation>
+              <ns2:pointAlongLinearElement>
+                <ns2:directionRelativeAtPoint>aligned</ns2:directionRelativeAtPoint>
+                <ns2:linearElement>
+                  <ns2:roadNumber>A0050</ns2:roadNumber>
+                </ns2:linearElement>
+                <ns2:distanceAlongLinearElement xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>500.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>13PR1D</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:distanceAlongLinearElement>
+              </ns2:pointAlongLinearElement>
+            </ns2:groupOfLocations>
+            <ns2:alive>false</ns2:alive>
+            <ns2:animalPresenceType>animalsOnTheRoad</ns2:animalPresenceType>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-15" version="1">
+          <ns2:situationRecord xsi:type="ns2:MaintenanceWorks" id="260303-001546-1" version="1">
+            <ns2:situationRecordCreationTime>2026-03-03T15:31:12.444+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-03-03T15:31:12.444+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-03-03T15:33:29.252+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-03-03T15:31:12.444+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes/DIR Méditerranée</ns2:sourceIdentification>
+              <ns2:sourceName>
+                <ns2:values>
+                  <ns2:value lang="fr">CEI Les Angles</ns2:value>
+                </ns2:values>
+              </ns2:sourceName>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-03-12T09:16:00.000+01:00</ns2:overallStartTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Raccordement fibre optique</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>description</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">DIR Méditerranée/District Rhône Cévennes/CEI Les Angles</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Point">
+              <ns2:tpegPointLocation xsi:type="ns2:TpegSimplePoint">
+                <ns2:tpegDirection>bothWays</ns2:tpegDirection>
+                <ns2:tpegSimplePointLocationType>nonLinkedPoint</ns2:tpegSimplePointLocationType>
+                <ns2:point xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>43.95063</ns2:latitude>
+                    <ns2:longitude>4.7095</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Saze</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">N100</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:point>
+              </ns2:tpegPointLocation>
+              <ns2:pointAlongLinearElement>
+                <ns2:directionRelativeAtPoint>both</ns2:directionRelativeAtPoint>
+                <ns2:linearElement>
+                  <ns2:roadNumber>N0100</ns2:roadNumber>
+                </ns2:linearElement>
+                <ns2:distanceAlongLinearElement xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>490.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>30PR12U</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:distanceAlongLinearElement>
+              </ns2:pointAlongLinearElement>
+            </ns2:groupOfLocations>
+            <ns2:roadworksScale>medium</ns2:roadworksScale>
+            <ns2:subjects>
+              <ns2:subjectTypeOfWorks>buriedServices</ns2:subjectTypeOfWorks>
+            </ns2:subjects>
+            <ns2:roadMaintenanceType>repairWork</ns2:roadMaintenanceType>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-16" version="1">
+          <ns2:situationRecord xsi:type="ns2:SpeedManagement" id="260131-000090-112" version="9">
+            <ns2:situationRecordCreationTime>2026-03-06T14:22:20.756+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-03-09T08:10:05.189+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-03-09T08:10:44.099+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-03-06T14:22:20.756+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes/DIR Sud-Ouest</ns2:sourceIdentification>
+              <ns2:sourceName>
+                <ns2:values>
+                  <ns2:value lang="fr">District Sud (Foix)</ns2:value>
+                </ns2:values>
+              </ns2:sourceName>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-03-09T06:00:00.000+01:00</ns2:overallStartTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:impact>
+              <ns2:originalNumberOfLanes>2</ns2:originalNumberOfLanes>
+            </ns2:impact>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Point particulier : début : situé 5639 m au sud de Ax-les-Thermes, fin : situé 11618 m au nord de L'Hospitalet-près-l'Andorre</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">DIR Sud-Ouest/District Sud (Foix)/CEI L'Hospitalet</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Linear">
+              <ns2:tpegLinearLocation>
+                <ns2:tpegDirection>bothWays</ns2:tpegDirection>
+                <ns2:tpegLinearLocationType>segment</ns2:tpegLinearLocationType>
+                <ns2:to xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>42.672256</ns2:latitude>
+                    <ns2:longitude>1.8356863</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Mérens-les-Vals</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">N20</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:to>
+                <ns2:from xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>42.678207</ns2:latitude>
+                    <ns2:longitude>1.8326333</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Mérens-les-Vals</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">N20</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:from>
+              </ns2:tpegLinearLocation>
+              <ns2:linearWithinLinearElement>
+                <ns2:directionRelativeOnLinearSection>both</ns2:directionRelativeOnLinearSection>
+                <ns2:linearElement>
+                  <ns2:roadNumber>N0020</ns2:roadNumber>
+                </ns2:linearElement>
+                <ns2:fromPoint xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>317.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>09PR86U</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:fromPoint>
+                <ns2:toPoint xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>549.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>09PR85U</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:toPoint>
+              </ns2:linearWithinLinearElement>
+            </ns2:groupOfLocations>
+            <ns2:complianceOption>mandatory</ns2:complianceOption>
+            <ns2:speedManagementType>speedRestrictionInOperation</ns2:speedManagementType>
+            <ns2:temporarySpeedLimit>50.0</ns2:temporarySpeedLimit>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-17" version="1">
+          <ns2:situationRecord xsi:type="ns2:ReroutingManagement" id="260113-001342-1" version="1">
+            <ns2:situationRecordCreationTime>2026-01-13T12:38:00.504+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-01-13T12:38:00.504+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-01-13T12:40:02.363+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-01-13T12:38:00.504+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes/DIR Île-de-France</ns2:sourceIdentification>
+              <ns2:sourceName>
+                <ns2:values>
+                  <ns2:value lang="fr">PC Tunnel et trafic Ouest (Nanterre)</ns2:value>
+                </ns2:values>
+              </ns2:sourceName>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-01-13T12:38:00.504+01:00</ns2:overallStartTime>
+                <ns2:overallEndTime>2027-01-13T12:00:00.000+01:00</ns2:overallEndTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Sortie 1 vers D7 fermée 24h/24 jusqu'en 2027</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>description</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Cause chantier</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>internalNote</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Point particulier : début : situé 2063 m au nord de Meudon centre, fin : situé 170 m au sud de Pont-de-Sèvres</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">DIR Île-de-France</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">sur bretelle de sortie</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">De Les Ulis (A10) vers Sèvres (N10)</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Point">
+              <ns2:externalReferencing>
+                <ns2:externalLocationCode>92N911801_3D-D212-197</ns2:externalLocationCode>
+                <ns2:externalReferencingSystem>TipiBretelle</ns2:externalReferencingSystem>
+              </ns2:externalReferencing>
+              <ns2:supplementaryPositionalDescription>
+                <ns2:affectedCarriagewayAndLanes>
+                  <ns2:carriageway>exitSlipRoad</ns2:carriageway>
+                  <ns2:lengthAffected>197.0</ns2:lengthAffected>
+                </ns2:affectedCarriagewayAndLanes>
+              </ns2:supplementaryPositionalDescription>
+              <ns2:tpegPointLocation xsi:type="ns2:TpegSimplePoint">
+                <ns2:tpegDirection>northBound</ns2:tpegDirection>
+                <ns2:tpegSimplePointLocationType>nonLinkedPoint</ns2:tpegSimplePointLocationType>
+                <ns2:point xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>48.826313</ns2:latitude>
+                    <ns2:longitude>2.2259395</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Sèvres</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">N118</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:point>
+              </ns2:tpegPointLocation>
+              <ns2:pointAlongLinearElement>
+                <ns2:directionRelativeAtPoint>opposite</ns2:directionRelativeAtPoint>
+                <ns2:linearElement>
+                  <ns2:roadName>
+                    <ns2:values>
+                      <ns2:value lang="fr">N118</ns2:value>
+                    </ns2:values>
+                  </ns2:roadName>
+                </ns2:linearElement>
+                <ns2:distanceAlongLinearElement xsi:type="ns2:DistanceFromLinearElementReferent">
+                  <ns2:distanceAlong>176.0</ns2:distanceAlong>
+                  <ns2:fromReferent>
+                    <ns2:referentIdentifier>92PR0G</ns2:referentIdentifier>
+                    <ns2:referentType>referenceMarker</ns2:referentType>
+                  </ns2:fromReferent>
+                </ns2:distanceAlongLinearElement>
+              </ns2:pointAlongLinearElement>
+            </ns2:groupOfLocations>
+            <ns2:complianceOption>mandatory</ns2:complianceOption>
+            <ns2:reroutingManagementType>doNotUseExit</ns2:reroutingManagementType>
+          </ns2:situationRecord>
+        </ns2:situation>
+        <ns2:situation id="SIT-18" version="1">
+          <ns2:situationRecord xsi:type="ns2:RoadOrCarriagewayOrLaneManagement" id="261105-001175-2" version="2">
+            <ns2:situationRecordCreationTime>2026-11-05T10:48:34.126+01:00</ns2:situationRecordCreationTime>
+            <ns2:situationRecordObservationTime>2026-11-05T13:35:42.007+01:00</ns2:situationRecordObservationTime>
+            <ns2:situationRecordVersionTime>2026-11-05T13:37:13.455+01:00</ns2:situationRecordVersionTime>
+            <ns2:situationRecordFirstSupplierVersionTime>2026-11-05T10:48:34.126+01:00</ns2:situationRecordFirstSupplierVersionTime>
+            <ns2:probabilityOfOccurrence>certain</ns2:probabilityOfOccurrence>
+            <ns2:source>
+              <ns2:sourceIdentification>Direction interdépartementale des routes/DIR Centre-Est</ns2:sourceIdentification>
+              <ns2:reliable>true</ns2:reliable>
+            </ns2:source>
+            <ns2:validity>
+              <ns2:validityStatus>definedByValidityTimeSpec</ns2:validityStatus>
+              <ns2:validityTimeSpecification>
+                <ns2:overallStartTime>2026-11-05T10:48:34.126+01:00</ns2:overallStartTime>
+                <ns2:overallEndTime>2027-05-28T10:10:00.000+02:00</ns2:overallEndTime>
+              </ns2:validityTimeSpecification>
+            </ns2:validity>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">Le col du Mont-Cenis est fermé pour la période hivernale.
+
+Habituellement le col est fermé pour la saison hivernale du 2ème lundi de novembre jusqu'au 2ème vendredi de mai</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>description</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:generalPublicComment>
+              <ns2:comment>
+                <ns2:values>
+                  <ns2:value lang="fr">situé 13236 m à l'ouest de Frontière - Italie</ns2:value>
+                </ns2:values>
+              </ns2:comment>
+              <ns2:commentType>locationDescriptor</ns2:commentType>
+            </ns2:generalPublicComment>
+            <ns2:groupOfLocations xsi:type="ns2:Point">
+              <ns2:tpegPointLocation xsi:type="ns2:TpegSimplePoint">
+                <ns2:tpegDirection>eastBound</ns2:tpegDirection>
+                <ns2:tpegSimplePointLocationType>nonLinkedPoint</ns2:tpegSimplePointLocationType>
+                <ns2:point xsi:type="ns2:TpegNonJunctionPoint">
+                  <ns2:pointCoordinates>
+                    <ns2:latitude>45.25961</ns2:latitude>
+                    <ns2:longitude>6.901247</ns2:longitude>
+                  </ns2:pointCoordinates>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">Lanslebourg-Mont-Cenis</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>townName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                  <ns2:name>
+                    <ns2:descriptor>
+                      <ns2:values>
+                        <ns2:value lang="fr">D1006</ns2:value>
+                      </ns2:values>
+                    </ns2:descriptor>
+                    <ns2:tpegOtherPointDescriptorType>linkName</ns2:tpegOtherPointDescriptorType>
+                  </ns2:name>
+                </ns2:point>
+              </ns2:tpegPointLocation>
+            </ns2:groupOfLocations>
+            <ns2:complianceOption>mandatory</ns2:complianceOption>
+            <ns2:placesAtWhichApplicable>onPasses</ns2:placesAtWhichApplicable>
+            <ns2:roadOrCarriagewayOrLaneManagementType>closedPermanentlyForTheWinter</ns2:roadOrCarriagewayOrLaneManagementType>
+          </ns2:situationRecord>
+        </ns2:situation>
+      </ns2:payloadPublication>
+    </ns2:d2LogicalModel>
+  </soap:Body>
+</soap:Envelope>

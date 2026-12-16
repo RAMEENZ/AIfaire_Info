@@ -10,6 +10,7 @@ Le fichier CSV est genere par `backend/scripts/build_communes_db.py`.
 from __future__ import annotations
 
 import csv
+import math
 import re
 import logging
 import os
@@ -332,3 +333,68 @@ def commune_from_text(
                 best = (span, rec)
                 break
     return _as_result(best[1]) if best else None
+
+
+# ── Communes proches d'un point ──────────────────────────────────────────────
+# Une source qui donne des COORDONNÉES (état du réseau routier, par exemple) mais
+# pas le code INSEE : sans lui, l'événement n'apparaît dans aucune vue
+# départementale (filtre sur lieu_code_insee, cf. departements.py). Chercher par
+# NOM de commune serait ambigu (« Saint-Vallier » existe dans trois départements).
+#
+# Grille de 0,2° (~22 km de côté) : une requête ne compare que les communes des
+# cases voisines, quelques centaines au plus, au lieu des 35 000.
+_GRILLE_PAS = 0.2
+_GRILLE: dict[tuple[int, int], list[dict[str, Any]]] = {}
+_GRILLE_CONSTRUITE = False
+_KM_PAR_DEGRE_LAT = 111.2
+
+
+def _case(lat: float, lon: float) -> tuple[int, int]:
+    return math.floor(lat / _GRILLE_PAS), math.floor(lon / _GRILLE_PAS)
+
+
+def _distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Distance approchée (projection équirectangulaire), exacte à mieux que 1 %
+    sur les quelques dizaines de kilomètres qui nous intéressent."""
+    dy = (lat2 - lat1) * _KM_PAR_DEGRE_LAT
+    dx = (lon2 - lon1) * _KM_PAR_DEGRE_LAT * math.cos(math.radians((lat1 + lat2) / 2))
+    return math.hypot(dx, dy)
+
+
+def _construire_grille() -> None:
+    global _GRILLE_CONSTRUITE
+    if _GRILLE_CONSTRUITE:
+        return
+    _load()
+    _GRILLE_CONSTRUITE = True
+    for rec in _BY_INSEE.values():
+        _GRILLE.setdefault(_case(rec["lat"], rec["lon"]), []).append(rec)
+
+
+def communes_proches(lat: float, lon: float, rayon_km: float = 15.0) -> list[dict[str, Any]]:
+    """Communes dont le centre est à moins de ``rayon_km`` du point, de la plus
+    proche à la plus lointaine.
+
+    Chaque résultat est le dict habituel (lat, lon, code_insee, nom, dept,
+    niveau, confiance_geo) plus ``distance_km``. Liste vide hors de France, hors
+    rayon, ou si la base locale est absente. Ne considère que les communes
+    actuelles (jamais les anciennes communes fusionnées).
+    """
+    _construire_grille()
+    if not _GRILLE:
+        return []
+    # Largeur d'une case en longitude, à cette latitude, pour borner la recherche.
+    km_case_lon = max(_GRILLE_PAS * _KM_PAR_DEGRE_LAT * math.cos(math.radians(lat)), 1.0)
+    km_case_lat = _GRILLE_PAS * _KM_PAR_DEGRE_LAT
+    r_lat = math.ceil(rayon_km / km_case_lat)
+    r_lon = math.ceil(rayon_km / km_case_lon)
+    ci, cj = _case(lat, lon)
+    trouvees: list[tuple[float, dict[str, Any]]] = []
+    for i in range(ci - r_lat, ci + r_lat + 1):
+        for j in range(cj - r_lon, cj + r_lon + 1):
+            for rec in _GRILLE.get((i, j), ()):
+                d = _distance_km(lat, lon, rec["lat"], rec["lon"])
+                if d <= rayon_km:
+                    trouvees.append((d, rec))
+    trouvees.sort(key=lambda t: t[0])
+    return [{**_as_result(rec), "distance_km": round(d, 2)} for d, rec in trouvees]

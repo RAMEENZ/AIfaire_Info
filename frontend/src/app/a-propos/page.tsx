@@ -46,6 +46,14 @@ export default function AProposPage() {
             </a>
             .
           </p>
+          <p className="mt-2">
+            Alertes ferroviaires : SNCF, flux SIRI du jeu « Horaires SNCF » du{" "}
+            <a href="https://transport.data.gouv.fr/datasets/horaires-sncf" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 underline underline-offset-2 hover:decoration-2">
+              Point d'Accès National
+            </a>{" "}
+            (licence ODbL). Événements routiers : Bison Futé, réseau routier national non concédé
+            (Licence Ouverte 2.0).
+          </p>
         </section>
 
         <section>

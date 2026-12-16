@@ -21,8 +21,8 @@ Quatorze connecteurs (`backend/app/pipeline/ingestor.py`, liste `CONNECTORS`) :
 | `vigicrues` | Vigicrues | Crue | API publique GeoJSON |
 | `renass` | USGS FDSNWS (métropole + outre-mer) | Séisme | API publique |
 | `presse_rss` | 848 flux RSS (presse, officiel, thématique) | Toutes | RSS |
-| `sncf` | Open data SNCF | Transport | API publique (Opendatasoft) |
-| `bison_fute` | Bison Futé | Transport | RSS, repli page d'accueil |
+| `sncf` | SNCF, alertes trafic (jeu « Horaires SNCF », licence ODbL) | Transport | Open data, flux SIRI SX Lite (XML) via le Point d'Accès National |
+| `bison_fute` | Bison Futé, événements du réseau routier national non concédé (Licence Ouverte 2.0) | Transport | Open data, flux DATEX II (XML) |
 | `incendies` | ici (ex-France Bleu) Provence/Azur, Sud Ouest | Incendie | RSS filtré par mots-clés |
 | `cert_fr` | CERT-FR (ANSSI) | Cyber | RSS |
 | `irsn` | ASNR (ex-IRSN/ASN) | Nucléaire | RSS |
