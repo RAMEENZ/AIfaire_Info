@@ -72,28 +72,49 @@ async def test_opensky_ciel_calme_n_est_pas_une_erreur(monkeypatch):
 
 # ── SNCF ────────────────────────────────────────────────────────────────────
 
-async def test_sncf_tous_les_jeux_en_echec_signale(monkeypatch):
+# Flux SIRI Situation Exchange valide, sans aucune situation : un vrai retour au calme.
+_SIRI_VIDE = (b'<Siri xmlns="http://www.siri.org.uk/siri"><ServiceDelivery>'
+              b'<SituationExchangeDelivery version="2.0"/></ServiceDelivery></Siri>')
+
+
+async def test_sncf_flux_en_erreur_signale(monkeypatch):
     monkeypatch.setattr(sncf.httpx, "AsyncClient", _fake_client(lambda url: _FakeResponse(404)))
     c = sncf.SNCFConnector()
     assert await c.run() == []
     assert c.last_error and "SNCF" in c.last_error
 
 
-async def test_sncf_reponse_vide_n_est_pas_une_erreur(monkeypatch):
+async def test_sncf_flux_valide_sans_perturbation_n_est_pas_une_erreur(monkeypatch):
     monkeypatch.setattr(sncf.httpx, "AsyncClient",
-                        _fake_client(lambda url: _FakeResponse(200, {"results": []})))
+                        _fake_client(lambda url: _FakeResponse(200, content=_SIRI_VIDE)))
     c = sncf.SNCFConnector()
     assert await c.run() == []
     assert c.last_error is None
 
 
+async def test_sncf_reponse_illisible_signale(monkeypatch):
+    """Une page d'erreur en 200 n'est pas un retour au calme."""
+    monkeypatch.setattr(sncf.httpx, "AsyncClient",
+                        _fake_client(lambda url: _FakeResponse(200, content=b"<html>maintenance</html>")))
+    c = sncf.SNCFConnector()
+    assert await c.run() == []
+    assert c.last_error and "SNCF" in c.last_error
+
+
 # ── Bison Futé ──────────────────────────────────────────────────────────────
 
-async def test_bison_fute_aucune_source_signale(monkeypatch):
+async def test_bison_fute_source_injoignable_signale(monkeypatch):
     monkeypatch.setattr(bison_fute.httpx, "AsyncClient", _fake_client(_raise_network))
     c = bison_fute.BisonFuteConnector()
     assert await c.run() == []
     assert c.last_error
+
+
+async def test_bison_fute_flux_en_erreur_signale(monkeypatch):
+    monkeypatch.setattr(bison_fute.httpx, "AsyncClient", _fake_client(lambda url: _FakeResponse(404)))
+    c = bison_fute.BisonFuteConnector()
+    assert await c.run() == []
+    assert c.last_error and "Bison Futé" in c.last_error
 
 
 # ── Ingesteur : l'erreur protège les événements en cours ────────────────────

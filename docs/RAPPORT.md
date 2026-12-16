@@ -125,8 +125,8 @@ Un cycle complet prend **~1 à 2 minutes** (ex. 148 événements en ~1 min 40).
 | **RéNaSS / USGS FDSNWS** | Séismes | API publique |
 | ~~Enedis~~ | ~~Coupures électriques~~ | Retiré 07/2026 — dataset temps réel disparu du portail open data |
 | **Presse RSS** | Toutes catégories | **~868 flux** (presse nationale + régionale) |
-| **SNCF** | Transport ferroviaire | API |
-| **Bison Futé** | Trafic routier | RSS |
+| **SNCF** | Transport ferroviaire | Flux SIRI SX Lite (XML) |
+| **Bison Futé** | Trafic routier | Flux DATEX II (XML) |
 | **Incendies** | Feux | RSS régionaux |
 | **CERT-FR (ANSSI)** | Cybersécurité | RSS |
 | **IRSN / ASN** | Nucléaire | RSS |

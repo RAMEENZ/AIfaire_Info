@@ -1,0 +1,454 @@
+<Siri xmlns="http://www.siri.org.uk/siri" version="2.0">
+  <ServiceDelivery>
+    <SituationExchangeDelivery version="2.0">
+      <ResponseTimestamp>2026-12-16T13:27:26.945Z</ResponseTimestamp>
+      <Situations>
+        <PtSituationElement>
+          <CreationTime>2026-12-16T13:02:52.012Z</CreationTime>
+          <ParticipantRef>PAK</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::4215366123175085585:LOC</SituationNumber>
+          <Version>2026121601025201</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-16T14:02:00+01:00</StartTime>
+            <EndTime>2026-12-16T15:15:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>general</ScopeType>
+          <Summary xml:lang="FR">Obstacle sur la voie à Salon</Summary>
+          <Summary xml:lang="EN">Obstacle on the tracks in Salon</Summary>
+          <Description xml:lang="FR">Obstacle sur la voie à Salon, le trafic est interrompu dans les 2 sens entre Miramas et Avignon via Cavaillon.  Des retards et des suppressions sont à prévoir. Reprise de la circulation prévue à 15H00.</Description>
+          <Description xml:lang="EN">There isan obstacle on the tracks in Salon; traffic is halted in both directions between Miramas and Avignon via Cavaillon.Delays and service cancellations are expected. Service is expected to resume at 3:00 p.m.</Description>
+          <Detail xml:lang="FR">&lt;p&gt;Obstacle sur la voie à Salon, le trafic est interrompu dans les deux sens entre Miramas et Avignon via Cavaillon. Des retards et des suppressions sont à prévoir. Prévision de reprise normale de la circulation à 15H00.  Informations sur vos canaux habituels. &lt;/p&gt;</Detail>
+          <Detail xml:lang="EN">&lt;p&gt;Due toan obstruction on the tracks in Salon, service is suspended in both directions between Miramas and Avignon via Cavaillon.Delays and service cancellations are expected. Service is expected to resume normally at3:00 p.m. Stay tuned to your usual channels for updates. &lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-16T13:02:52.012Z</CreationTime>
+          <ParticipantRef>PAK</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::7643349107008483240:LOC</SituationNumber>
+          <Version>2026121601025201</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-16T14:02:00+01:00</StartTime>
+            <EndTime>2026-12-16T15:15:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>vehicleJourney</ScopeType>
+          <Summary xml:lang="FR">Obstacle sur la voie à Salon.</Summary>
+          <Summary xml:lang="EN">Obstacle on the tracks in Salon.</Summary>
+          <Detail xml:lang="FR">&lt;p&gt;🕙 Information de : &lt;span style="font-family:Arial Black"&gt;&lt;b&gt;14h02&lt;/b&gt;&lt;/span&gt;&lt;/p&gt;&lt;p&gt;🔴 Obstacle sur la voie à Salon.&lt;/p&gt;&lt;p&gt;🔴 Le trafic est interrompu dans les deux sens entre Miramas et Avignon via Cavaillon.&lt;/p&gt;&lt;p&gt; ➡️ Des retards et des suppressions sont à prévoir.&lt;/p&gt;&lt;p&gt;⏳ Reprise du trafic prévue à 15H00.&lt;/p&gt;&lt;p&gt;Informations sur vos canaux habituels. &lt;/p&gt;</Detail>
+          <Detail xml:lang="EN">&lt;p&gt;🕙 Update as of &lt;span style="font-family:Arial Black"&gt;&lt;b&gt;2&lt;/b&gt;&lt;/span&gt;:02 p.m.&lt;/p&gt;&lt;p&gt;🔴Obstacle on the tracks in Salon.&lt;/p&gt;&lt;p&gt;🔴 Traffic is halted in both directions between Miramas and Avignon via Cavaillon.&lt;/p&gt;&lt;p&gt; ➡️Delays and service cancellations are expected.&lt;/p&gt;&lt;p&gt;⏳ Service is expected to resume at 3: 00 PM.&lt;/p&gt;&lt;p&gt;Stay tuned to your usual channels for updates. &lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-16T12:21:00Z</CreationTime>
+          <ParticipantRef>OUI</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::8261801140876400707:LOC</SituationNumber>
+          <Version>2026121612210000</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-16T13:21:00+01:00</StartTime>
+            <EndTime>2026-12-16T14:47:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>vehicleJourney</ScopeType>
+          <Summary xml:lang="FR">Trafic perturbé</Summary>
+          <Summary xml:lang="EN">Traffic Disruptions</Summary>
+          <Description xml:lang="FR">Le trafic est perturbé. 
+
+Cause : panne de signalisation à BORDEAUX SAINT-JEAN.</Description>
+          <Description xml:lang="EN">Traffic is disrupted. 
+
+Cause: signalling failurein Bordeaux Saint-Jean.</Description>
+          <Detail xml:lang="FR">&lt;p&gt;Les équipes du gestionnaire du réseau ferré sont en cours d'intervention.&lt;/p&gt;&lt;p&gt;Cause : panne de signalisation à BORDEAUX SAINT-JEAN.&lt;/p&gt;</Detail>
+          <Detail xml:lang="EN">&lt;p&gt;The rail network operator's crews are currently on the scene.&lt;/p&gt;&lt;p&gt;Cause: Signalling failureat Bordeaux Saint-Jean.&lt;/p&gt;&lt;p&gt;    &lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-16T11:33:37.576Z</CreationTime>
+          <ParticipantRef>COP PARIS NORD</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::3138532148867238439:LOC</SituationNumber>
+          <Version>2026121611333757</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-16T12:33:00+01:00</StartTime>
+            <EndTime>2026-12-16T15:10:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>vehicleJourney</ScopeType>
+          <Summary xml:lang="FR">Plus d'information :</Summary>
+          <Summary xml:lang="EN">More information:</Summary>
+          <Detail xml:lang="FR">&lt;p&gt;Un incident sur le réseau de notre fournisseur électrique perturbe actuellement la circulation des trains. La circulation reprendra dès que les conditions le permettront.&lt;/p&gt;</Detail>
+          <Detail xml:lang="EN">&lt;p&gt;An incident on our electricity provider's network is currently disrupting train service. Service will resume as soon as conditions permit.&lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-16T11:35:47.240Z</CreationTime>
+          <ParticipantRef>EST,ATL,SUD-EST,NORD,IC,OUI</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::2153390490362150271:LOC</SituationNumber>
+          <Version>2026121611354724</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-16T12:35:00+01:00</StartTime>
+            <EndTime>2026-12-16T16:42:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>vehicleJourney</ScopeType>
+          <Summary xml:lang="FR">Reprise progressive du trafic</Summary>
+          <Summary xml:lang="EN">Gradual resumption of traffic</Summary>
+          <Description xml:lang="FR">Le trafic reprend progressivement depuis .
+
+Quelques retards sont encore à prévoir.
+
+Cause : un train a heurté un animal à PARIS-MONTPARNASSE.</Description>
+          <Description xml:lang="EN">Traffic has beengraduallyreturning to normal since    .
+
+Some delays are still expected.
+
+Cause: A train struck an animalatPARIS-MONTPARNASSE.</Description>
+          <Detail xml:lang="FR">&lt;p&gt;Quelques retards sont encore à prévoir.&lt;/p&gt;&lt;p&gt;Cause : un train a heurté un animal à PARIS-MONTPARNASSE.&lt;/p&gt;&lt;p&gt;Pour mieux comprendre la gestion de cet incident, veuillez cliquer sur : &lt;a href="https://www.sncf-voyageurs.com/medias-publics/2026-03/reprise-progressive-du-trafic.jpg"&gt;&lt;b&gt;reprise progressive du trafic&lt;/b&gt;&lt;/a&gt;.&lt;/p&gt;</Detail>
+          <Detail xml:lang="EN">&lt;p&gt;Some delays are still expected.&lt;/p&gt;&lt;p&gt;Cause: A train struck an animalatPARIS-MONTPARNASSE.&lt;/p&gt;&lt;p&gt;To learn more about how this incident is being handled, please click here: &lt;a href="https://www.sncf-voyageurs.com/medias-publics/2026-03/reprise-progressive-du-trafic.jpg"&gt;&lt;b&gt;gradual resumption of service&lt;/b&gt;&lt;/a&gt;.&lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-14T17:20:43.246Z</CreationTime>
+          <ParticipantRef>PAK</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::3912629184187833490:LOC</SituationNumber>
+          <Version>2026121405204324</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-14T18:20:00+01:00</StartTime>
+            <EndTime>2027-02-05T23:59:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>general</ScopeType>
+          <Summary xml:lang="FR">Travaux SNCF RESEAU sur la ligne Marseille Aix-en-Provence du lundi au vendredi du 04 janvier au 05 février 2027</Summary>
+          <Summary xml:lang="EN">SNCF RESEAU construction work on the Marseille–Aix-en-Provence line, Monday through Friday, January 4 through February 5, 2027</Summary>
+          <Description xml:lang="FR">En raison de travaux, la circulation des TERZOU est très perturbée sur la  ligne MARSEILLE AIX EN PROVENCE du lundi au vendredi du 04 janvier au 05 février 2027. Rendez-vous sur la page spécifique travaux du site TERZOU.</Description>
+          <Description xml:lang="EN">Due to construction, TERZOU service on the MARSEILLE–Aix-en-Provence line will be severely disrupted Monday through Friday from January 4 to February 5, 2027. Please visit the dedicated construction page on the TERZOU website.</Description>
+          <Detail xml:lang="FR">&lt;p&gt;En raison d'importants travaux, la circulation des TERZOU est perturbée entre MARSEILLE et AIX EN PROVENCE à partir du 04 janvier jusqu'au 05 février. Interruption totale entre Marseille et Aix en Provence du lundi au vendredi entre 9h40 et 15h25. Une substitution routière est mise en place. Rendez-vous sur &lt;a href="https://www.ter.sncf.com/sud-provence-alpes-cote-d-azur/se-deplacer/info-trafic/travaux"&gt;vos canaux habituels&lt;/a&gt; avant vos déplacements.&lt;/p&gt;</Detail>
+          <Detail xml:lang="EN">&lt;p&gt;Due to major construction work, TERZOU service will be disrupted between MARSEILLE and AIX EN PROVENCE from January 4 through February 5. Service will be completely suspended between Marseille and Aix-en-Provence Monday through Friday from 9:40 a.m. to 3:25 p.m. A bus replacement service has been set up. Please check &lt;a href="https://www.ter.sncf.com/sud-provence-alpes-cote-d-azur/se-deplacer/info-trafic/travaux"&gt;your usual sources&lt;/a&gt; for updates before traveling.&lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-16T10:00:00Z</CreationTime>
+          <ParticipantRef>PCA</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::4875862888691650563:LOC</SituationNumber>
+          <Version>2026121610000000</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-16T11:00:00+01:00</StartTime>
+            <EndTime>2027-01-03T23:59:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>vehicleJourney</ScopeType>
+          <Summary xml:lang="FR">Mouvement social local à partir du vendredi 18 décembre 2026</Summary>
+          <Description xml:lang="FR">En raison d'un mouvement social local d'une catégorie du personnel, la circulation des TER Nouvelle Aquitaine sera perturbée à partir de vendredi 18 décembre 2026. Vérifiez la circulation de vos trains sur vos canaux habituels la veille à partir de 17h.</Description>
+          <Detail xml:lang="FR">&lt;p&gt;En raison d'un mouvement social local d'une catégorie du personnel, la circulation des TER Nouvelle Aquitaine sera perturbée à partir de vendredi 18 décembre 2026. Vérifiez la circulation de vos trains sur vos canaux habituels la veille à partir de 17h. Votre billet TER est remboursable sans frais jusqu'à J-1 sur votre canal d'achat.&lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-13T18:14:18.205Z</CreationTime>
+          <ParticipantRef>EST,ATL,SUD-EST,NORD,IC,OUI</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::881871186422052832:LOC</SituationNumber>
+          <Version>2026121306141820</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-13T19:14:00+01:00</StartTime>
+            <EndTime>2026-12-22T23:59:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>general</ScopeType>
+          <Summary xml:lang="FR">Trafic interrompu entre Toulouse Matabiau et Brive-la-Gaillarde</Summary>
+          <Summary xml:lang="EN">Service suspendedbetween Toulouse Matabiau and Brive-la-Gaillarde</Summary>
+          <Detail xml:lang="FR">&lt;p&gt;Le trafic est interrompu dans les deux sens de circulation entre &lt;b&gt;&lt;a href="https://www.garesetconnexions.sncf/fr/gares-services/brive-gaillarde"&gt;Brive-la-Gaillarde&lt;/a&gt;&lt;/b&gt; et &lt;a href="https://www.garesetconnexions.sncf/fr/gares-services/cahors"&gt;&lt;b&gt;Cahors&lt;/b&gt;&lt;/a&gt; &lt;b&gt;jusqu'au mardi 22 décembre&lt;/b&gt; le matin et entre &lt;a href="https://www.garesetconnexions.sncf/fr/gares-services/cahors"&gt;&lt;b&gt;Cahors&lt;/b&gt;&lt;/a&gt; et &lt;a href="https://www.garesetconnexions.sncf/fr/gares-services/montauban-ville-bourbon"&gt;&lt;b&gt;Montauban-Ville-Bourbon&lt;/b&gt;&lt;/a&gt; / &lt;a href="https://www.garesetconnexions.sncf/fr/gares-services/toulouse-matabiau"&gt;&lt;b&gt;Toulouse Matabiau&lt;/b&gt;&lt;/a&gt; &lt;b&gt;jusqu'au 29 décembre &lt;/b&gt;le matin, en raison d'un incident sur un train. Les TGV INOUI et OUIGO ne sont pas concernés.&lt;/p&gt;&lt;p&gt;Les équipes spécialisées sont sur place pour réparer les installations qui ont été endommagées en liaison avec cet incident. &lt;/p&gt;&lt;p&gt;Des adaptations et des suppressions sont prévues pour les trains en circulation dans ce secteur.&lt;/p&gt;&lt;p&gt;Nous vous invitons à vérifier régulièrement votre boîte mail. Toute information utile vous est communiquée par mail ou par SMS.&lt;/p&gt;&lt;p&gt;Vous avez la possibilité d'échanger sans aucun frais ou bien à demander le remboursement de votre billet directement sur votre site d'achat habituel.&lt;/p&gt;</Detail>
+          <Detail xml:lang="EN">&lt;p&gt;Train service is suspended in both directions between &lt;b&gt;&lt;a href="https://www.garesetconnexions.sncf/fr/gares-services/brive-gaillarde"&gt;Brive-la-Gaillarde&lt;/a&gt;&lt;/b&gt; and &lt;a href="https://www.garesetconnexions.sncf/fr/gares-services/cahors"&gt;&lt;b&gt;Cahors&lt;/b&gt;&lt;/a&gt; &lt;b&gt;through&lt;/b&gt; the morning &lt;b&gt;of Tuesday, December 22&lt;/b&gt;, and between&lt;a href="https://www.garesetconnexions.sncf/fr/gares-services/cahors"&gt;&lt;b&gt;Cahors&lt;/b&gt;&lt;/a&gt; and&lt;a href="https://www.garesetconnexions.sncf/fr/gares-services/montauban-ville-bourbon"&gt;&lt;b&gt;Montauban Ville Bourbon&lt;/b&gt;&lt;/a&gt;/ &lt;a href="https://www.garesetconnexions.sncf/fr/gares-services/toulouse-matabiau"&gt;&lt;b&gt;Toulouse Matabiau&lt;/b&gt;&lt;/a&gt; &lt;b&gt;until the &lt;/b&gt;morning &lt;b&gt;of December 29 &lt;/b&gt;, due to an incident involving a train. TGV INOUI and OUIGO services are not affected.&lt;/p&gt;&lt;p&gt;Specialized crews are on site to repair the infrastructure damaged as a result of this incident. &lt;/p&gt;&lt;p&gt;Adjustments and cancellations are expected for trains operating in this area.&lt;/p&gt;&lt;p&gt;We encourage you to check your email regularly. Any relevant information will be sent to you by email or text message.&lt;/p&gt;&lt;p&gt;You can exchange your ticket at no charge or request a refund directly through your usual ticketing website.&lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-16T13:25:41.003Z</CreationTime>
+          <ParticipantRef>MPY</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::7942005771178625371:LOC</SituationNumber>
+          <Version>2026121601254100</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-16T14:25:00+01:00</StartTime>
+            <EndTime>2026-12-16T15:00:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>vehicleJourney</ScopeType>
+          <Summary xml:lang="FR">Panne d'un passage à niveau</Summary>
+          <Summary xml:lang="EN">Railway crossing failure</Summary>
+          <Description xml:lang="FR">La circulation de votre liO Train est perturbée sur votre ligne en raison d'une panne à un passage à niveau.</Description>
+          <Description xml:lang="EN">Service on your liO Train line is disrupted due to a railway crossing failure.</Description>
+          <Detail xml:lang="FR">&lt;p&gt;Panne d'un passage à niveau - &lt;/p&gt;</Detail>
+          <Detail xml:lang="EN">&lt;p&gt;Railway crossing failure -    &lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-16T00:50:00Z</CreationTime>
+          <ParticipantRef>PCA</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::4461395555379190859:LOC</SituationNumber>
+          <Version>2026121612500000</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-16T01:50:00+01:00</StartTime>
+            <EndTime>2026-12-16T21:00:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>vehicleJourney</ScopeType>
+          <Summary xml:lang="FR">Remise en circulation</Summary>
+          <Description xml:lang="FR">Remise en circulation des Ter :L55 Pau-Bedous 17H36;L55 Bedous-Pau 19H16 et L55  Pau-Oloron 20H30</Description>
+          <Detail xml:lang="FR">&lt;p&gt;Remise en circulation des Ter :L55 Pau-Bedous 17H36;L55 Bedous-Pau 19H16 et L55  Pau-Oloron 20H30&lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-15T15:30:17.698Z</CreationTime>
+          <ParticipantRef>BFC</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::9212745504332914271:LOC</SituationNumber>
+          <Version>2026121503301769</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-15T16:30:00+01:00</StartTime>
+            <EndTime>2026-12-21T00:00:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>vehicleJourney</ScopeType>
+          <Summary xml:lang="FR">AFFLUENCE</Summary>
+          <Summary xml:lang="EN">ATTENDANCE</Summary>
+          <Description xml:lang="FR">Beaucoup de voyageurs doivent emprunter ce train. Le nombre de places assises sera très limité.</Description>
+          <Description xml:lang="EN">Many passengers need to take this train. The number of seats will be very limited.</Description>
+          <Detail xml:lang="FR">&lt;p&gt;Un nombre très important de voyageurs doit emprunter ce train. Le nombre de places assises disponibles sera très limité.&lt;/p&gt;&lt;p&gt;Pour mieux comprendre c'est &lt;a href="https://sncf.sharepoint.com/sites/Information-First/_layouts/15/stream.aspx?id=%2Fsites%2FInformation%2DFirst%2FDocuments%20partages%2FPilier%201%2FCampagne%20TikTok%2F1%20%2D%20Affluence%20de%20voyageurs%20vid%C3%A9o%20TikTok%2Emp4&amp;referrer=StreamWebApp%2EWeb&amp;referrerScenario=AddressBarCopied%2Eview%2Ea89ca1d7%2Dbf56%2D48bf%2Dae76%2Dfe42423b949f"&gt;ici&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Pour votre confort, nous vous proposons dans la mesure du possible d'anticiper votre voyage ou de vous reporter sur un autre train.&lt;/p&gt;&lt;p&gt;Nous vous prions d'accepter nos excuses pour la gêne occasionnée. &lt;/p&gt;</Detail>
+          <Detail xml:lang="EN">&lt;p&gt;A very large number of travellers are expected to take this train. The number of available seats will be very limited.&lt;/p&gt;&lt;p&gt;For more information, click&lt;a href="https://sncf.sharepoint.com/sites/Information-First/_layouts/15/stream.aspx?id=%2Fsites%2FInformation%2DFirst%2FDocuments%20partages%2FPilier%201%2FCampagne%20TikTok%2F1%20%2D%20Affluence%20de%20voyageurs%20vid%C3%A9o%20TikTok%2Emp4&amp;referrer=StreamWebApp%2EWeb&amp;referrerScenario=AddressBarCopied%2Eview%2Ea89ca1d7%2Dbf56%2D48bf%2Dae76%2Dfe42423b949f"&gt;here&lt;/a&gt;&lt;/p&gt;&lt;p&gt;For your convenience, we recommend that you plan your trip in advance whenever possible or consider taking a different Train.&lt;/p&gt;&lt;p&gt;Please accept our apologies for the inconvenience. &lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-13T23:00:00Z</CreationTime>
+          <ParticipantRef>MPY,LR</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::1272527945258120718:LOC</SituationNumber>
+          <Version>2026121311000000</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-14T00:00:00+01:00</StartTime>
+            <EndTime>2026-12-18T23:59:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>stopPoint</ScopeType>
+          <Summary xml:lang="FR">Voitures Hors Quai</Summary>
+          <Summary xml:lang="EN">Coaches Off Platform</Summary>
+          <Description xml:lang="FR">Nous vous informons que les dernières voitures de ce Train liO ne seront pas reçues à quai dans la (les) gare(s) de St Aunes, Valergues, Lunel-Viel, Milhaud, St Cesaire.</Description>
+          <Description xml:lang="EN">Please be advised that the last coaches / cars of this liO train will not pull up to the platform at the St. Aunes, Valergues, Lunel-Viel, Milhaud, or St. Cesaire stations.</Description>
+          <Detail xml:lang="FR">&lt;p&gt;Nous vous informons que les dernières voitures de ce train ne seront pas reçues à quai&lt;span&gt; &lt;/span&gt;dans les gares de St Aunes, Valergues, Lunel-Viel, Milhaud, St Cesaire. Pour votre sécurité, nous vous invitons à vous positionner à l'avant du train si vous vous rendez dans ces gares. Merci pour votre compréhension.&lt;/p&gt;</Detail>
+          <Detail xml:lang="EN">&lt;p&gt;Please be advised that the last coaches / cars of this train will not pull up to the platform&lt;span&gt;at&lt;/span&gt;the St. Aunes, Valergues, Lunel-Viel, Milhaud, and St. Cesaire stations. For your safety, we ask that you move to the front of the Train if you are traveling to these stations. Thank you for your understanding.&lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-16T13:28:00Z</CreationTime>
+          <ParticipantRef>ATL</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::4522159825643442672:LOC</SituationNumber>
+          <Version>2026121601280000</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-16T14:28:00+01:00</StartTime>
+            <EndTime>2026-12-16T14:53:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>vehicleJourney</ScopeType>
+          <Summary xml:lang="FR">Votre train est retardé.</Summary>
+          <Summary xml:lang="EN">Your train is delayed.</Summary>
+          <Description xml:lang="FR">Votre train est retardé.
+
+Cause : difficultés lors de la formation du train à PARIS MONTPARNASSE.</Description>
+          <Description xml:lang="EN">Your train is delayed.
+
+Reason: difficulties during train formationat Paris Montparnasse.</Description>
+          <Detail xml:lang="FR">&lt;p&gt;Cause : difficultés lors de la formation du train à PARIS MONTPARNASSE.&lt;/p&gt;</Detail>
+          <Detail xml:lang="EN">&lt;p&gt;Reason: difficulties during train formationat Paris Montparnasse.&lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-11T06:21:26.715Z</CreationTime>
+          <ParticipantRef>PDL</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::3339182841572180997:LOC</SituationNumber>
+          <Version>2026121106212671</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-11T07:21:00+01:00</StartTime>
+            <EndTime>2026-12-18T08:09:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>vehicleJourney</ScopeType>
+          <Summary xml:lang="FR">Positionnement rame 857302 / 857702</Summary>
+          <Summary xml:lang="EN">Rowing Position 857302 / 857702</Summary>
+          <Description xml:lang="FR">Rame 857302, destination Le Mans, en tête de train.
+
+Rame 857702, destination Rennes, en queue de train.</Description>
+          <Description xml:lang="EN">Train 857302, with destination Le Mans, at the front of the train.
+
+Train 857702, with the destination Rennes, at the rear of the train.</Description>
+          <Detail xml:lang="FR">&lt;p&gt;La rame du 857302, à destination de Le Mans, se situe en tête de train.&lt;/p&gt;&lt;p&gt;La rame du 857702, à destination de Rennes, se situe en queue de train.&lt;/p&gt;</Detail>
+          <Detail xml:lang="EN">&lt;p&gt;Train 857302, with the destination Le Mans, is at the front of the train.&lt;/p&gt;&lt;p&gt;Train 857702, with destination Rennes, is at the rear of the train.&lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-16T13:21:17.053Z</CreationTime>
+          <ParticipantRef>NPC</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::8963920950548867564:LOC</SituationNumber>
+          <Version>2026121601211705</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-16T14:21:00+01:00</StartTime>
+            <EndTime>2026-12-16T23:59:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>vehicleJourney</ScopeType>
+          <Summary xml:lang="FR">Équipement en gare de  Lille Flandres : hors-service</Summary>
+          <Description xml:lang="FR">Gare de Lille Flandres : Le valideur Pass Pass de la voie 0 est hors-service. Le dérangement est pris en compte, nous vous remercions de votre compréhension.</Description>
+          <Detail xml:lang="FR">&lt;p&gt;Gare de Lille Flandres : Le valideur Pass Pass de la voie 0 est hors-service. Le dérangement est pris en compte, nous vous remercions de votre compréhension.  &lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-16T10:53:33.602Z</CreationTime>
+          <ParticipantRef>ATL</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::3358601247522206076:LOC</SituationNumber>
+          <Version>2026121610533360</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-16T11:53:00+01:00</StartTime>
+            <EndTime>2026-12-16T18:02:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>vehicleJourney</ScopeType>
+          <Summary xml:lang="FR">Attention, votre TGV a pour origine la gare de LORIENT</Summary>
+          <Summary xml:lang="EN">Please note: Your TGV departs from the LORIENT station.</Summary>
+          <Description xml:lang="FR">Cause :  un TGV a heurté un sanglier sur la Ligne à Grande Vitesse en milieu de matinée ce qui a fortement perturbé les circulations. La matériel de votre TGV INOUI a été retardé par cet incident sur son trajet précédent et n'a pas pu être acheminé jusqu'à la gare de QUIMPER.</Description>
+          <Description xml:lang="EN">Cause: A TGV struck a wild boar on the high-speed Line mid-morning, causing significant disruptions to service. The train for your TGV INOUI was delayed by this incident on its previous run and could not be transported to the Quimper station.</Description>
+          <Detail xml:lang="FR">&lt;p&gt;Cause :  un TGV a heurté un sanglier sur la Ligne à Grande Vitesse en milieu de matinée ce qui a fortement perturbé les circulations. La matériel de votre TGV INOUI a été retardé par cet incident sur son trajet précédent et n'a pas pu être acheminé jusqu'à la gare de QUIMPER. &lt;/p&gt;&lt;p&gt;Les voyageurs au départ de QUIMPER sont invités à emprunter le&lt;b&gt;&lt;a href="https://www.sncf-voyageurs.com/fr/voyagez-avec-nous/horaires-et-itineraires/recherche-de-train/detail-train/?dateCirculation=2026-12-16&amp;numeroCirculation=856704"&gt; TER 856704&lt;/a&gt; &lt;/b&gt;pour rejoindre la gare de LORIENT et leur TGV 8722 initial.  &lt;/p&gt;&lt;p&gt;Si vous souhaitez reporter votre voyage ou obtenir son remboursement sans frais, nous vous invitons à vous rendre en ligne sur vos canaux habituels ou dans l'un de nos points de vente agréés. &lt;/p&gt;</Detail>
+          <Detail xml:lang="EN">&lt;p&gt;Cause: A TGV struck a wild boar on the high-speed Line mid-morning, causing significant disruptions to service. The train for your TGV INOUI experienced a delay due to this incident on its previous run and could not be routed to the Quimper station. &lt;/p&gt;&lt;p&gt;Passengers departing from Quimper are advised to take&lt;b&gt;&lt;a href="https://www.sncf-voyageurs.com/fr/voyagez-avec-nous/horaires-et-itineraires/recherche-de-train/detail-train/?dateCirculation=2026-12-16&amp;numeroCirculation=856704"&gt; TER 856704&lt;/a&gt;to&lt;/b&gt;LORIENT station&lt;b&gt;to&lt;/b&gt;catch their original TGV 8722.  &lt;/p&gt;&lt;p&gt;If you wish to reschedule your trip or obtain a refund at no charge, please visit our usual online channels or one of our authorized sales outlets. &lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-15T17:37:40.962Z</CreationTime>
+          <ParticipantRef>LM</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::581752969536614678:LOC</SituationNumber>
+          <Version>2026121505374096</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-15T18:37:00+01:00</StartTime>
+            <EndTime>2026-12-16T18:30:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>vehicleJourney</ScopeType>
+          <Summary xml:lang="FR">TER 865810  du 16/12/26</Summary>
+          <Description xml:lang="FR">Le Ter n° 865810   Agen 14:28 Périgueux 17:03  circulant le 16/12/26 
+
+est supprimé
+
+Mise en place d'un autocar</Description>
+          <Detail xml:lang="FR">&lt;p&gt;Le Ter n° 865810   Agen 14:28 Périgueux 17:03  circulant le 16/12/26 &lt;/p&gt;&lt;p&gt;est supprimé&lt;/p&gt;&lt;p&gt;Mise en place d'un autocar &lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;Plus de renseignements : &lt;a href="https://www.ter.sncf.com/nouvelle-aquitaine/se-deplacer/horaires"&gt;TER Nouvelle Aquitaine&lt;/a&gt; /  &lt;a href="https://www.sncf-connect.com/trafficInfo"&gt;SNCF Connect&lt;/a&gt;&lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-14T14:29:00Z</CreationTime>
+          <ParticipantRef>Admin CSIC</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::1767884588431397841:LOC</SituationNumber>
+          <Version>2026121402290000</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-14T15:29:00+01:00</StartTime>
+            <EndTime>2026-12-16T23:59:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>vehicleJourney</ScopeType>
+          <Summary xml:lang="FR">Train supprimé</Summary>
+          <Summary xml:lang="EN">Train Cancelled</Summary>
+          <Description xml:lang="FR">Votre train est supprimé.
+
+Cause : matériel immobilisé aux ateliers de maintenance à BORDEAUX</Description>
+          <Description xml:lang="EN">Your train has been canceled.
+
+Reason: rolling stock is out of service at the maintenance depotinBORDEAUX</Description>
+          <Detail xml:lang="FR">&lt;p&gt;&lt;/p&gt;&lt;p&gt;Cause : matériel immobilisé aux ateliers de maintenance à BORDEAUX &lt;/p&gt;</Detail>
+          <Detail xml:lang="EN">&lt;p&gt;   &lt;/p&gt;&lt;p&gt;Reason: Equipment tied up at the maintenance facilitiesinBORDEAUX &lt;/p&gt;</Detail>
+        </PtSituationElement>
+        <PtSituationElement>
+          <CreationTime>2026-12-16T12:14:52.252Z</CreationTime>
+          <ParticipantRef>NPC</ParticipantRef>
+          <SituationNumber>QOM:Broadcast::900212239639064003:LOC</SituationNumber>
+          <Version>2026121612145225</Version>
+          <Source>
+            <SourceType>text</SourceType>
+          </Source>
+          <Progress>published</Progress>
+          <ValidityPeriod>
+            <StartTime>2026-12-16T13:14:00+01:00</StartTime>
+            <EndTime>2026-12-16T14:43:00+01:00</EndTime>
+          </ValidityPeriod>
+          <UndefinedReason />
+          <Severity>slight</Severity>
+          <ScopeType>vehicleJourney</ScopeType>
+          <Summary xml:lang="FR">Plus d'information :</Summary>
+          <Summary xml:lang="EN">More information:</Summary>
+          <Detail xml:lang="FR">&lt;p&gt;Le train qui doit assurer votre trajet arrive d'abord d'une autre destination. Son arrivée étant retardée, cela décale également son départ sur votre trajet.&lt;/p&gt;</Detail>
+          <Detail xml:lang="EN">&lt;p&gt;The train that is scheduled to take you on your trip is first arriving from another destination. Since there is a delay in its arrival, this also delays its departure for your trip.&lt;/p&gt;</Detail>
+        </PtSituationElement>
+      </Situations>
+    </SituationExchangeDelivery>
+  </ServiceDelivery>
+</Siri>
